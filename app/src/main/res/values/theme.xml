@@ -16,4 +16,14 @@
     <style name="Blue"><item name="android:colorAccent">@color/blue</item></style>
     <style name="Violet"><item name="android:colorAccent">@color/violet</item></style>
     <style name="Dynamic"><item name="android:colorAccent">@color/accent</item></style>
+    <!-- Le temps que l'appli démarre : même vert que son animation d'ouverture. -->
+    <style name="Launch" parent="App">
+        <item name="android:windowBackground">@color/icon_bg</item>
+        <item name="android:navigationBarColor">@color/icon_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Sheet">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
 </resources>

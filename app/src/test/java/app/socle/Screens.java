@@ -42,6 +42,7 @@ public abstract class Screens {
         ShadowBuild.setModel("SM-S918B");
         DownloadService.job = null;
         MainActivity.latest.clear();
+        MainActivity.welcome = false;
         org.robolectric.shadows.ShadowStatFs.registerStats(android.os.Environment.getExternalStorageDirectory(), 60_000_000, 21_000_000, 21_000_000);
         // Pas de réseau pendant les tests : la vérification vient d'avoir lieu.
         Updater.checkedAt = System.nanoTime();

@@ -67,7 +67,20 @@ public final class MainActivity extends Activity {
     private Palette p;
     private Phones phones;
     private Typeface display;
-    private FrameLayout root;
+    /** Tout l'écran, barres du système comprises ; root évite ces barres. */
+    private FrameLayout shell, root;
+
+    /** Une seule ouverture animée par démarrage de l'appli. */
+    static boolean welcome = true;
+    IntroView intro;
+    /** Téléphone de l'accueil, où l'animation d'ouverture vient se poser. */
+    private PhoneView phone;
+    /** Dernier choix affiché par chaque sélecteur, pour faire glisser le repère. */
+    private static final Map<String, Integer> picked = new java.util.HashMap<>();
+    private float touchX, touchY;
+    private boolean starred;
+    /** Écran reconstruit par Android : il réapparaît tel quel, sans se rejouer. */
+    private boolean quiet;
 
     int screen = HOME;
     String model = "", region = "";
@@ -91,6 +104,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onCreate(Bundle saved) {
+        setTheme(R.style.App);
         getTheme().applyStyle(Palette.style(Settings.color(this)), true);
         super.onCreate(saved);
         p = new Palette(this);
@@ -109,7 +123,10 @@ public final class MainActivity extends Activity {
             }
             return i;
         });
-        setContentView(root);
+        shell = new FrameLayout(this);
+        shell.setBackgroundColor(p.bg);
+        shell.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(shell);
 
         recall();
         if (saved != null) {
@@ -123,8 +140,85 @@ public final class MainActivity extends Activity {
         int back = saved == null ? HOME : saved.getInt("screen", HOME);
         // Le guide et le fichier contrôlé ne survivent pas à une fermeture de l'appli.
         if (back == GUIDE || back == CHECK) back = SETTINGS;
+        boolean first = welcome;
+        welcome = false;
         if (saved == null && arrive(getIntent())) return;
+        if (saved == null && first && Motion.on()) intro();
+        quiet = saved != null;
         show(back >= SETTINGS ? back : job ? JOB : HOME);
+        quiet = false;
+        if (saved == null) return;
+        restore(saved.getInt("scroll", 0));
+        WipeView.play(shell);
+    }
+
+    /** Animation d'ouverture, par-dessus l'appli qui travaille déjà. */
+    private void intro() {
+        final View decor = getWindow().getDecorView();
+        final int bars = decor.getSystemUiVisibility();
+        decor.setSystemUiVisibility(bars & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        getWindow().setNavigationBarColor(getColor(R.color.icon_bg));
+        intro = new IntroView(this, p, display, () -> phone, () -> {
+            decor.setSystemUiVisibility(bars);
+            getWindow().setNavigationBarColor(p.bg);
+            ViewGroup body = body(root.getChildAt(0));
+            if (body != null) Motion.cascade(body, phone);
+        }, () -> {
+            final View done = intro;
+            intro = null;
+            if (phone != null) phone.setVisibility(View.VISIBLE);
+            shell.post(() -> shell.removeView(done));
+        });
+        shell.addView(intro, new FrameLayout.LayoutParams(-1, -1));
+        final IntroView v = intro;
+        if (Build.VERSION.SDK_INT >= 31) {
+            getSplashScreen().setOnExitAnimationListener(splash -> {
+                splash.remove();
+                v.start();
+            });
+            // Android ne montre pas toujours son écran de démarrage.
+            v.postDelayed(v::start, 600);
+        } else {
+            v.post(v::start);
+        }
+    }
+
+    /** Recrée l'écran après un changement de couleur, de thème ou de langue. */
+    private void restart() {
+        WipeView.keep(shell, touchX, touchY);
+        recreate();
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        touchX = e.getX();
+        touchY = e.getY();
+        return super.dispatchTouchEvent(e);
+    }
+
+    private static ScrollView scroller(View page) {
+        if (page instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) page).getChildCount(); i++) {
+            View v = ((ViewGroup) page).getChildAt(i);
+            if (v instanceof ScrollView) return (ScrollView) v;
+        }
+        return null;
+    }
+
+    private static ViewGroup body(View page) {
+        ScrollView s = scroller(page);
+        return s == null ? null : (ViewGroup) s.getChildAt(0);
+    }
+
+    /** Remet la page à la hauteur où elle était. */
+    private void restore(final int y) {
+        final ScrollView s = scroller(root.getChildAt(0));
+        if (y == 0 || s == null) return;
+        s.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                s.getViewTreeObserver().removeOnPreDrawListener(this);
+                s.scrollTo(0, y);
+                return true;
+            }
+        });
     }
 
     /** Ouverture depuis une notification. */
@@ -149,6 +243,8 @@ public final class MainActivity extends Activity {
         b.putString("model", model);
         b.putString("region", region);
         b.putInt("screen", screen);
+        ScrollView s = scroller(root.getChildAt(0));
+        b.putInt("scroll", s == null ? 0 : s.getScrollY());
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -170,18 +266,35 @@ public final class MainActivity extends Activity {
 
     void show(int s) {
         request++;
+        final View old = root.getChildAt(0);
+        // Même écran après un réglage : seul ce qui a changé bouge.
+        final boolean same = old != null && s == screen, forward = depth(s) >= depth(screen);
+        final ScrollView from = scroller(old);
+        final int y = same && from != null ? from.getScrollY() : 0;
         screen = s;
+        phone = null;
         main.removeCallbacksAndMessages(null);
         View v = s == HOME ? home() : s == PICK_MODEL ? picker(true) : s == PICK_REGION ? picker(false)
                 : s == RESULTS ? results() : s == SETTINGS ? settings() : s == LIBRARY ? library() : s == INFO ? info()
                 : s == CHECK ? check() : s == GUIDE ? guide() : job();
+        root.getOverlay().clear();
         root.removeAllViews();
         root.addView(v, new FrameLayout.LayoutParams(-1, -1));
         if (s != PICK_MODEL && s != PICK_REGION) {
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(root.getWindowToken(), 0);
         }
-        v.setAlpha(0);
-        v.animate().alpha(1).setDuration(160);
+        ViewGroup body = body(v);
+        if (same) {
+            restore(y);
+        } else if (intro == null && !quiet) {
+            Motion.swap(root, old, v, forward);
+            if (body != null) Motion.cascade(body, null);
+        }
+        if (s == RESULTS) Motion.alive(body);
+    }
+
+    private static int depth(int s) {
+        return s == HOME ? 0 : s == GUIDE ? 3 : s == LIBRARY || s == INFO || s == CHECK ? 2 : 1;
     }
 
     private boolean isThisPhone() {
@@ -220,8 +333,11 @@ public final class MainActivity extends Activity {
 
     // ---- Accueil ----
 
+    private static final String HOME_TAG = "home";
+
     private View home() {
         LinearLayout page = column();
+        page.setTag(HOME_TAG);
         page.addView(header(null));
         LinearLayout body = column();
         body.setPadding(dp(24), dp(8), dp(24), dp(24));
@@ -231,8 +347,14 @@ public final class MainActivity extends Activity {
         else if (Updater.state == Updater.CHECKING) awaitUpdate();
         if (j != null) body.addView(jobBanner(j), box(-1, -2, 0, 12));
 
-        PhoneView pv = new PhoneView(this, p);
-        pv.set(model.isEmpty() ? 0 : .3f, false);
+        final PhoneView pv = new PhoneView(this, p);
+        float level = model.isEmpty() ? 0 : .3f;
+        // Déjà rempli si l'accueil était affiché, ou si l'ouverture s'en charge.
+        pv.rest(intro != null || quiet || root.getChildCount() > 0 && root.getChildAt(0).getTag() == HOME_TAG ? level : 0, level);
+        if (intro != null) pv.setVisibility(View.INVISIBLE);
+        pv.setOnClickListener(x -> pv.shake());
+        pv.setSoundEffectsEnabled(false);
+        phone = pv;
         body.addView(pv, box(-1, dp(196), 12, 24));
         TextView name = title(model.isEmpty() ? t("Which phone?") : phones.name(model), 32);
         name.setGravity(Gravity.CENTER);
@@ -251,8 +373,11 @@ public final class MainActivity extends Activity {
             final boolean kept = Saved.has(this, model);
             View star = link(kept ? "★  " + t("Saved phone") : "☆  " + t("Save this phone"), () -> {
                 Saved.set(this, model, region, !kept);
+                starred = true;
                 show(HOME);
             });
+            if (starred) Motion.pop(star);
+            starred = false;
             body.addView(star, box(-1, -2, 0, 12));
         }
 
@@ -263,7 +388,7 @@ public final class MainActivity extends Activity {
             group.addView(row(t("Region"), phones.region(region), () -> show(PICK_REGION)));
         }
         body.addView(group, box(-1, -2, 0, 16));
-        body.addView(segments(kind, i -> { kind = i; show(HOME); }, t("Official"), t("Alternative"), "TWRP"), box(-1, -2, 0, 10));
+        body.addView(segments("kind", kind, i -> { kind = i; show(HOME); }, t("Official"), t("Alternative"), "TWRP"), box(-1, -2, 0, 10));
         body.addView(text(official() ? Phones.hasOfficial(brand()) ? t("The original firmware, from %s's servers.", maker()) : t("%s doesn't publish its ROMs.", maker())
                 : kind == ALTERNATIVE ? t("LineageOS, crDroid, /e/OS or GrapheneOS, depending on the model.")
                 : t("TWRP replaces the phone's recovery. It makes backups and installs alternative ROMs."), 14, p.muted), box(-1, -2, 0, 8));
@@ -300,6 +425,7 @@ public final class MainActivity extends Activity {
         b.addView(text(head, 16, p.ink));
         b.addView(text(detail, 14, p.accent));
         click(b, r);
+        Motion.press(b);
         return b;
     }
 
@@ -338,27 +464,46 @@ public final class MainActivity extends Activity {
                 }
                 String s = installed(top) ? t("You already have the latest ROM") : t("Latest ROM: %s", headline(top));
                 latest.put(key, s);
-                t.setText(s);
+                Motion.say(t, s);
             });
         });
     }
 
-    private View segments(int selected, java.util.function.IntConsumer pick, String... labels) {
+    private View segments(String name, int selected, java.util.function.IntConsumer pick, String... labels) {
         LinearLayout s = new LinearLayout(this);
-        s.setPadding(dp(4), dp(4), dp(4), dp(4));
-        s.setBackground(shape(p.line, 16));
         for (int i = 0; i < labels.length; i++) {
             final int k = i;
             final boolean on = i == selected;
             TextView t = text(labels[i], 15, on ? p.ink : p.muted);
             t.setGravity(Gravity.CENTER);
-            t.setBackground(ripple(on ? p.surface : Color.TRANSPARENT, 12));
+            t.setBackground(ripple(Color.TRANSPARENT, 12));
             t.setMinHeight(dp(48));
             t.setSelected(on);
             click(t, () -> { if (!on) pick.accept(k); });
             s.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
-        return s;
+        // Le repère glisse de l'ancien choix au nouveau.
+        FrameLayout f = new FrameLayout(this);
+        f.setPadding(dp(4), dp(4), dp(4), dp(4));
+        f.setBackground(shape(p.line, 16));
+        final View pill = new View(this);
+        pill.setBackground(shape(p.surface, 12));
+        f.addView(pill, new FrameLayout.LayoutParams(0, 0));
+        f.addView(s, new FrameLayout.LayoutParams(-1, -2));
+        final Integer from = picked.put(name, selected);
+        s.addOnLayoutChangeListener((v, l, top, r, b, ol, ot, or, ob) -> {
+            if (r - l == or - ol && b - top == ob - ot) return;
+            final View to = s.getChildAt(selected);
+            if (to == null) return;
+            pill.setLayoutParams(new FrameLayout.LayoutParams(to.getWidth(), s.getHeight()));
+            pill.setTranslationX(to.getLeft());
+            pill.post(pill::requestLayout);
+            if (or == 0 && from != null && from != selected && from < s.getChildCount() && Motion.on()) {
+                pill.setTranslationX(s.getChildAt(from).getLeft());
+                pill.animate().translationX(to.getLeft()).setDuration(320).setInterpolator(new android.view.animation.OvershootInterpolator(1.1f));
+            }
+        });
+        return f;
     }
 
     private void remember() {
@@ -446,6 +591,7 @@ public final class MainActivity extends Activity {
             }
             show(HOME);
         });
+        Motion.list(l);
         page.addView(l, new LinearLayout.LayoutParams(-1, 0, 1));
         q.requestFocus();
         return page;
@@ -934,6 +1080,8 @@ public final class MainActivity extends Activity {
         s.addView(facts, box(-1, -2, 0, 20));
         final LinearLayout actions = column();
         s.addView(actions);
+        Motion.alive(facts);
+        Motion.alive(actions);
         ScrollView sv = new ScrollView(this);
         sv.addView(s);
         d.setContentView(sv);
@@ -942,6 +1090,7 @@ public final class MainActivity extends Activity {
         w.setGravity(Gravity.BOTTOM);
         w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         w.setNavigationBarColor(p.surface);
+        w.setWindowAnimations(R.style.Sheet);
         d.show();
 
         fact(facts, t("Version"), r.pda());
@@ -1119,6 +1268,8 @@ public final class MainActivity extends Activity {
         }
         final LinearLayout extra = column(), queue = column();
         body.addView(extra, box(-1, -2, 18, 0));
+        Motion.alive(extra);
+        Motion.alive(foot);
         body.addView(queue);
         queue(queue);
 
@@ -1140,6 +1291,8 @@ public final class MainActivity extends Activity {
                 }
                 int now = j.waiting ? j.night && !DownloadService.plugged ? -3 : -2 : j.state;
                 if (now != last) {
+                    if (now == Job.DONE) pv.finish(last >= 0);
+                    if (last != -1) Motion.pop(big);
                     last = now;
                     state(j, big, sub, more, extra, foot);
                 }
@@ -1260,10 +1413,18 @@ public final class MainActivity extends Activity {
         final String key = j.model + "|" + j.guide;
         body.addView(text(j.device + " · " + j.model, 15, p.muted), box(-1, -2, 0, 4));
         final TextView count = title("", 20);
-        body.addView(count, box(-1, -2, 0, 16));
+        body.addView(count, box(-1, -2, 0, 10));
+        final ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(steps.size() * 100);
+        bar.setProgressTintList(ColorStateList.valueOf(p.accent));
+        bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        body.addView(bar, box(-1, dp(8), 0, 16));
         final int[] done = {prefs.getInt(key, 0)};
-        final Runnable tally = () -> count.setText(Integer.bitCount(done[0]) == steps.size() ? t("All done")
-                : t("%s of %s steps done", Integer.bitCount(done[0]), steps.size()));
+        final Runnable tally = () -> {
+            int n = Integer.bitCount(done[0]);
+            count.setText(n == steps.size() ? t("All done") : t("%s of %s steps done", n, steps.size()));
+            bar.setProgress(n * 100, Motion.on());
+        };
         done[0] &= (1 << steps.size()) - 1;
         tally.run();
         for (int i = 0; i < steps.size(); i++) {
@@ -1291,16 +1452,21 @@ public final class MainActivity extends Activity {
                 icon.setColorFilter(on ? p.onAccent : p.accent);
                 icon.setBackground(shape(on ? p.accent : p.tint, 16));
                 tick.setText(on ? t("Done. Tap to undo") : t("Mark as done"));
-                c.setAlpha(on ? .6f : 1);
             };
             paint.run();
+            c.setAlpha((done[0] & bit) != 0 ? .6f : 1);
             click(tick, () -> {
                 done[0] ^= bit;
                 prefs.edit().putInt(key, done[0]).apply();
                 paint.run();
                 tally.run();
+                float fade = (done[0] & bit) != 0 ? .6f : 1;
+                if (Motion.on()) c.animate().alpha(fade).setStartDelay(0).setDuration(260); else c.setAlpha(fade);
+                Motion.pop(icon);
+                if (done[0] == (1 << steps.size()) - 1) Motion.pop(count);
             });
             tick.setBackground(ripple(p.tint, 14));
+            Motion.press(tick);
             c.addView(tick, box(-1, -2, 14, 0));
             body.addView(c, box(-1, -2, 0, 12));
         }
@@ -1343,6 +1509,7 @@ public final class MainActivity extends Activity {
         body.addView(sum, box(-1, -2, 0, 16));
         final LinearLayout result = column();
         if (checked != null) body.addView(button(t("Check"), true, () -> inspect(result, sum.getText().toString())));
+        Motion.alive(result);
         body.addView(result, box(-1, -2, 16, 0));
         return page;
     }
@@ -1471,15 +1638,15 @@ public final class MainActivity extends Activity {
         });
 
         section(body, t("Language"));
-        body.addView(segments(Settings.french(this) ? 1 : 0, i -> {
+        body.addView(segments("lang", Settings.french(this) ? 1 : 0, i -> {
             Settings.french(this, i == 1);
             latest.clear();
-            recreate();
+            restart();
         }, "English", "Français"));
 
         section(body, t("ROM search"));
         final boolean auto = Settings.auto(this);
-        body.addView(segments(auto ? 0 : 1, i -> {
+        body.addView(segments("auto", auto ? 0 : 1, i -> {
             Settings.auto(this, i == 0);
             if (i == 0) {
                 getSharedPreferences("phone", 0).edit().clear().apply();
@@ -1518,9 +1685,9 @@ public final class MainActivity extends Activity {
         body.addView(net);
 
         section(body, t("Appearance"));
-        body.addView(segments(Settings.theme(this), i -> {
+        body.addView(segments("theme", Settings.theme(this), i -> {
             Settings.theme(this, i);
-            recreate();
+            restart();
         }, t("System"), t("Light"), t("Dark")));
         body.addView(colors(), box(-1, -2, 12, 0));
 
@@ -1576,8 +1743,9 @@ public final class MainActivity extends Activity {
             click(one, () -> {
                 if (k == Settings.color(this)) return;
                 Settings.color(this, k);
-                recreate();
+                restart();
             });
+            Motion.press(one);
             l.addView(one, new LinearLayout.LayoutParams(0, -2, 1));
         }
         return l;
@@ -1740,6 +1908,7 @@ public final class MainActivity extends Activity {
             menu.setContentDescription(t("Settings"));
             menu.setBackground(ripple(Color.TRANSPARENT, 24));
             click(menu, () -> show(SETTINGS));
+            Motion.press(menu);
             h.addView(menu, new LinearLayout.LayoutParams(dp(48), dp(48)));
             return h;
         }
@@ -1749,6 +1918,7 @@ public final class MainActivity extends Activity {
         back.setContentDescription(t("Back"));
         back.setBackground(ripple(Color.TRANSPARENT, 24));
         click(back, this::onBackPressed);
+        Motion.press(back);
         h.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
         TextView t = title(name, 24);
         t.setSingleLine(true);
@@ -1784,6 +1954,7 @@ public final class MainActivity extends Activity {
         t.setMinHeight(dp(56));
         t.setBackground(ripple(primary ? p.accent : p.line, 18));
         click(t, r);
+        Motion.press(t);
         return t;
     }
 
@@ -1793,6 +1964,7 @@ public final class MainActivity extends Activity {
         t.setMinHeight(dp(48));
         t.setBackground(ripple(Color.TRANSPARENT, 14));
         click(t, r);
+        Motion.press(t);
         return t;
     }
 
@@ -1846,9 +2018,9 @@ public final class MainActivity extends Activity {
     }
 
     private void busy(LinearLayout l, String s) {
-        ProgressBar b = new ProgressBar(this);
-        b.setIndeterminateTintList(ColorStateList.valueOf(p.accent));
-        l.addView(b, box(-1, dp(36), 32, 14));
+        PhoneView b = new PhoneView(this, p);
+        b.scan();
+        l.addView(b, box(-1, dp(88), 28, 14));
         TextView t = text(s, 15, p.muted);
         t.setGravity(Gravity.CENTER);
         l.addView(t, box(-1, -2, 0, 24));
