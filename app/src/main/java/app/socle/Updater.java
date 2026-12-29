@@ -69,7 +69,7 @@ final class Updater {
             try {
                 install(app, u);
             } catch (IOException | RuntimeException e) {
-                error = e.getMessage() == null ? "Couldn't update" : e.getMessage();
+                error = e.getMessage() == null ? T.t("Couldn't update") : e.getMessage();
             }
             state = AVAILABLE;
         }, "update").start();
@@ -111,7 +111,7 @@ final class Updater {
             }
             return null; // Version publiée sans APK : rien à installer.
         } catch (JSONException e) {
-            throw new IOException("Unreadable response", e);
+            throw new IOException(T.t("Unreadable response"), e);
         }
     }
 
@@ -136,10 +136,10 @@ final class Updater {
                 @Override public boolean stopped() { return false; }
             };
             Engine.run(at -> Http.range(u.url, at), ch, 0, u.size, null, p);
-            if (u.sum.startsWith("sha256:") && !Verify.hash(ch, u.sum, p)) throw new IOException("The downloaded file is damaged");
+            if (u.sum.startsWith("sha256:") && !Verify.hash(ch, u.sum, p)) throw new IOException(T.t("The downloaded file is damaged"));
         }
         PackageInfo i = c.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
-        if (i == null || !c.getPackageName().equals(i.packageName)) throw new IOException("This file isn't a Socle update");
+        if (i == null || !c.getPackageName().equals(i.packageName)) throw new IOException(T.t("This file isn't a Socle update"));
 
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -167,7 +167,7 @@ final class Updater {
                 Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (ask != null) c.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else if (s != PackageInstaller.STATUS_SUCCESS && s != PackageInstaller.STATUS_FAILURE_ABORTED) {
-                error = "Android refused the installation. You can download the APK from the GitHub page.";
+                error = T.t("Android refused the installation. You can download the APK from the GitHub page.");
             }
         }
     }

@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/socle-banner.png" alt="Socle: find and download your phone's ROM, right from the app" width="100%"></p>
 
-Socle is an Android app that recognizes your phone, finds its ROM online and downloads it directly. No websites to dig through, no shady links: files come from the manufacturers' own servers or from LineageOS.
+Socle is an Android app that recognizes your phone, finds its ROM online and downloads it directly. No websites to dig through, no shady links: files come from the manufacturers' own servers or from the projects that make them.
 
 **[Download the APK](../../releases/latest)** · Android 8 or later · 0.4 MB · no ads, no account
 
@@ -15,27 +15,40 @@ Socle is an Android app that recognizes your phone, finds its ROM online and dow
 
 ## Features
 
-- **Automatic or manual search**: Socle detects your phone and looks up its latest ROM, or you choose from about 3,900 model references.
-- **Official ROM** from the manufacturer, or **LineageOS** on supported models.
+**Find**
+- **Automatic or manual search**: Socle detects your phone and looks up its latest ROM, or you choose from about 4,200 model references.
+- **Official ROMs**, **alternative ROMs** (LineageOS, crDroid, /e/OS, GrapheneOS) and **TWRP**, always for your exact model.
+- **New ROM alerts**: once a day, Socle checks for your phone and the phones you saved.
+
+**Download**
+- **Queue** several downloads, or schedule one for the night: it runs while the phone charges.
 - **Pause and resume**, even after a network drop or after closing the app.
-- **Integrity check** at the end. Files are saved to `Download/Socle`.
-- **Wi-Fi only** by default: downloads wait for Wi-Fi unless you allow mobile data.
-- **My ROMs**: find your downloads, see how to install them, or delete them to free up space.
+- **Wi-Fi only** by default, and an **integrity check** at the end.
+- **Your folder**: `Download/Socle`, a memory card or a USB drive.
+- **Home screen widget** with the progress.
+
+**Install**
+- **Step-by-step guides** for each brand, with steps to tick off, clear warnings and, for many models, the exact buttons to press.
+- **Check a file**: see whether a ROM already on your phone is complete.
+
+**Make it yours**
+- English or French, light or dark, green, blue, violet or your phone's own color.
 - **In-app updates**: Socle checks this repository and offers new versions.
-- **Light and dark themes**, set by the phone or by you.
 
 ## Supported brands
 
-| Brand | Where files come from | Good to know |
+| Brand | Official ROM | Alternatives and TWRP |
 | --- | --- | --- |
-| Samsung | Samsung's update servers | Samsung refuses some older versions |
-| Xiaomi, Redmi, POCO | Xiaomi's servers, listed by [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker) | About a hundred model references have no ROM |
-| Google Pixel | Google's factory images | You accept Google's terms the first time. Not yet tested against Google's live list |
-| Alternative | [LineageOS](https://lineageos.org) | Depends on the model |
+| Samsung | Samsung's update servers. Some older versions are refused | On some models |
+| Xiaomi, Redmi, POCO | Xiaomi's servers, listed by [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker) | On some models |
+| Google Pixel | Google's factory images. You accept Google's terms the first time. Not yet tested against Google's live list | On some models |
+| Nothing, CMF | Google's servers, listed by [Nothing Archive](https://github.com/spike0en/nothing_archive). Some models only have partial updates, which Socle doesn't offer | On some models |
+| OnePlus, Motorola | No reliable public source | On listed models |
 
 <p align="center">
-  <img src="docs/socle-roms.png" alt="List of downloaded ROMs" width="30%">
-  <img src="docs/socle-dark.png" alt="Home screen in dark theme" width="30%">
+  <img src="docs/socle-alternative.png" alt="Alternative ROMs for a phone" width="30%">
+  <img src="docs/socle-twrp.png" alt="TWRP versions for a phone" width="30%">
+  <img src="docs/socle-guide.png" alt="Installation guide with steps to tick off" width="30%">
 </p>
 <p align="center"><sub>Screenshots use sample data.</sub></p>
 
@@ -52,8 +65,6 @@ The app is young: it has been tested on a simulated Android device, not yet on a
 
 ## Build
 
-The source code is in the `socle-code` zip attached to the [latest release](../../releases/latest).
-
 You need JDK 17 or later, Android SDK 36 and Gradle 8.14.
 
 ```sh
@@ -66,9 +77,10 @@ Signing reads `keystore.properties` and `socle.jks`, which are not in the reposi
 ## Credits
 
 - [samloader-rs](https://github.com/topjohnwu/samloader-rs) (Apache-2.0), for the Samsung protocol
-- [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater) and the [LineageOS wiki](https://wiki.lineageos.org), for the catalogs
+- [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater), [Nothing Archive](https://github.com/spike0en/nothing_archive) and the [LineageOS wiki](https://wiki.lineageos.org), for the catalogs
+- [TWRP](https://twrp.me), [crDroid](https://crdroid.net), [/e/OS](https://e.foundation) and [GrapheneOS](https://grapheneos.org), whose files Socle downloads from their own servers
 - [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL), for the typeface
 
 Made by [@for4ng3l69-cell](https://github.com/for4ng3l69-cell).
 
-Independent project, not affiliated with Samsung, Xiaomi, Google or LineageOS. Brand names belong to their owners.
+Independent project, not affiliated with the manufacturers or projects listed here. Brand names belong to their owners.

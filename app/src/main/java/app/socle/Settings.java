@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 /** Réglages de l'utilisateur. */
 final class Settings {
     static final int SYSTEM = 0, LIGHT = 1, DARK = 2;
+    static final int GREEN = 0, BLUE = 1, VIOLET = 2, DYNAMIC = 3;
 
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("settings", 0); }
 
@@ -18,4 +19,23 @@ final class Settings {
 
     static int theme(Context c) { return p(c).getInt("theme", SYSTEM); }
     static void theme(Context c, int v) { p(c).edit().putInt("theme", v).apply(); }
+
+    static int color(Context c) { return p(c).getInt("color", GREEN); }
+    static void color(Context c, int v) { p(c).edit().putInt("color", v).apply(); }
+
+    /** Alerte quand une nouvelle ROM sort. */
+    static boolean alerts(Context c) { return p(c).getBoolean("alerts", false); }
+    static void alerts(Context c, boolean v) { p(c).edit().putBoolean("alerts", v).apply(); }
+
+    /** Dossier choisi par l'utilisateur, ou vide pour Download/Socle. */
+    static String folder(Context c) { return p(c).getString("folder", ""); }
+    static void folder(Context c, String v) { p(c).edit().putString("folder", v).apply(); }
+
+    static boolean french(Context c) { return "fr".equals(p(c).getString("lang", "en")); }
+    static void french(Context c, boolean v) {
+        p(c).edit().putString("lang", v ? "fr" : "en").apply();
+        loadLanguage(c);
+    }
+
+    static void loadLanguage(Context c) { T.table = french(c) ? Phones.table(c, "fr.tsv") : null; }
 }

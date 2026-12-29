@@ -26,6 +26,12 @@ final class Library {
         return out;
     }
 
+    /** Empreinte connue pour un fichier téléchargé par Socle, ou vide. */
+    static String sum(Context c, String name) {
+        for (Job j : all(c)) for (Job.Item i : j.items) if (i.name.equals(name)) return i.sum;
+        return "";
+    }
+
     static void add(Context c, Job j) {
         List<Job> l = all(c);
         l.removeIf(o -> o.items.get(0).uri.equals(j.items.get(0).uri));
@@ -47,6 +53,8 @@ final class Library {
     }
 
     private static boolean exists(Context c, Job j) {
+        // Sur une carte retirée, la ROM existe toujours : on la garde dans la liste.
+        if (!Store.reachable(c, j.items.get(0).uri)) return true;
         try {
             Store.open(c, Uri.parse(j.items.get(0).uri)).close();
             return true;

@@ -12,7 +12,7 @@ import java.util.Map;
 
 /** Catalogue embarqué et détection du téléphone. */
 final class Phones {
-    static final String SAMSUNG = "S", PIXEL = "G", XIAOMI = "X";
+    static final String SAMSUNG = "S", PIXEL = "G", XIAOMI = "X", NOTHING = "N", ONEPLUS = "O", MOTOROLA = "M";
 
     /** Référence → nom commercial. */
     final Map<String, String> models = new LinkedHashMap<>();
@@ -22,6 +22,8 @@ final class Phones {
     final Map<String, String> regions;
     /** Référence → nom de code, version d'Android exigée, déverrouillage officiel possible (1/0). */
     private final Map<String, String> lineage;
+    /** Référence → nom de code, dossier TWRP, méthode, page TWRP, touches du mode d'installation, touches du recovery. */
+    private final Map<String, String> extras;
 
     Phones(Context c) {
         for (Map.Entry<String, String> e : table(c, "models.tsv").entrySet()) {
@@ -39,9 +41,10 @@ final class Phones {
         }
         regions = table(c, "regions.tsv");
         lineage = table(c, "lineage.tsv");
+        extras = table(c, "extras.tsv");
     }
 
-    private static Map<String, String> table(Context c, String file) {
+    static Map<String, String> table(Context c, String file) {
         Map<String, String> m = new LinkedHashMap<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(file), "UTF-8"))) {
             for (String l; (l = r.readLine()) != null; ) {
@@ -73,10 +76,50 @@ final class Phones {
         return brand.equals(XIAOMI) ? Xiaomi.REGIONS : regions;
     }
 
+    /** Seuls Samsung et Xiaomi publient une ROM différente selon la région. */
+    static boolean hasRegions(String brand) { return brand.equals(SAMSUNG) || brand.equals(XIAOMI); }
+
+    /** Vrai s'il existe une source officielle fiable. OnePlus et Motorola n'en ont pas de publique. */
+    static boolean hasOfficial(String brand) { return !brand.equals(ONEPLUS) && !brand.equals(MOTOROLA); }
+
+    static String maker(String brand) {
+        switch (brand) {
+            case PIXEL: return "Google";
+            case XIAOMI: return "Xiaomi";
+            case NOTHING: return "Nothing";
+            case ONEPLUS: return "OnePlus";
+            case MOTOROLA: return "Motorola";
+            default: return "Samsung";
+        }
+    }
+
+    private String extra(String model, int i) {
+        String l = extras.get(model);
+        if (l == null) return "";
+        String[] a = l.split("\t", -1);
+        return i < a.length ? a[i] : "";
+    }
+
+    /** Nom de code utilisé par les ROM alternatives, ou vide s'il est inconnu. */
+    String customCode(String model) {
+        String[] l = lineage(model);
+        if (l != null) return l[0];
+        String c = extra(model, 0);
+        return c.isEmpty() ? codename(model) : c;
+    }
+
+    /** Dossier de l'appareil chez TWRP, ou vide s'il n'est pas pris en charge. */
+    String twrp(String model) { return extra(model, 1); }
+    /** o : Odin, b : démarrage temporaire, f : fastboot, x : voir la page ; suivi de r si TWRP conseille Magisk d'abord. */
+    String twrpHow(String model) { return extra(model, 2); }
+    String twrpPage(String model) { return extra(model, 3).isEmpty() ? "" : "https://twrp.me/" + extra(model, 3) + ".html"; }
+    String bootKeys(String model) { return extra(model, 4); }
+    String recoveryKeys(String model) { return extra(model, 5); }
+
     String region(String csc) {
-        if (Xiaomi.REGIONS.containsKey(csc)) return Xiaomi.REGIONS.get(csc);
+        if (Xiaomi.REGIONS.containsKey(csc)) return T.t(Xiaomi.REGIONS.get(csc));
         String n = regions.get(csc);
-        return n == null ? csc : n + " · " + csc;
+        return n == null ? csc : T.t(n) + " · " + csc;
     }
 
     String[] lineage(String model) {
@@ -89,10 +132,15 @@ final class Phones {
         String m = Build.MANUFACTURER.toLowerCase(Locale.ROOT);
         if (m.equals("samsung")) return SAMSUNG;
         if (m.equals("google") && Build.MODEL.startsWith("Pixel")) return PIXEL;
+        if (m.equals("nothing")) return NOTHING;
+        if (m.equals("oneplus")) return ONEPLUS;
+        if (m.equals("motorola")) return MOTOROLA;
         return m.equals("xiaomi") || m.equals("redmi") || m.equals("poco") ? XIAOMI : null;
     }
 
     static String thisModel() {
+        // Motorola vend un même appareil sous plusieurs noms : son nom de code est plus sûr.
+        if (MOTOROLA.equals(brandHere())) return Build.DEVICE;
         if (!SAMSUNG.equals(brandHere())) return Build.MODEL.trim();
         return Build.MODEL.toUpperCase(Locale.ROOT).split("/")[0].trim();
     }

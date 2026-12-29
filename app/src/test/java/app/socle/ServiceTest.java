@@ -208,4 +208,37 @@ public class ServiceTest {
         assertFalse(f.exists());
         assertNull(DownloadService.current(app));
     }
+
+    @Test @Config(sdk = 28) public void queueContinuesByItself() throws Exception {
+        Job one = job(null), two = job(null), three = job("00");
+        two.device = "Second";
+        Queue.add(app, two, false);
+        Queue.add(app, three, false);
+        begin(one);
+        until(() -> one.state == Job.DONE);
+        until(() -> DownloadService.job != one && "Second".equals(DownloadService.job.device));
+        Job second = DownloadService.job;
+        until(() -> second.state == Job.DONE || second.state == Job.FAILED);
+        assertEquals(second.error, Job.DONE, second.state);
+        until(() -> DownloadService.job != second && DownloadService.job.state == Job.FAILED);
+        assertTrue(Queue.all(app).isEmpty());
+        assertEquals(2, Library.all(app).size());
+        for (Job j : Library.all(app)) Library.delete(app, j);
+    }
+
+    @Test @Config(sdk = 28) public void nightDownloadWaitsForTheCharger() throws Exception {
+        Job j = job(null);
+        j.night = true;
+        begin(j);
+        DownloadService.plugged = false;
+        until(() -> j.waiting);
+        long at = j.done;
+        Thread.sleep(150);
+        assertEquals(at, j.done);
+        assertEquals("Waiting for the charger", DownloadService.status(j));
+        app.sendBroadcast(new Intent(Intent.ACTION_POWER_CONNECTED));
+        until(() -> j.state == Job.DONE || j.state == Job.FAILED);
+        assertEquals(j.error, Job.DONE, j.state);
+        Library.delete(app, j);
+    }
 }

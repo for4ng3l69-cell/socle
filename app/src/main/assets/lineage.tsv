@@ -67,8 +67,60 @@
 24069PC21G	peridot	15/16	1
 24069PC21I	peridot	15/16	1
 24069RA21C	peridot	15/16	1
+A0001	bacon		1
+A063	Spacewar	15	1
+A065	Pong	16	1
 A201XM	diting	15	1
+A3000	oneplus3		1
+A3003	oneplus3		1
+AC2001	avicii	12	1
+AC2003	avicii	12	1
+AIN065	Pong	16	1
+BE2025	billie	11	1
+BE2026	billie	11	1
+BE2028	billie	11	1
+BE2029	billie	11	1
+CPH2381	oscaro	14	1
+CPH2409	oscaro	14	1
+CPH2447	salami	16	1
+CPH2449	salami	16	1
+CPH2451	salami	16	1
+CPH2459	gunnar	12	1
+CPH2465	larry	14/15	1
+CPH2467	larry	14/15	1
+CPH2551	xueying	16	1
+CPH2573	waffle	16	1
+CPH2581	waffle	16	1
+CPH2583	waffle	16	1
+CPH2585	aston	16	1
+CPH2609	aston	16	1
+CPH2611	aston	16	1
+CPH2613	benz	16	1
+CPH2645	giulia	16	1
+CPH2647	giulia	16	1
+CPH2649	dodge	16	1
+CPH2653	dodge	16	1
+CPH2655	dodge	16	1
+CPH2661	avalon	16	1
+CPH2663	avalon	16	1
+CPH2691	giulia	16	1
+CPH2707	lexus	16	1
+CPH2709	lexus	16	1
+CPH2745	infiniti	17	1
+CPH2747	infiniti	17	1
+CPH2749	infiniti	17	1
+DE2117	dre	12	1
+EB2101	ebba	13	1
+EB2103	ebba	13	1
 GINKGO	ginkgo	11	1
+GM1900	guacamoleb	12	1
+GM1901	guacamoleb	12	1
+GM1903	guacamoleb	12	1
+GM1905	guacamoleb	12	1
+GM1910	guacamole	12	1
+GM1911	guacamole	12	1
+GM1913	guacamole	12	1
+GM1917	guacamole	12	1
 GT-I9100	i9100		1
 GT-I9100M	i9100		1
 GT-I9100P	i9100		1
@@ -91,10 +143,40 @@ GT-I9515	jfvelte		1
 GT-I9515L	jfvelte		1
 GT-N5100	n5100		1
 GT-N7105	t0lte		1
+HD1900	hotdogb	12	1
+HD1901	hotdogb	12	1
+HD1903	hotdogb	12	1
+HD1905	hotdogb	12	1
+HD1910	hotdog	12	1
+HD1911	hotdog	12	1
+HD1913	hotdog	12	1
+HD1917	hotdog	12	1
 HM 1AC	armani		1
 HM 1S	armani		1
 HM 1SC	armani		1
 HM 1SW	armani		1
+IN2010	instantnoodle	13	1
+IN2011	instantnoodle	13	1
+IN2013	instantnoodle	13	1
+IN2015	instantnoodle	13	1
+IN2020	instantnoodlep	13	1
+IN2021	instantnoodlep	13	1
+IN2023	instantnoodlep	13	1
+IN2025	instantnoodlep	13	1
+KB2000	kebab	13/14	1
+KB2001	kebab	13/14	1
+KB2003	kebab	13/14	1
+KB2005	kebab	13/14	1
+LE2100	lemonades	13/14 (OxygenOS)	1
+LE2101	lemonades	13/14 (OxygenOS)	1
+LE2110	lemonade	13/14	1
+LE2111	lemonade	13/14	1
+LE2113	lemonade	13/14	1
+LE2115	lemonade	13/14	1
+LE2120	lemonadep	13/14	1
+LE2121	lemonadep	13/14	1
+LE2123	lemonadep	13/14	1
+LE2125	lemonadep	13/14	1
 M1805E2A	xmsirius	10	1
 M1901F7BE	violet		1
 M1901F7S	violet		1
@@ -220,6 +302,8 @@ MIX	lithium		1
 MIX 2	chiron		1
 MIX 2S	polaris		1
 MIX 3	perseus		1
+MT2110	martini	13/14	1
+MT2111	martini	13/14	1
 Mi A1	tissot		1
 Mi MIX 2	chiron		1
 Mi MIX 2S	polaris		1
@@ -228,6 +312,27 @@ Mi Note 2	scorpio		1
 Mi Note 3	jason		1
 Mi-4c	libra		1
 MiTV-AFKR0	jaws		1
+ONE A2003	oneplus2		1
+ONE A2005	oneplus2		1
+ONEPLUS A3000	oneplus3		1
+ONEPLUS A3003	oneplus3		1
+ONEPLUS A3010	oneplus3		1
+ONEPLUS A5000	cheeseburger	10	1
+ONEPLUS A5010	dumpling	10	1
+ONEPLUS A6000	enchilada	11	1
+ONEPLUS A6003	enchilada	11	1
+ONEPLUS A6010	fajita	11	1
+ONEPLUS A6013	fajita	11	1
+PJD110	waffle	16	1
+PJE110	astonc	16	1
+PJF110	audi	16	1
+PJX110	corvette	16	1
+PJZ110	dodge	16	1
+PKG110	giuliac	16	1
+PKR110	hummer	16	1
+PLK110	infiniti	17	1
+PLQ110	ktm	16	1
+PLZ110	fairlady	17	1
 POCOPHONE F1	beryllium		1
 Pixel	sailfish		1
 Pixel 10	frankel	17	1
@@ -474,7 +579,90 @@ SM-T976B	gts7xl	13	1
 SPH-L710	d2spr		1
 SPH-L720	jfltespr		1
 XIG05	garnet		1
+addison	addison		1
+ahannah	ahannah		1
+albus	albus		1
+athene	athene		1
+avatrn	avatrn	14/15/16	1
+bangkk	bangkk	14/15	1
+bathena	bathena	11	1
+beckham	beckham	9	1
+berlin	berlin	13	1
+berlna	berlna	13	1
+borneo	borneo	11	1
+bronco	bronco	14/15/16	1
+capri	capri	11	1
+caprip	caprip	12	1
+cebu	cebu	11	1
+cedric	cedric	8.1	1
+channel	channel		1
+chef	chef		1
+clark	clark		1
+condor	condor		1
+denver	denver	12	1
+devon	devon	13	1
+dubai	dubai		1
+ellis	ellis	12	1
+eqs	eqs	15	1
 equuleus	equuleus		1
+evert	evert	9	1
+falcon	falcon		1
+fogo	fogo	14/15	1
+fogos	fogos	14/15	1
+genevn	genevn	13/14	1
+ghost	ghost		1
+griffin	griffin		1
+guam	guam	10	1
+guamna	guamna	11	1
+guamp	guamp	11	1
+hannah	hannah		1
+harpia	harpia	7.1.1	1
+hawao	hawao	13	1
+ibiza	ibiza		1
+kane	kane		1
+kiev	kiev	11	1
+lake	lake		1
+lamu	lamu	15	1
+liber	liber	11	1
 lithium	lithium		1
+lux	lux	7.1.1	1
+lyriq	lyriq	15	1
+manaus	manaus	15	1
+maserati	maserati		1
+merlin	merlin	6.0.1	1
+messi	messi	9.0	0
+miami	miami	14	1
+milanf	milanf	13	1
+montana	montana	8.1	1
+nairo	nairo	11	1
+nash	nash		1
+nio	nio	12	1
+ocean	ocean		1
 onclite	onclite		1
+osprey	osprey	6.0.1	1
+otus	otus		1
+parker	parker	10	1
+payton	payton	9	1
+peregrine	peregrine		1
+pstar	pstar	13	1
+racer	racer	11	1
+rav	rav	11	1
+rhannah	rhannah		1
+rhode	rhode	13	1
+rhodep	rhodep		1
+river	river		1
+roadstr	roadstr	16	1
+rtwo	rtwo	16	1
 santoni	santoni		1
+shamu	shamu		1
+spyder	spyder		1
+surnia	surnia	6.0	1
+targa	targa		1
+thea	thea		1
+titan	titan		1
+troika	troika		1
+tundra	tundra		1
+umts_spyder	umts_spyder		1
+victara	victara		1
+xpeng	xpeng	12	1
+xt897	xt897		1

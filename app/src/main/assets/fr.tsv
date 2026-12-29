@@ -1,0 +1,445 @@
+New ROM alerts	Alertes nouvelle ROM
+New ROM for %s	Nouvelle ROM pour %s
+Unreadable response	Réponse illisible
+ROM ready	ROM prête
+Paused	En pause
+Interrupted	Interrompu
+Verifying	Vérification
+Starts at %s	Départ à %s
+Waiting for the charger	En attente du chargeur
+Waiting for Wi-Fi	En attente du Wi-Fi
+Download in progress	Téléchargement en cours
+Download finished	Téléchargement terminé
+Samsung no longer offers this version	Samsung ne propose plus cette version
+Connection lost. Resume when you're back online.	Connexion perdue. Reprends quand tu seras de nouveau en ligne.
+Unexpected error	Erreur inattendue
+The chosen folder isn't available. Plug the card back in, or choose another folder in Settings.	Le dossier choisi n'est pas disponible. Remets la carte, ou choisis un autre dossier dans les Paramètres.
+The downloaded file was damaged and has been deleted. Start the download again.	Le fichier reçu était abîmé et a été supprimé. Relance le téléchargement.
+Verifying the file	Vérification du fichier
+Pause	Pause
+Download interrupted	Téléchargement interrompu
+Saved to %s	Enregistrée dans %s
+Connection interrupted	Connexion interrompue
+Decryption isn't possible on this phone	Le déchiffrement est impossible sur ce téléphone
+This file is no longer available on the server	Ce fichier n'est plus disponible sur le serveur
+Couldn't save the file. Check your free space. Some memory cards and USB drives also refuse files over 4 GB.	Impossible d'enregistrer le fichier. Vérifie la place libre. Certaines cartes mémoire et clés USB refusent aussi les fichiers de plus de 4 Go.
+Unexpected file name	Nom de fichier inattendu
+Unreadable size	Taille illisible
+Unexpected size	Taille inattendue
+Missing decryption key	Clé de déchiffrement manquante
+Samsung didn't return a token	Samsung n'a pas renvoyé de jeton
+Unexpected response	Réponse inattendue
+Samsung refused this version (code %s)	Samsung a refusé cette version (code %s)
+Look up the recovery keys for your exact model first.	Cherche d'abord les touches du recovery pour ton modèle exact.
+Charge the phone	Charge le téléphone
+Keep the battery above 60% so it doesn't turn off halfway through.	Garde la batterie au-dessus de 60% pour qu'il ne s'éteigne pas en plein milieu.
+Turn on the hidden option	Active l'option cachée
+Open Settings › About phone, tap the system version, then tap the big logo 10 times until a message appears.	Ouvre Paramètres › À propos du téléphone, touche la version du système, puis touche 10 fois le grand logo jusqu'à voir un message.
+Choose the file	Choisis le fichier
+Tap the ⋮ menu at the top, then “Choose update package”. Pick this file:	Touche le menu ⋮ en haut, puis « Choisir le package de mise à jour ». Prends ce fichier :
+The model and region must be the same as your phone's. Otherwise, don't continue.	Le modèle et la région doivent être ceux de ton téléphone. Sinon, arrête-toi là.
+Let it restart	Laisse-le redémarrer
+The first start can take 10 minutes. Don't press anything.	Le premier démarrage peut prendre 10 minutes. N'appuie sur rien.
+Open the offline updater	Ouvre l'outil de mise à jour
+Open the Phone app and dial *#*#682#*#*. The update tool opens by itself.	Ouvre l'appli Téléphone et compose *#*#682#*#*. L'outil s'ouvre tout seul.
+Tap Browse and pick this file:	Touche Browse et prends ce fichier :
+Only install a version newer than yours: going back is blocked, or erases the phone.	N'installe qu'une version plus récente que la tienne : revenir en arrière est bloqué, ou efface le téléphone.
+Start the update	Lance la mise à jour
+Tap “Directly Apply OTA”. The phone checks the file itself before installing it.	Touche « Directly Apply OTA ». Le téléphone contrôle lui-même le fichier avant de l'installer.
+Restart	Redémarre
+Tap Reboot when asked. The first start can take 10 minutes.	Touche Reboot quand il le demande. Le premier démarrage peut prendre 10 minutes.
+Also note your Google and Samsung passwords: the phone may ask for them after the installation.	Note aussi tes mots de passe Google et Samsung : le téléphone peut les demander après l'installation.
+Prepare a Windows computer	Prépare un ordinateur Windows
+Install the Samsung USB driver and Odin. Copy the ROM to the computer and unzip it: you get files starting with BL, AP, CP, CSC and HOME_CSC.	Installe le pilote USB Samsung et Odin. Copie la ROM sur l'ordinateur et décompresse-la : tu obtiens des fichiers qui commencent par BL, AP, CP, CSC et HOME_CSC.
+Put the phone in Download mode	Passe le téléphone en mode Download
+On the blue screen, press Volume Up to continue.	Sur l'écran bleu, appuie sur Volume haut pour continuer.
+Fill in Odin	Remplis Odin
+Put each file in the slot with the same name: BL, AP, CP. In the CSC slot, HOME_CSC keeps your data and CSC erases everything.	Mets chaque fichier dans la case du même nom : BL, AP, CP. Dans la case CSC, HOME_CSC garde tes données et CSC efface tout.
+Leave “Re-Partition” unticked.	Laisse « Re-Partition » décoché.
+Press Start	Appuie sur Start
+Wait for the green PASS! message. It takes 5 to 15 minutes.	Attends le message vert PASS! Il faut 5 à 15 minutes.
+Don't unplug the cable while Odin is working.	Ne débranche pas le câble pendant qu'Odin travaille.
+Let it start	Laisse-le démarrer
+This method erases everything on the phone.	Cette méthode efface tout le téléphone.
+Install Mi Flash. Copy the ROM to the computer and extract it into a folder with a short name, without spaces.	Installe Mi Flash. Copie la ROM sur l'ordinateur et extrais-la dans un dossier au nom court, sans espace.
+Put the phone in Fastboot mode	Passe le téléphone en mode Fastboot
+Fill in Mi Flash	Remplis Mi Flash
+Tap Select, choose the extracted folder, then Refresh. Your phone appears in the list.	Touche Select, choisis le dossier extrait, puis Refresh. Ton téléphone apparaît dans la liste.
+At the bottom, choose “clean all”, not “clean all and lock”: locking with a ROM from another region bricks the phone.	En bas, choisis « clean all », pas « clean all and lock » : verrouiller avec la ROM d'une autre région bloque le téléphone.
+Press Flash	Appuie sur Flash
+Wait for the green “success” line. It takes 5 to 10 minutes.	Attends la ligne verte « success ». Il faut 5 à 10 minutes.
+Don't unplug the cable while it's working.	Ne débranche pas le câble pendant l'opération.
+Unlocking erases everything on the phone.	Le déverrouillage efface tout le téléphone.
+Install the ROM	Installe la ROM
+Unzip the ROM on the computer, then run flash-all.bat on Windows, or flash-all.sh on Mac and Linux.	Décompresse la ROM sur l'ordinateur, puis lance flash-all.bat sous Windows, ou flash-all.sh sous Mac et Linux.
+Installing GrapheneOS erases everything on the phone.	Installer GrapheneOS efface tout le téléphone.
+Use the web installer	Utilise l'installateur web
+GrapheneOS recommends its web installer, on a computer with Chrome or Edge. The button below opens it. It can also use the file you downloaded.	GrapheneOS conseille son installateur web, sur un ordinateur avec Chrome ou Edge. Le bouton du bas l'ouvre. Il peut aussi utiliser le fichier que tu as téléchargé.
+A Pixel bought from a carrier may refuse to unlock.	Un Pixel acheté chez un opérateur peut refuser le déverrouillage.
+Allow unlocking	Autorise le déverrouillage
+Open Settings › About phone and tap the build number 7 times. Then turn on System › Developer options › OEM unlocking.	Ouvre Paramètres › À propos du téléphone et touche 7 fois le numéro de build. Active ensuite Système › Options pour les développeurs › Déverrouillage OEM.
+Follow the installer	Suis l'installateur
+It unlocks the phone, installs GrapheneOS, then locks it again. Don't skip the last step: it protects the phone.	Il déverrouille le téléphone, installe GrapheneOS, puis le reverrouille. Ne saute pas la dernière étape : elle protège le téléphone.
+Unlocking erases everything and permanently disables Samsung Knox (Samsung Pay, Secure Folder).	Le déverrouillage efface tout et désactive pour toujours Samsung Knox (Samsung Pay, Dossier sécurisé).
+Read the TWRP page first	Lis d'abord la page de TWRP
+On this model, TWRP advises rooting with Magisk before installing it. The button below opens its page.	Sur ce modèle, TWRP conseille de rooter avec Magisk avant de l'installer. Le bouton du bas ouvre sa page.
+Installing TWRP alone can stop this phone from starting.	Installer TWRP seul peut empêcher ce téléphone de démarrer.
+Install the Samsung USB driver and Odin, then copy this file to the computer:	Installe le pilote USB Samsung et Odin, puis copie ce fichier sur l'ordinateur :
+Install with Odin	Installe avec Odin
+Put the file in the AP slot. In Options, untick “Auto Reboot”, then press Start and wait for PASS!	Mets le fichier dans la case AP. Dans Options, décoche « Auto Reboot », puis appuie sur Start et attends PASS!
+Start TWRP right away	Démarre TWRP tout de suite
+If Android starts first, it replaces TWRP and you have to install it again.	Si Android démarre en premier, il remplace TWRP et il faut tout recommencer.
+Follow the TWRP page	Suis la page de TWRP
+This model needs a special method. The button below opens its page.	Ce modèle demande une méthode particulière. Le bouton du bas ouvre sa page.
+Don't try the method of another phone.	N'essaie pas la méthode d'un autre téléphone.
+Copy the file	Copie le fichier
+Put this file in the tools folder and rename it twrp.img:	Mets ce fichier dans le dossier des outils et renomme-le twrp.img :
+Start TWRP	Démarre TWRP
+On the computer, type: %s	Sur l'ordinateur, tape : %s
+Don't use “fastboot flash” on this model.	N'utilise pas « fastboot flash » sur ce modèle.
+Install it for good	Installe-le pour de bon
+In TWRP, open Advanced › Flash Current TWRP.	Dans TWRP, ouvre Advanced › Flash Current TWRP.
+Install TWRP	Installe TWRP
+Read the guide for your model	Lis le guide de ton modèle
+The button below opens the project's page. It says which official version the phone must have first, and lists the exceptions.	Le bouton du bas ouvre la page du projet. Elle dit quelle version officielle le téléphone doit avoir avant, et signale les exceptions.
+Install the recovery	Installe le recovery
+The guide for your model says which recovery to use and how.	Le guide de ton modèle dit quel recovery utiliser et comment.
+Start the recovery	Démarre le recovery
+Erase, then install	Efface, puis installe
+In the recovery, choose Factory reset › Format data. Then choose Apply update › Apply from ADB, and on the computer type: %s	Dans le recovery, choisis Factory reset › Format data. Choisis ensuite Apply update › Apply from ADB et, sur l'ordinateur, tape : %s
+The first start can take 10 minutes. Google apps, if you want them, must be installed before this restart.	Le premier démarrage peut prendre 10 minutes. Si tu veux les applis Google, installe-les avant ce redémarrage.
+Restart the phone, with the USB cable plugged into the computer, and immediately hold %s.	Redémarre le téléphone, câble USB branché à l'ordinateur, et maintiens aussitôt %s.
+Turn the phone off, hold %s and plug the USB cable into the computer.	Éteins le téléphone, maintiens %s et branche le câble USB à l'ordinateur.
+Turn the phone off, then hold %s.	Éteins le téléphone, puis maintiens %s.
+Then choose Recovery with the volume keys.	Choisis ensuite Recovery avec les touches de volume.
+Back up your data	Sauvegarde tes données
+Photos, contacts, messages, two-factor codes: copy what matters to a computer or an online account.	Photos, contacts, messages, codes de double authentification : copie ce qui compte sur un ordinateur ou un compte en ligne.
+Prepare a computer	Prépare un ordinateur
+Download Google's “platform-tools”, which contain adb and fastboot, and unzip them.	Télécharge les « platform-tools » de Google, qui contiennent adb et fastboot, et décompresse-les.
+Open Settings › About phone › Software information and tap the build number 7 times. Turn on Developer options › OEM unlocking. Then, in Download mode, hold Volume Up to unlock.	Ouvre Paramètres › À propos du téléphone › Informations sur le logiciel et touche 7 fois le numéro de version. Active Options de développement › Déverrouillage OEM. Puis, en mode Download, maintiens Volume haut pour déverrouiller.
+In Developer options, open Mi Unlock status and link your Xiaomi account. Then use the Mi Unlock tool on a Windows computer. Xiaomi often makes you wait several days.	Dans les options pour les développeurs, ouvre État du déverrouillage Mi et associe ton compte Xiaomi. Utilise ensuite l'outil Mi Unlock sur un ordinateur Windows. Xiaomi impose souvent plusieurs jours d'attente.
+Then ask Motorola for an unlock code on its website.	Demande ensuite un code de déverrouillage à Motorola sur son site.
+Then, in Fastboot mode, type: %s	Puis, en mode Fastboot, tape : %s
+Unlock the bootloader	Déverrouille le bootloader
+If the “OEM unlocking” option is missing, this phone can't be unlocked. Stop here.	Si l'option « Déverrouillage OEM » n'apparaît pas, ce téléphone ne peut pas être déverrouillé. Arrête-toi là.
+The server responded with %s	Le serveur a répondu %s
+Unknown size	Taille inconnue
+Response too long	Réponse trop longue
+New version of Socle	Nouvelle version de Socle
+Update to %s	Passer à la %s
+Which phone?	Quel téléphone ?
+Samsung, Xiaomi, Pixel, Nothing, OnePlus or Motorola	Samsung, Xiaomi, Pixel, Nothing, OnePlus ou Motorola
+Detected: this phone	Détecté : ce téléphone
+Another phone	Un autre téléphone
+Saved phone	Téléphone enregistré
+Save this phone	Enregistrer ce téléphone
+Model	Modèle
+Choose	Choisir
+Region	Région
+Official	Officielle
+Alternative	Alternative
+The original firmware, from %s's servers.	La ROM d'origine, depuis les serveurs de %s.
+%s doesn't publish its ROMs.	%s ne publie pas ses ROM.
+LineageOS, crDroid, /e/OS or GrapheneOS, depending on the model.	LineageOS, crDroid, /e/OS ou GrapheneOS, selon le modèle.
+TWRP replaces the phone's recovery. It makes backups and installs alternative ROMs.	TWRP remplace le recovery du téléphone. Il fait des sauvegardes et installe les ROM alternatives.
+Detect this phone	Détecter ce téléphone
+Back to this phone	Revenir à ce téléphone
+Find TWRP	Trouver TWRP
+Find the ROM	Trouver la ROM
+Downloading	Téléchargement
+%s more after it	%s à la suite
+Looking for the latest ROM…	Recherche de la dernière ROM…
+You already have the latest ROM	Tu as déjà la dernière ROM
+Latest ROM: %s	Dernière ROM : %s
+Country or area	Pays ou zone
+Country, carrier or CSC code	Pays, opérateur ou code CSC
+The exact model number is in Settings › About phone.	La référence exacte est dans Paramètres › À propos du téléphone.
+Choose the phone's original region. Switching can brick it.	Choisis la région d'origine du téléphone. En changer peut le bloquer.
+The CSC is in Settings › About phone › Software information.	Le CSC est dans Paramètres › À propos du téléphone › Informations sur le logiciel.
+Use “%s”	Utiliser « %s »
+Not in the list: check it carefully	Absent de la liste : vérifie bien
+No official source	Pas de source officielle
+%s doesn't publish its ROMs, and Socle doesn't use unofficial copies.	%s ne publie pas ses ROM, et Socle n'utilise pas de copies non officielles.
+See alternative ROMs	Voir les ROM alternatives
+Searching %s	Recherche chez %s
+Nothing for this region	Rien pour cette région
+Samsung has no ROM for the %s in %s.	Samsung n'a pas de ROM pour le %s (région : %s).
+Try other regions	Essayer d'autres régions
+No full ROM yet	Pas encore de ROM complète
+The brand hasn't published a complete ROM for this model, only partial updates.	La marque n'a pas publié de ROM complète pour ce modèle, seulement des mises à jour partielles.
+No ROM found	Aucune ROM trouvée
+The Xiaomi ROM catalog doesn't include this model.	Le catalogue des ROM Xiaomi ne contient pas ce modèle.
+Change model	Changer de modèle
+Your phone's region is %s. Installing a ROM from another region can brick it if its bootloader is locked.	La région de ton téléphone est %s. Installer la ROM d'une autre région peut le bloquer si son bootloader est verrouillé.
+Nothing for region %s. Available for:	Rien pour la région %s. Disponible pour :
+Searching Google	Recherche chez Google
+Google asks you to accept its terms before giving access to its ROMs. Read them, then tap the button at the bottom of this page. You only need to do this once.	Google demande d'accepter ses conditions avant de donner accès à ses ROM. Lis-les, puis touche le bouton en bas de cette page. Tu n'auras à le faire qu'une fois.
+Can't reach the server	Serveur injoignable
+Check your connection, then try again.	Vérifie ta connexion, puis réessaie.
+Try again	Réessayer
+View	Voir
+No alternative ROM	Pas de ROM alternative
+None of the projects Socle knows supports the %s. A ROM made for a similar model could brick the phone.	Aucun des projets que Socle connaît ne prend en charge le %s. Une ROM faite pour un modèle proche pourrait bloquer le téléphone.
+The manufacturer doesn't officially allow unlocking this model, and no alternative ROM can be installed without unlocking.	Le fabricant n'autorise pas officiellement le déverrouillage de ce modèle, et aucune ROM alternative ne s'installe sans déverrouillage.
+For LineageOS, the phone must be on the official Android %s firmware before installing.	Pour LineageOS, le téléphone doit d'abord avoir la version officielle d'Android %s.
+Couldn't reach %s. Try again later.	%s ne répond pas. Réessaie plus tard.
+Previous versions	Versions précédentes
+Privacy and security first	Vie privée et sécurité d'abord
+Lots of customization options	Beaucoup d'options de personnalisation
+Android without Google	Android sans Google
+Clean, close to stock Android	Simple, proche de l'Android d'origine
+No official TWRP	Pas de TWRP officiel
+TWRP doesn't support the %s. A version made for a similar model could brick the phone.	TWRP ne prend pas en charge le %s. Une version faite pour un modèle proche pourrait bloquer le téléphone.
+TWRP no longer offers a file for the %s.	TWRP ne propose plus de fichier pour le %s.
+To install TWRP, you must unlock the phone, which erases everything on it.	Pour installer TWRP, il faut déverrouiller le téléphone, ce qui efface tout son contenu.
+This version was made for Android %s. On a newer Android, it may not be able to read your files.	Cette version a été faite pour Android %s. Sur un Android plus récent, elle peut ne pas réussir à lire tes fichiers.
+Latest version	Dernière version
+Google factory image	Image d'usine Google
+Links listed by Nothing Archive, files on Google's servers. Newer partial updates may exist.	Liens relevés par Nothing Archive, fichiers sur les serveurs de Google. Des mises à jour partielles plus récentes peuvent exister.
+%s, which also covers %s	%s, qui couvre aussi %s
+Beta version	Version bêta
+Latest version, already installed	Dernière version, déjà installée
+Alert me when a new one comes out	M'alerter quand une nouvelle sort
+Alerts are on. Socle checks once a day.	Alertes activées. Socle vérifie une fois par jour.
+Other files	Autres fichiers
+View and download	Voir et télécharger
+installed	installée
+File for Odin	Fichier pour Odin
+Image file	Fichier image
+patched %s	correctif du %s
+beta	bêta
+with a computer	avec un ordinateur
+from the phone	depuis le téléphone
+binary %s	binaire %s
+Searching %s regions	Recherche dans %s régions
+Check the model number %s: a single letter makes a difference.	Vérifie la référence %s : une seule lettre change tout.
+Available in these regions	Disponible dans ces régions
+Version	Version
+Installation	Installation
+From the phone	Depuis le téléphone
+With a computer	Avec un ordinateur
+With a computer, on an unlocked phone	Avec un ordinateur, téléphone déverrouillé
+Files	Fichiers
+The ROM and %s installation files	La ROM et %s fichiers d'installation
+Checking the size	Vérification de la taille
+Samsung no longer offers this version for download.	Samsung ne propose plus cette version au téléchargement.
+Couldn't prepare the download: %s	Impossible de préparer le téléchargement : %s
+Size	Taille
+Free space	Place libre
+Your phone is on binary %s. Samsung blocks going back to a version with a lower binary.	Ton téléphone est en binaire %s. Samsung empêche de revenir à une version au binaire inférieur.
+You need %s more free space.	Il manque %s de place libre.
+Add to the queue	Ajouter à la file d'attente
+Download on Wi-Fi	Télécharger en Wi-Fi
+Download %s	Télécharger · %s
+Use mobile data	Utiliser les données mobiles
+Download later	Plus tard
+How to install	Comment l'installer
+It will start after the current download.	Il démarrera après le téléchargement en cours.
+You're not on Wi-Fi. The download will start as soon as you are.	Tu n'es pas en Wi-Fi. Le téléchargement démarrera dès que tu le seras.
+Wi-Fi is recommended.	Wi-Fi conseillé.
+Added to the queue	Ajouté à la file d'attente
+Without storage access, the ROM can't be saved.	Sans accès au stockage, la ROM ne peut pas être enregistrée.
+Got it	Compris
+%s of %s	%s sur %s
+/s	/s
+checking that the file is intact	contrôle que le fichier est intact
+Cancel this download?	Annuler ce téléchargement ?
+What has been downloaded so far will be deleted.	Ce qui a déjà été téléchargé sera supprimé.
+Keep downloading	Continuer
+Cancel download	Annuler le téléchargement
+Continue without the charger	Continuer sans le chargeur
+Download scheduled	Téléchargement programmé
+It will start if the phone is charging. You can close Socle.	Il démarrera si le téléphone est en charge. Tu peux fermer Socle.
+Start now	Lancer maintenant
+Resume	Reprendre
+%s received	%s reçus
+File ready	Fichier prêt
+File complete and verified	Fichier complet et vérifié
+Open downloads	Ouvrir les téléchargements
+Done	Terminé
+Up next	À suivre
+Remove	Retirer
+All done	Tout est fait
+%s of %s steps done	%s étapes faites sur %s
+Done. Tap to undo	Fait. Toucher pour annuler
+Mark as done	Marquer comme fait
+Open the project's guide	Ouvrir le guide du projet
+Method names and menus can change slightly from one model to another. If something doesn't match, stop and look it up for your exact model.	Les noms et les menus changent parfois un peu d'un modèle à l'autre. Si quelque chose ne correspond pas, arrête-toi et cherche pour ton modèle exact.
+Check a file	Vérifier un fichier
+See whether a ROM already on your phone is complete, before you install it.	Regarde si une ROM déjà sur ton téléphone est complète, avant de l'installer.
+File	Fichier
+No file app found	Aucune appli de fichiers trouvée
+Expected checksum (optional)	Empreinte attendue (facultatif)
+Check	Vérifier
+Reading the file	Lecture du fichier
+This file can't be read from here. Copy it to your phone first.	Ce fichier ne peut pas être lu d'ici. Copie-le d'abord sur ton téléphone.
+File intact	Fichier intact
+Damaged file	Fichier abîmé
+Can't tell	Impossible à dire
+Android doesn't allow this folder. Choose another one.	Android n'autorise pas ce dossier. Choisis-en un autre.
+Open your files app, then Download	Ouvre ton appli de fichiers, puis Download
+Settings	Paramètres
+Language	Langue
+ROM search	Recherche de ROM
+Automatic	Automatique
+Manual	Manuelle
+Socle detects your phone and looks for its latest ROM when it opens.	Socle détecte ton téléphone et cherche sa dernière ROM à l'ouverture.
+You choose the model and region. Socle only searches when you ask.	Tu choisis le modèle et la région. Socle ne cherche que si tu le demandes.
+Once a day, for this phone and your saved phones	Une fois par jour, pour ce téléphone et ceux que tu as enregistrés
+Downloads	Téléchargements
+Wi-Fi only	Wi-Fi seulement
+Saves your mobile data	Économise tes données mobiles
+My ROMs	Mes ROM
+None	Aucune
+Folder	Dossier
+Download folder	Dossier de téléchargement
+Change	Changer
+Use Download › %s	Utiliser Download › %s
+Open	Ouvrir
+Appearance	Apparence
+System	Système
+Light	Clair
+Dark	Sombre
+Help	Aide
+Phone info	Infos du téléphone
+Report a problem	Signaler un problème
+Source code	Code source
+An app by	Une appli de
+Green	Vert
+Blue	Bleu
+Violet	Violet
+Phone's color	Du téléphone
+Checking for updates…	Recherche de mises à jour…
+Up to date	À jour
+Couldn't check for updates	Impossible de chercher les mises à jour
+Version %s is available	La version %s est disponible
+Update	Mettre à jour
+Check again	Vérifier à nouveau
+No ROMs yet	Pas encore de ROM
+ROMs you download will appear here.	Les ROM que tu télécharges apparaîtront ici.
+Find a ROM	Trouver une ROM
+%s used	%s utilisés
+%s used · %s free	%s utilisés · %s libres
+Install this ROM	Installer cette ROM
+Delete	Supprimer
+Delete this ROM?	Supprimer cette ROM ?
+%s will be freed up.	%s seront libérés.
+Keep	Garder
+Name	Nom
+Model number	Référence
+Codename	Nom de code
+Android	Android
+Security patch	Correctif de sécurité
+Binary	Binaire
+Copy	Copier
+Copied	Copié
+Handy when asking for help. Nothing is sent.	Pratique pour demander de l'aide. Rien n'est envoyé.
+Back	Retour
+Unreadable Google page	Page de Google illisible
+Phone	Téléphone
+Card or USB drive	Carte ou clé USB
+Couldn't create the file	Impossible de créer le fichier
+Couldn't create the folder	Impossible de créer le dossier
+GB	Go
+MB	Mo
+Connecting to the server	Connexion au serveur
+less than a minute left	moins d'une minute restante
+%s min left	encore %s min
+%s h %s min left	encore %s h %s min
+Couldn't update	Impossible de mettre à jour
+The downloaded file is damaged	Le fichier téléchargé est abîmé
+This file isn't a Socle update	Ce fichier n'est pas une mise à jour de Socle
+Android refused the installation. You can download the APK from the GitHub page.	Android a refusé l'installation. Tu peux télécharger l'APK depuis la page GitHub.
+Truncated file	Fichier tronqué
+It matches the expected checksum.	Il correspond à l'empreinte attendue.
+It doesn't match the expected checksum.	Il ne correspond pas à l'empreinte attendue.
+It matches the checksum Samsung wrote inside it.	Il correspond à l'empreinte que Samsung a inscrite dedans.
+It doesn't match the checksum Samsung wrote inside it.	Il ne correspond pas à l'empreinte que Samsung a inscrite dedans.
+It matches the checksum in its name.	Il correspond à l'empreinte inscrite dans son nom.
+Every file in the archive is readable and complete.	Tous les fichiers de l'archive sont lisibles et complets.
+The archive is incomplete or damaged.	L'archive est incomplète ou abîmée.
+Nothing to compare it with. Paste the checksum from the download page above.	Rien à quoi le comparer. Colle ci-dessus l'empreinte donnée par la page de téléchargement.
+No download in progress	Aucun téléchargement en cours
+Unreadable catalog	Catalogue illisible
+January	janvier
+February	février
+March	mars
+April	avril
+May	mai
+June	juin
+July	juillet
+August	août
+September	septembre
+October	octobre
+November	novembre
+December	décembre
+Jan	janv.
+Feb	févr.
+Mar	mars
+Apr	avr.
+Jun	juin
+Jul	juil.
+Aug	août
+Sep	sept.
+Oct	oct.
+Nov	nov.
+Dec	déc.
+Volume Up	Volume haut
+Volume Down	Volume bas
+Power	Marche/Arrêt
+Home	Accueil
+Eastern Europe	Europe de l'Est
+Central Europe	Europe centrale
+Netherlands	Pays-Bas
+Switzerland	Suisse
+Switzerland · Swisscom	Suisse · Swisscom
+Austria	Autriche
+Germany	Allemagne
+United Kingdom	Royaume-Uni
+Italy	Italie
+Spain	Espagne
+Nordic countries	Pays nordiques
+Poland	Pologne
+Czechia	Tchéquie
+Slovakia	Slovaquie
+Hungary	Hongrie
+Romania	Roumanie
+Bulgaria	Bulgarie
+Greece	Grèce
+Baltic countries	Pays baltes
+Southeast Europe	Europe du Sud-Est
+Turkey	Turquie
+Russia	Russie
+Morocco	Maroc
+Tunisia	Tunisie
+Algeria	Algérie
+Egypt	Égypte
+Africa	Afrique
+South Africa	Afrique du Sud
+United Arab Emirates	Émirats arabes unis
+Saudi Arabia	Arabie saoudite
+Iraq	Irak
+Israel	Israël
+India	Inde
+Singapore	Singapour
+Malaysia	Malaisie
+Thailand	Thaïlande
+Vietnam	Viêt Nam
+Indonesia	Indonésie
+South Korea	Corée du Sud
+China	Chine
+Taiwan	Taïwan
+Australia	Australie
+New Zealand	Nouvelle-Zélande
+United States (unlocked)	États-Unis (débloqué)
+United States (Wi-Fi)	États-Unis (Wi-Fi)
+United States · AT&T	États-Unis · AT&T
+United States · T-Mobile	États-Unis · T-Mobile
+United States · Verizon	États-Unis · Verizon
+Brazil	Brésil
+Mexico	Mexique
+Argentina	Argentine
+Chile	Chili
+Colombia	Colombie
+Peru	Pérou
+Global	Monde

@@ -32,6 +32,77 @@ final class Verify {
         }
     }
 
+    /** Empreintes MD5 et SHA-256 des {@code limit} premiers octets, en une seule lecture. */
+    static String[] digests(FileChannel f, long limit, Engine.Progress p) throws IOException {
+        try {
+            MessageDigest a = MessageDigest.getInstance("MD5"), z = MessageDigest.getInstance("SHA-256");
+            ByteBuffer b = ByteBuffer.allocate(1 << 18);
+            for (long at = 0; at < limit; ) {
+                if (p.stopped()) return null;
+                b.clear().limit((int) Math.min(b.capacity(), limit - at));
+                int n = f.read(b, at);
+                if (n <= 0) throw new IOException(T.t("Truncated file"));
+                b.flip();
+                a.update(b.duplicate());
+                z.update(b);
+                p.at(at += n);
+            }
+            return new String[]{Fus.hex(a.digest()), Fus.hex(z.digest())};
+        } catch (GeneralSecurityException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /** Fin d'un fichier Samsung .tar.md5 : « empreinte  nom ». Rend l'empreinte et la taille de ce qu'elle couvre. */
+    static Object[] trailer(FileChannel f) throws IOException {
+        int n = (int) Math.min(f.size(), 512);
+        ByteBuffer t = read(f, f.size() - n, n);
+        String s = new String(t.array(), 0, n, java.nio.charset.StandardCharsets.ISO_8859_1);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([0-9a-f]{32}) [ *][^\\x00\n]+\n?$").matcher(s);
+        return m.find() ? new Object[]{m.group(1), f.size() - n + m.start()} : null;
+    }
+
+    static final int OK = 0, BAD = 1, UNKNOWN = 2;
+
+    static final class Report {
+        int verdict = UNKNOWN;
+        String md5 = "", sha256 = "", why = "";
+    }
+
+    /**
+     * Contrôle un fichier choisi par l'utilisateur.
+     * @param expected empreinte attendue, avec ou sans préfixe, ou vide
+     */
+    static Report inspect(FileChannel f, String name, String expected, Engine.Progress p) throws IOException {
+        Report r = new Report();
+        String[] d = digests(f, f.size(), p);
+        if (d == null) return null;
+        r.md5 = d[0];
+        r.sha256 = d[1];
+        String want = expected.replaceFirst("(?i)^\\s*(md5|sha-?256):", "").trim().toLowerCase(java.util.Locale.ROOT);
+        java.util.regex.Matcher x = java.util.regex.Pattern.compile("[_-]([0-9a-f]{10})(?=[_.]).*\\.(zip|tgz)$").matcher(name);
+        Object[] end;
+        if (!want.isEmpty()) {
+            boolean ok = want.matches("[0-9a-f]{8,64}") && (r.md5.startsWith(want) || r.sha256.startsWith(want));
+            r.verdict = ok ? OK : BAD;
+            r.why = ok ? T.t("It matches the expected checksum.") : T.t("It doesn't match the expected checksum.");
+        } else if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".md5") && (end = trailer(f)) != null) {
+            String[] part = digests(f, (Long) end[1], p);
+            if (part == null) return null;
+            r.verdict = part[0].equals(end[0]) ? OK : BAD;
+            r.why = r.verdict == OK ? T.t("It matches the checksum Samsung wrote inside it.") : T.t("It doesn't match the checksum Samsung wrote inside it.");
+        } else if (x.find() && r.md5.startsWith(x.group(1))) {
+            r.verdict = OK;
+            r.why = T.t("It matches the checksum in its name.");
+        } else if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
+            r.verdict = zip(f, p) ? OK : p.stopped() ? UNKNOWN : BAD;
+            r.why = r.verdict == OK ? T.t("Every file in the archive is readable and complete.") : T.t("The archive is incomplete or damaged.");
+        } else {
+            r.why = T.t("Nothing to compare it with. Paste the checksum from the download page above.");
+        }
+        return r;
+    }
+
     /** Relit chaque fichier de l'archive et compare son CRC à celui du répertoire central. */
     static boolean zip(FileChannel f, Engine.Progress p) throws IOException {
         long size = f.size();
@@ -121,7 +192,7 @@ final class Verify {
         ByteBuffer b = ByteBuffer.allocate(len).order(ByteOrder.LITTLE_ENDIAN);
         while (b.hasRemaining()) {
             int n = f.read(b, at + b.position());
-            if (n < 0) throw new IOException("Truncated file");
+            if (n < 0) throw new IOException(T.t("Truncated file"));
         }
         b.flip();
         return b;

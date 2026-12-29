@@ -234,4 +234,61 @@ public class CoreTest {
         assertEquals("17.0 GB", Text.size(17_000_000_000L));
         assertEquals("48 MB", Text.size(48_000_000L));
     }
+
+    @Test public void readsTheOtherProjects() throws Exception {
+        Release g = Custom.graphene("2026120400 1796400000 komodo stable\n", "komodo").get(0);
+        assertEquals("GrapheneOS 2026120400", g.version);
+        assertEquals("komodo-install-2026120400.zip", g.items.get(0).name);
+        String h = "<a href=\"/beyond1lte/twrp-3.7.0_9-0-beyond1lte.img.tar.html\">twrp-3.7.0_9-0-beyond1lte.img.tar</a><em>2022-10-10</em>"
+                + "<a href=\"/beyond1lte/twrp-3.7.0_9-0-beyond1lte.img.html\">twrp-3.7.0_9-0-beyond1lte.img</a><em>2022-10-10</em>"
+                + "<a href=\"/beyond1lte/twrp-3.5.2_9-1-beyond1lte.img.html\">twrp</a>";
+        List<Release> t = Custom.twrp(h, "beyond1lte");
+        assertEquals(3, t.size());
+        assertEquals(1, Custom.twrpFor(t, true).size());
+        assertEquals("TWRP 3.7.0", Custom.twrpFor(t, true).get(0).version);
+        assertEquals("9", t.get(0).patch);
+        assertEquals("2022-10-10", t.get(0).date);
+        assertEquals("TWRP 3.5.2-1", t.get(2).version);
+        assertEquals("https://dl.twrp.me/beyond1lte/twrp-3.7.0_9-0-beyond1lte.img.tar", t.get(0).items.get(0).url);
+        Release e = Custom.ota("{\"id\":null,\"response\":[{\"url\":\"https://ota.ecloud.global/community/guacamole/e-4.5.1-a16-20261118715836-community-guacamole.zip\",\"md5sum\":\"7c5930327ac59d6ddcc59b659ed7f8a4\",\"filename\":\"e-4.5.1-a16-20261118715836-community-guacamole.zip\",\"datetime\":1795002263,\"version\":\"4.5.1\",\"id\":\"13e6774f540b0b82a590b51c950aad6397a47f4e0ab5659dd866169fd8763799\",\"size\":1538748620}]}").get(0);
+        assertEquals("/e/OS 4.5.1 · Android 16", e.version);
+        assertEquals("md5:7c5930327ac59d6ddcc59b659ed7f8a4", e.items.get(0).sum);
+        for (String bad : new String[]{"", "<html>Not found</html>"}) {
+            try { Custom.twrp(bad, "x"); fail(); } catch (Fus.NotFound expected) { }
+        }
+        try { Custom.find(Custom.CRDROID, "../x"); fail(); } catch (Fus.NotFound expected) { }
+    }
+
+    static Verify.Report inspect(File f, String name, String want) throws IOException {
+        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
+            return Verify.inspect(r.getChannel(), name, want, new Engine.Progress() {
+                @Override public void at(long o) { }
+                @Override public boolean stopped() { return false; }
+            });
+        }
+    }
+
+    @Test public void inspectsFiles() throws Exception {
+        File f = File.createTempFile("rom", ".bin");
+        byte[] d = new byte[700_000];
+        new Random(5).nextBytes(d);
+        String md5 = Fus.hex(java.security.MessageDigest.getInstance("MD5").digest(d));
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        b.write(d);
+        b.write((md5 + "  AP_X.tar\n").getBytes());
+        Files.write(f.toPath(), b.toByteArray());
+        assertEquals(Verify.OK, inspect(f, "AP_X.tar.md5", "").verdict);
+        byte[] broken = b.toByteArray();
+        broken[1000] ^= 1;
+        Files.write(f.toPath(), broken);
+        assertEquals(Verify.BAD, inspect(f, "AP_X.tar.md5", "").verdict);
+        Files.write(f.toPath(), d);
+        assertEquals(Verify.UNKNOWN, inspect(f, "a.img", "").verdict);
+        assertEquals(Verify.OK, inspect(f, "a.img", "MD5: " + md5.toUpperCase()).verdict);
+        assertEquals(Verify.OK, inspect(f, "miui_" + md5.substring(0, 10) + "_16.zip", "").verdict);
+        assertEquals("mauvais nom, archive illisible", Verify.BAD, inspect(f, "miui_0123456789_16.zip", "").verdict);
+        Files.write(f.toPath(), zip);
+        assertEquals(Verify.OK, inspect(f, "rom.zip", "").verdict);
+        assertTrue(f.delete());
+    }
 }

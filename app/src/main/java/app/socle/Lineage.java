@@ -29,6 +29,7 @@ final class Lineage {
             for (int i = 0; i < builds.length(); i++) {
                 JSONObject b = builds.getJSONObject(i);
                 Release r = new Release();
+                r.rom = Custom.LINEAGE;
                 r.version = "LineageOS " + b.getString("version");
                 r.date = b.optString("date");
                 r.patch = b.optString("os_patch_level");
@@ -51,7 +52,7 @@ final class Lineage {
                 if (!r.items.isEmpty() && r.items.get(0).name.endsWith(".zip")) out.add(r);
             }
         } catch (JSONException e) {
-            throw new IOException("Unreadable response", e);
+            throw new IOException(T.t("Unreadable response"), e);
         }
         if (out.isEmpty()) throw new Fus.NotFound();
         Collections.sort(out, (a, b) -> b.date.compareTo(a.date));

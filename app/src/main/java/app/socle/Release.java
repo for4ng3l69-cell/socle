@@ -3,7 +3,7 @@ package app.socle;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Une version proposée, officielle ou LineageOS. */
+/** Une version proposée, officielle ou alternative. */
 final class Release {
     /** Samsung : PDA/CSC/modem/PDA. LineageOS : numéro de version. */
     String version = "";
@@ -13,6 +13,10 @@ final class Release {
     String patch = "";
     /** Nom de l'appareil visé, quand la source le précise. */
     String device = "";
+    /** Projet d'une version alternative, vide pour une ROM officielle. */
+    String rom = "";
+    /** Page d'aide à l'installation, ou vide. */
+    String link = "";
     boolean beta;
     /** Vrai s'il faut un ordinateur pour l'installer. */
     boolean computer;
@@ -42,13 +46,13 @@ final class Release {
     String when() {
         if (date.length() >= 7) {
             int m = Integer.parseInt(date.substring(5, 7));
-            return m < 1 || m > 12 ? "" : MONTHS[m - 1] + " " + date.substring(0, 4);
+            return m < 1 || m > 12 ? "" : T.t(MONTHS[m - 1]) + " " + date.substring(0, 4);
         }
         String p = pda();
         if (p.length() < 9) return "";
         int y = p.charAt(p.length() - 3) - 'A', m = p.charAt(p.length() - 2) - 'A';
         if (y < 0 || y > 25 || m < 0 || m > 11) return "";
-        return MONTHS[m] + " " + (2001 + y + (y < 9 ? 26 : 0));
+        return T.t(MONTHS[m]) + " " + (2001 + y + (y < 9 ? 26 : 0));
     }
 
     long size() {

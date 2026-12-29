@@ -2,6 +2,8 @@
 <resources>
     <color name="bg">#F3F6F5</color>
     <color name="accent">#0A7A5C</color>
+    <color name="blue">#1B62C4</color>
+    <color name="violet">#6B4BC8</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
@@ -9,4 +11,9 @@
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+    <!-- Superposés au thème selon la couleur choisie. -->
+    <style name="Green"><item name="android:colorAccent">@color/accent</item></style>
+    <style name="Blue"><item name="android:colorAccent">@color/blue</item></style>
+    <style name="Violet"><item name="android:colorAccent">@color/violet</item></style>
+    <style name="Dynamic"><item name="android:colorAccent">@color/accent</item></style>
 </resources>

@@ -56,7 +56,7 @@ final class Pixel {
                 out.add(r);
             }
         } catch (JSONException e) {
-            throw new IOException("Unreadable Google page", e);
+            throw new IOException(T.t("Unreadable Google page"), e);
         }
         Collections.reverse(out); // Google liste de la plus ancienne à la plus récente.
         Collections.sort(out, (a, b) -> b.date.compareTo(a.date));

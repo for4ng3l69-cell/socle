@@ -2,6 +2,8 @@
 <resources>
     <color name="bg">#0E1312</color>
     <color name="accent">#63D8B0</color>
+    <color name="blue">#8DB8FF</color>
+    <color name="violet">#BBA6FF</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>

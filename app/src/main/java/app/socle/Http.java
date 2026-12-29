@@ -10,13 +10,15 @@ import java.net.URL;
 final class Http {
     static final class Status extends IOException {
         final int code;
-        Status(int code) { super("The server responded with " + code); this.code = code; }
+        Status(int code) { super(T.t("The server responded with %s", code)); this.code = code; }
     }
 
     static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
+        // TWRP ne donne le fichier qu'aux visiteurs venus de sa page de téléchargement.
+        if (url.startsWith(Custom.twrp)) c.setRequestProperty("Referer", url + ".html");
         return c;
     }
 
@@ -48,11 +50,17 @@ final class Http {
             int code = c.getResponseCode();
             if (code != 200) throw new Status(code);
             long n = c.getContentLengthLong();
-            if (n <= 0) throw new IOException("Unknown size");
+            if (n <= 0) throw new IOException(T.t("Unknown size"));
             return n;
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Empreinte publiée à côté du fichier. */
+    static String sum(String url) throws IOException {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])").matcher(get(url + ".sha256"));
+        return m.find() ? "sha256:" + m.group() : "";
     }
 
     static String post(HttpURLConnection c, String body) throws IOException {
@@ -74,7 +82,7 @@ final class Http {
                 byte[] buf = new byte[8192];
                 for (int n; (n = in.read(buf)) > 0; ) {
                     out.write(buf, 0, n);
-                    if (out.size() > 8 << 20) throw new IOException("Response too long");
+                    if (out.size() > 8 << 20) throw new IOException(T.t("Response too long"));
                 }
             }
             return out.toString("UTF-8");

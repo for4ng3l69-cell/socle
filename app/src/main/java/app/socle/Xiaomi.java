@@ -62,7 +62,7 @@ final class Xiaomi {
             if (v.length() > 1 && v.startsWith("'") && v.endsWith("'")) v = v.substring(1, v.length() - 1);
             e.put(line.substring(2, c).trim(), v);
         }
-        if (!any) throw new IOException("Unreadable catalog");
+        if (!any) throw new IOException(T.t("Unreadable catalog"));
         for (String r : REGIONS.keySet()) {
             List<Release> l = out.get(r);
             if (l.isEmpty()) { out.remove(r); continue; }
