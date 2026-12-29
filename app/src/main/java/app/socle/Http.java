@@ -26,6 +26,18 @@ final class Http {
         return text(c);
     }
 
+    /** Ouvre un fichier public à partir d'un octet donné. */
+    static HttpURLConnection range(String url, long at) throws IOException {
+        HttpURLConnection c = open(url);
+        c.setRequestProperty("User-Agent", "Socle");
+        c.setRequestProperty("Accept-Encoding", "identity");
+        if (at > 0) c.setRequestProperty("Range", "bytes=" + at + "-");
+        int code = c.getResponseCode();
+        if (code == 206 || (code == 200 && at == 0)) return c;
+        c.disconnect();
+        throw new Status(code);
+    }
+
     /** Taille exacte d'un fichier, sans le télécharger. */
     static long size(String url) throws IOException {
         HttpURLConnection c = open(url);

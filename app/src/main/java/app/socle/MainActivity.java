@@ -7,6 +7,8 @@ import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -36,10 +38,12 @@ import android.webkit.WebViewClient;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.io.IOException;
@@ -52,7 +56,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
-    static final int HOME = 0, PICK_MODEL = 1, PICK_REGION = 2, RESULTS = 3, JOB = 4;
+    static final int HOME = 0, PICK_MODEL = 1, PICK_REGION = 2, RESULTS = 3, JOB = 4, SETTINGS = 5, LIBRARY = 6, INFO = 7;
 
     /** Remplaçable pour les tests : les recherches réseau passent toutes par là. */
     interface Finder {
@@ -84,6 +88,17 @@ public final class MainActivity extends Activity {
     /** Invalide les réponses réseau arrivées après un changement d'écran. */
     private int request;
     private Job waiting;
+    /** Dernière ROM trouvée pour ce téléphone, affichée sur l'accueil. */
+    static final Map<String, String> latest = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        int t = Settings.theme(base);
+        if (t == Settings.SYSTEM) return;
+        Configuration c = new Configuration();
+        c.uiMode = t == Settings.DARK ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO;
+        applyOverrideConfiguration(c);
+    }
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -105,18 +120,25 @@ public final class MainActivity extends Activity {
         });
         setContentView(root);
 
-        android.content.SharedPreferences prefs = getSharedPreferences("phone", 0);
-        model = prefs.getString("model", Phones.brandHere() != null ? Phones.thisModel() : "");
-        region = prefs.getString("region", defaultRegion());
-        if (saved != null) official = saved.getBoolean("official", true);
+        recall();
+        if (saved != null) {
+            official = saved.getBoolean("official", true);
+            model = saved.getString("model", model);
+            region = saved.getString("region", region);
+        }
+        Updater.refresh(this, false);
         Job j = DownloadService.current(this);
         boolean job = j != null && (getIntent().getBooleanExtra("job", false) || j.state == Job.RUNNING || j.state == Job.CHECKING);
-        show(job ? JOB : HOME);
+        int back = saved == null ? HOME : saved.getInt("screen", HOME);
+        show(back >= SETTINGS ? back : job ? JOB : HOME);
     }
 
     @Override protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putBoolean("official", official);
+        b.putString("model", model);
+        b.putString("region", region);
+        b.putInt("screen", screen);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -132,7 +154,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (screen == HOME) super.onBackPressed();
-        else show(HOME);
+        else show(screen == LIBRARY || screen == INFO ? SETTINGS : HOME);
     }
 
     void show(int s) {
@@ -140,7 +162,7 @@ public final class MainActivity extends Activity {
         screen = s;
         main.removeCallbacksAndMessages(null);
         View v = s == HOME ? home() : s == PICK_MODEL ? picker(true) : s == PICK_REGION ? picker(false)
-                : s == RESULTS ? results() : job();
+                : s == RESULTS ? results() : s == SETTINGS ? settings() : s == LIBRARY ? library() : s == INFO ? info() : job();
         root.removeAllViews();
         root.addView(v, new FrameLayout.LayoutParams(-1, -1));
         if (s != PICK_MODEL && s != PICK_REGION) {
@@ -162,6 +184,16 @@ public final class MainActivity extends Activity {
         return brand().equals(Phones.brandHere()) && !here.isEmpty() ? here : Phones.guessRegion(brand());
     }
 
+    /** Auto : toujours ce téléphone à l'ouverture. Manuel : le dernier choix, sans détection. */
+    private void recall() {
+        android.content.SharedPreferences prefs = getSharedPreferences("phone", 0);
+        boolean auto = Settings.auto(this) && Phones.brandHere() != null;
+        String chosen = prefs.getString("model", "");
+        model = auto ? Phones.thisModel() : chosen;
+        // Une région enregistrée avec un autre téléphone ne vaut pas pour celui-ci.
+        region = auto && !chosen.isEmpty() && !chosen.equals(model) ? defaultRegion() : prefs.getString("region", defaultRegion());
+    }
+
     private void choose(String m) {
         String before = brand();
         model = m;
@@ -178,6 +210,8 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(24), dp(8), dp(24), dp(24));
 
         Job j = DownloadService.current(this);
+        if (Updater.found != null) body.addView(banner("Nouvelle version de Socle", "Mettre à jour vers " + Updater.found.version, () -> show(SETTINGS)), box(-1, -2, 0, 12));
+        else if (Updater.state == Updater.CHECKING) awaitUpdate();
         if (j != null) body.addView(jobBanner(j), box(-1, -2, 0, 20));
 
         PhoneView pv = new PhoneView(this, p);
@@ -189,7 +223,11 @@ public final class MainActivity extends Activity {
         TextView sub = text(model.isEmpty() ? "Samsung, Xiaomi, Redmi, POCO ou Pixel"
                 : isThisPhone() ? "Détecté : c'est ce téléphone" : "Autre téléphone", 15, p.muted);
         sub.setGravity(Gravity.CENTER);
-        body.addView(sub, box(-1, -2, 4, 28));
+        body.addView(sub, box(-1, -2, 4, 0));
+        TextView newest = text("", 15, p.accent);
+        newest.setGravity(Gravity.CENTER);
+        body.addView(newest, box(-1, -2, 4, 24));
+        if (Settings.auto(this) && official && isThisPhone() && !brand().equals(Phones.PIXEL)) newest(newest);
 
         LinearLayout group = card();
         group.addView(row("Modèle", model.isEmpty() ? "Choisir" : model, () -> show(PICK_MODEL)));
@@ -199,11 +237,11 @@ public final class MainActivity extends Activity {
             group.addView(row("Région", phones.region(region), () -> show(PICK_REGION)));
         }
         body.addView(group, box(-1, -2, 0, 16));
-        body.addView(segments(), box(-1, -2, 0, 10));
+        body.addView(segments(official ? 0 : 1, i -> { official = i == 0; show(HOME); }, "Officielle", "Alternative"), box(-1, -2, 0, 10));
         body.addView(text(official ? "Le firmware d'origine, depuis les serveurs de " + maker() + "."
                 : "LineageOS : un Android libre, pour certains modèles.", 14, p.muted), box(-1, -2, 0, 8));
         if (Phones.brandHere() != null && !isThisPhone()) {
-            body.addView(link("Revenir à ce téléphone", () -> {
+            body.addView(link(model.isEmpty() ? "Détecter ce téléphone" : "Revenir à ce téléphone", () -> {
                 model = Phones.thisModel();
                 region = defaultRegion();
                 remember();
@@ -223,27 +261,90 @@ public final class MainActivity extends Activity {
         String state = j.state == Job.DONE ? "ROM prête" : j.state == Job.PAUSED ? "En pause · " + Text.percent(j.progress())
                 : j.state == Job.FAILED ? "Interrompu · " + Text.percent(j.progress())
                 : j.state == Job.CHECKING ? "Vérification" : "Téléchargement · " + Text.percent(j.progress());
+        return banner(j.device, state, () -> show(JOB));
+    }
+
+    private View banner(String head, String detail, Runnable r) {
         LinearLayout b = column();
         b.setPadding(dp(18), dp(14), dp(18), dp(14));
         b.setBackground(ripple(p.tint, 18));
-        b.addView(text(j.device, 16, p.ink));
-        b.addView(text(state, 14, p.accent));
-        click(b, () -> show(JOB));
+        b.addView(text(head, 16, p.ink));
+        b.addView(text(detail, 14, p.accent));
+        click(b, r);
         return b;
     }
 
-    private View segments() {
+    /** Réaffiche l'accueil si une nouvelle version de l'appli vient d'être trouvée. */
+    private void awaitUpdate() {
+        main.postDelayed(() -> {
+            if (screen != HOME) return;
+            if (Updater.found != null) show(HOME);
+            else if (Updater.state == Updater.CHECKING) awaitUpdate();
+        }, 500);
+    }
+
+    /** Recherche automatique : la dernière ROM de ce téléphone, sans rien toucher. */
+    private void newest(final TextView t) {
+        final String m = model, r = region, key = m + "|" + r;
+        if (latest.containsKey(key)) {
+            t.setText(latest.get(key));
+            return;
+        }
+        t.setText("Recherche de la dernière ROM…");
+        final boolean xiaomi = brand().equals(Phones.XIAOMI);
+        final String code = phones.codename(m);
+        final int token = request;
+        pool.execute(() -> {
+            List<Release> l = null;
+            try {
+                l = xiaomi ? finder.xiaomi(code).get(r) : lookup(m, r).list;
+            } catch (IOException ignored) {
+                // Simple aperçu : la recherche complète expliquera le problème.
+            }
+            final Release top = l == null || l.isEmpty() ? null : l.get(0);
+            main.post(() -> {
+                if (token != request) return;
+                if (top == null) {
+                    t.setText("");
+                    return;
+                }
+                String s = installed(top) ? "Tu as déjà la dernière ROM" : "Dernière ROM : " + headline(top);
+                latest.put(key, s);
+                t.setText(s);
+            });
+        });
+    }
+
+    private static final class Found {
+        final List<Release> list;
+        final String region;
+        Found(List<Release> l, String r) { list = l; region = r; }
+    }
+
+    /** ROM Samsung de cette région, ou de la région européenne commune qui la remplace. */
+    private static Found lookup(String m, String r) throws IOException {
+        try {
+            return new Found(finder.official(m, r), r);
+        } catch (Fus.NotFound e) {
+            String other = Fus.fallback(r);
+            if (other == null) throw e;
+            return new Found(finder.official(m, other), other);
+        }
+    }
+
+    private View segments(int selected, java.util.function.IntConsumer pick, String... labels) {
         LinearLayout s = new LinearLayout(this);
         s.setPadding(dp(4), dp(4), dp(4), dp(4));
         s.setBackground(shape(p.line, 16));
-        for (int i = 0; i < 2; i++) {
-            final boolean off = i == 0, on = official == off;
-            TextView t = text(off ? "Officielle" : "Alternative", 15, on ? p.ink : p.muted);
+        for (int i = 0; i < labels.length; i++) {
+            final int k = i;
+            final boolean on = i == selected;
+            TextView t = text(labels[i], 15, on ? p.ink : p.muted);
             t.setGravity(Gravity.CENTER);
             t.setBackground(ripple(on ? p.surface : Color.TRANSPARENT, 12));
             t.setMinHeight(dp(48));
             t.setSelected(on);
-            click(t, () -> { if (official != off) { official = off; show(HOME); } });
+            click(t, () -> { if (!on) pick.accept(k); });
             s.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
         return s;
@@ -252,7 +353,7 @@ public final class MainActivity extends Activity {
     private void remember() {
         android.content.SharedPreferences.Editor e = getSharedPreferences("phone", 0).edit();
         // Rien à retenir pour le téléphone lui-même : la détection reste à jour toute seule.
-        if (isThisPhone()) e.remove("model"); else e.putString("model", model);
+        if (isThisPhone() && Settings.auto(this)) e.remove("model"); else e.putString("model", model);
         if (isThisPhone() && region.equals(Phones.thisRegion())) e.remove("region"); else e.putString("region", region);
         e.apply();
     }
@@ -385,18 +486,11 @@ public final class MainActivity extends Activity {
             IOException error = null;
             String used = asked;
             try {
-                list = off ? finder.official(m, asked) : finder.lineage(los[0]);
+                Found f = off ? lookup(m, asked) : new Found(finder.lineage(los[0]), asked);
+                list = f.list;
+                used = f.region;
             } catch (IOException e) {
                 error = e;
-                String other = off && e instanceof Fus.NotFound ? Fus.fallback(asked) : null;
-                if (other != null) {
-                    try {
-                        list = finder.official(m, other);
-                        used = other;
-                    } catch (IOException again) {
-                        if (!(again instanceof Fus.NotFound)) error = again;
-                    }
-                }
             }
             final String reg = used;
             final List<Release> l = list;
@@ -750,7 +844,8 @@ public final class MainActivity extends Activity {
             actions.addView(notice("Il manque " + Text.size(size + 300_000_000L - free) + " d'espace libre."));
             return;
         }
-        actions.addView(button("Télécharger " + Text.size(size), true, () -> {
+        final boolean mobile = Settings.wifiOnly(this) && DownloadService.isMetered(this);
+        java.util.function.Consumer<Boolean> go = any -> {
             d.dismiss();
             Job j = new Job();
             j.device = phones.name(model);
@@ -760,6 +855,7 @@ public final class MainActivity extends Activity {
             j.label = label;
             j.official = official;
             j.help = help(r);
+            j.anyNetwork = any;
             for (Job.Item i : items) {
                 Job.Item k = new Job.Item();
                 k.name = i.name;
@@ -769,8 +865,10 @@ public final class MainActivity extends Activity {
                 j.items.add(k);
             }
             replace(j);
-        }));
-        TextView t = text("Le Wi-Fi est conseillé.", 13, p.muted);
+        };
+        actions.addView(button(mobile ? "Télécharger en Wi-Fi" : "Télécharger " + Text.size(size), true, () -> go.accept(false)));
+        if (mobile) actions.addView(link("Utiliser les données mobiles", () -> go.accept(true)), box(-1, -2, 6, 0));
+        TextView t = text(mobile ? "Tu n'es pas en Wi-Fi : le téléchargement démarrera dès que tu y seras." : "Le Wi-Fi est conseillé.", 13, p.muted);
         t.setGravity(Gravity.CENTER);
         actions.addView(t, box(-1, -2, 12, 0));
     }
@@ -854,13 +952,14 @@ public final class MainActivity extends Activity {
                 if (j.state == Job.RUNNING) {
                     more.setText(Text.size(j.received()) + " sur " + Text.size(j.total())
                             + (j.speed > 0 ? " · " + Text.size(j.speed) + "/s" : ""));
-                    sub.setText(Text.left(j));
+                    sub.setText(j.waiting ? "En attente du Wi-Fi" : Text.left(j));
                 } else if (j.state == Job.CHECKING) {
                     long size = j.items.get(Math.min(j.index, j.items.size() - 1)).size;
                     more.setText(Text.percent(size == 0 ? 0 : Math.min(1f, (float) j.checked / size)) + " · contrôle que le fichier est intact");
                 }
-                if (j.state != last) {
-                    last = j.state;
+                int now = j.waiting ? -2 : j.state;
+                if (now != last) {
+                    last = now;
                     state(j, big, sub, more, extra, foot);
                 }
                 main.postDelayed(this, 400);
@@ -883,6 +982,10 @@ public final class MainActivity extends Activity {
                     big.setText("Vérification");
                     sub.setText(j.device);
                 }
+                if (j.waiting) foot.addView(button("Utiliser les données mobiles", true, () -> {
+                    j.anyNetwork = true;
+                    Store.save(this, j);
+                }), box(-1, -2, 0, 10));
                 foot.addView(button("Mettre en pause", false, () -> DownloadService.pause(this)));
                 foot.addView(link("Abandonner", stop));
                 break;
@@ -909,15 +1012,215 @@ public final class MainActivity extends Activity {
                 for (Job.Item i : j.items) c.addView(text(i.name, 14, p.ink), box(-1, -2, 6, 0));
                 extra.addView(c);
                 if (!j.help.isEmpty()) extra.addView(text(j.help, 14, p.muted), box(-1, -2, 16, 0));
-                foot.addView(button("Ouvrir les téléchargements", true, () -> {
-                    try {
-                        startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
-                    } catch (ActivityNotFoundException e) {
-                        android.widget.Toast.makeText(this, "Ouvre Mes fichiers, puis Téléchargements", android.widget.Toast.LENGTH_LONG).show();
-                    }
-                }));
+                foot.addView(button("Ouvrir les téléchargements", true, this::downloads));
                 foot.addView(link("Terminer", () -> { DownloadService.cancel(this); show(HOME); }));
         }
+    }
+
+    private void downloads() {
+        try {
+            startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
+        } catch (ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, "Ouvre Mes fichiers, puis Téléchargements", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // ---- Paramètres ----
+
+    private LinearLayout page(String name) {
+        LinearLayout page = column();
+        page.addView(header(name));
+        LinearLayout body = column();
+        body.setPadding(dp(24), dp(8), dp(24), dp(32));
+        page.addView(scroll(body), new LinearLayout.LayoutParams(-1, 0, 1));
+        page.setTag(body);
+        return page;
+    }
+
+    private void section(LinearLayout body, String name) {
+        body.addView(text(name, 14, p.muted), box(-1, -2, 24, 10));
+    }
+
+    private View settings() {
+        LinearLayout page = page("Paramètres");
+        LinearLayout body = (LinearLayout) page.getTag();
+
+        final LinearLayout update = card();
+        body.addView(update);
+        main.post(new Runnable() {
+            String last = "";
+
+            @Override public void run() {
+                if (screen != SETTINGS) return;
+                String now = Updater.state + Updater.error + (Updater.state == Updater.LOADING ? Updater.percent : "");
+                if (!now.equals(last)) {
+                    last = now;
+                    update(update);
+                }
+                main.postDelayed(this, 250);
+            }
+        });
+
+        section(body, "Recherche de la ROM");
+        final boolean auto = Settings.auto(this);
+        body.addView(segments(auto ? 0 : 1, i -> {
+            Settings.auto(this, i == 0);
+            if (i == 0) {
+                getSharedPreferences("phone", 0).edit().clear().apply();
+                recall();
+            } else {
+                remember();
+            }
+            show(SETTINGS);
+        }, "Automatique", "Manuelle"), box(-1, -2, 0, 10));
+        body.addView(text(auto ? "Socle reconnaît ton téléphone et cherche sa dernière ROM dès l'ouverture."
+                : "Tu choisis le modèle et la région. Rien n'est cherché sans toi.", 14, p.muted));
+
+        section(body, "Téléchargement");
+        LinearLayout net = card();
+        net.addView(toggle("Wi-Fi uniquement", "Évite d'utiliser ton forfait mobile", Settings.wifiOnly(this), v -> Settings.wifiOnly(this, v)));
+        net.addView(divider());
+        int n = Library.all(this).size();
+        net.addView(row("Mes ROM", n == 0 ? "Aucune" : String.valueOf(n), () -> show(LIBRARY)));
+        body.addView(net);
+
+        section(body, "Apparence");
+        body.addView(segments(Settings.theme(this), i -> {
+            Settings.theme(this, i);
+            recreate();
+        }, "Système", "Clair", "Sombre"));
+
+        section(body, "Aide");
+        LinearLayout help = card();
+        help.addView(row("Infos du téléphone", "Voir", () -> show(INFO)));
+        help.addView(divider());
+        help.addView(row("Signaler un problème", "GitHub", () -> open(Uri.parse(Updater.REPO + "/issues"))));
+        help.addView(divider());
+        help.addView(row("Code source", "GitHub", () -> open(Uri.parse(Updater.REPO))));
+        body.addView(help);
+
+        LinearLayout by = column();
+        by.setPadding(dp(16), dp(14), dp(16), dp(14));
+        by.setBackground(ripple(Color.TRANSPARENT, 18));
+        TextView made = text("Une appli créée par", 13, p.muted), who = title("@" + Updater.OWNER, 20);
+        made.setGravity(Gravity.CENTER);
+        who.setGravity(Gravity.CENTER);
+        by.addView(made);
+        by.addView(who, box(-1, -2, 2, 0));
+        click(by, () -> open(Uri.parse("https://github.com/" + Updater.OWNER)));
+        body.addView(by, box(-1, -2, 28, 0));
+        return page;
+    }
+
+    private void update(LinearLayout c) {
+        c.removeAllViews();
+        c.setPadding(dp(18), dp(16), dp(18), dp(16));
+        int s = Updater.state;
+        Updater.Update u = Updater.found;
+        c.addView(title("Socle " + Updater.installed(this), 20));
+        String line = s == Updater.CHECKING || s == Updater.IDLE ? "Recherche d'une mise à jour…" : s == Updater.CURRENT ? "À jour"
+                : s == Updater.FAILED ? "Impossible de vérifier les mises à jour" : s == Updater.LOADING ? "Téléchargement · " + Updater.percent + " %"
+                : "La version " + u.version + " est disponible";
+        c.addView(text(line, 15, s == Updater.CURRENT || s == Updater.AVAILABLE ? p.accent : p.muted), box(-1, -2, 2, 0));
+        if (!Updater.error.isEmpty()) c.addView(notice(Updater.error), box(-1, -2, 12, 0));
+        if (s == Updater.AVAILABLE) c.addView(button("Mettre à jour", true, () -> Updater.begin(this)), box(-1, -2, 14, 0));
+        else if (s == Updater.FAILED) c.addView(button("Réessayer", false, () -> Updater.refresh(this, true)), box(-1, -2, 14, 0));
+        else if (s == Updater.CURRENT) {
+            View again = link("Vérifier à nouveau", () -> Updater.refresh(this, true));
+            ((TextView) again).setGravity(Gravity.CENTER_VERTICAL);
+            c.addView(again);
+        }
+    }
+
+    private View toggle(String label, String why, boolean on, java.util.function.Consumer<Boolean> set) {
+        LinearLayout l = new LinearLayout(this);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setMinimumHeight(dp(64));
+        l.setPadding(dp(18), dp(10), dp(14), dp(10));
+        LinearLayout t = column();
+        t.addView(text(label, 16, p.ink));
+        t.addView(text(why, 13, p.muted));
+        l.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        Switch s = new Switch(this);
+        s.setChecked(on);
+        s.setContentDescription(label);
+        int[][] st = {{android.R.attr.state_checked}, {}};
+        s.setThumbTintList(new ColorStateList(st, new int[]{p.accent, p.dark ? 0xFFB9C6C1 : 0xFFFFFFFF}));
+        s.setTrackTintList(new ColorStateList(st, new int[]{p.accent, p.muted}));
+        s.setOnCheckedChangeListener((x, v) -> set.accept(v));
+        l.addView(s, new LinearLayout.LayoutParams(-2, dp(48)));
+        l.setBackground(ripple(Color.TRANSPARENT, 0));
+        l.setOnClickListener(x -> s.toggle());
+        // Pour TalkBack, seul l'interrupteur compte.
+        l.setFocusable(false);
+        l.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return l;
+    }
+
+    private View library() {
+        LinearLayout page = page("Mes ROM");
+        LinearLayout body = (LinearLayout) page.getTag();
+        List<Job> all = Library.all(this);
+        if (all.isEmpty()) {
+            empty(body, "Aucune ROM", "Les ROM que tu télécharges apparaîtront ici.", "Chercher une ROM", () -> show(HOME));
+            return page;
+        }
+        long sum = 0, free = Store.free();
+        for (Job j : all) sum += j.total();
+        body.addView(text(Text.size(sum) + (free < 0 ? "" : " utilisés · " + Text.size(free) + " libres"), 15, p.muted), box(-1, -2, 0, 16));
+        for (final Job j : all) {
+            LinearLayout c = card();
+            c.setPadding(dp(18), dp(16), dp(18), dp(6));
+            c.addView(title(j.device, 20));
+            c.addView(text(j.label + " · " + Text.size(j.total()), 14, p.muted), box(-1, -2, 2, 0));
+            LinearLayout acts = new LinearLayout(this);
+            if (!j.help.isEmpty()) acts.addView(link("Comment installer", () -> new AlertDialog.Builder(this).setTitle("Installer cette ROM")
+                    .setMessage(j.help).setPositiveButton("Compris", null).show()), new LinearLayout.LayoutParams(0, -2, 1));
+            acts.addView(link("Supprimer", () -> new AlertDialog.Builder(this).setTitle("Supprimer cette ROM ?")
+                    .setMessage(Text.size(j.total()) + " seront libérés sur le téléphone.").setNegativeButton("Garder", null)
+                    .setPositiveButton("Supprimer", (d, w) -> {
+                        Job now = DownloadService.current(this);
+                        if (now != null && now.state == Job.DONE && now.items.get(0).uri.equals(j.items.get(0).uri)) DownloadService.cancel(this);
+                        Library.delete(this, j);
+                        show(LIBRARY);
+                    }).show()), new LinearLayout.LayoutParams(0, -2, 1));
+            c.addView(acts, box(-1, -2, 8, 0));
+            body.addView(c, box(-1, -2, 0, 12));
+        }
+        body.addView(link("Ouvrir les téléchargements", this::downloads));
+        return page;
+    }
+
+    private View info() {
+        LinearLayout page = page("Infos du téléphone");
+        LinearLayout body = (LinearLayout) page.getTag();
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        boolean known = Phones.brandHere() != null;
+        m.put("Nom", known ? phones.name(Phones.thisModel()) : Build.MANUFACTURER + " " + Build.MODEL);
+        m.put("Référence", known ? Phones.thisModel() : Build.MODEL);
+        m.put("Nom de code", Build.DEVICE);
+        if (!Phones.thisRegion().isEmpty()) m.put("Région", phones.region(Phones.thisRegion()));
+        m.put("Android", Build.VERSION.RELEASE);
+        m.put("Correctifs", Text.day(Build.VERSION.SECURITY_PATCH));
+        m.put("Version", Build.VERSION.INCREMENTAL);
+        int b = Phones.SAMSUNG.equals(Phones.brandHere()) ? Release.binary(Build.VERSION.INCREMENTAL) : -1;
+        if (b >= 0) m.put("Binaire", String.valueOf(b));
+        if (Store.free() >= 0) m.put("Espace libre", Text.size(Store.free()));
+        LinearLayout c = card();
+        c.setPadding(dp(18), dp(10), dp(18), dp(10));
+        StringBuilder all = new StringBuilder();
+        for (Map.Entry<String, String> e : m.entrySet()) {
+            fact(c, e.getKey(), e.getValue());
+            all.append(e.getKey()).append(" : ").append(e.getValue()).append('\n');
+        }
+        body.addView(c, box(-1, -2, 0, 16));
+        body.addView(button("Copier", false, () -> {
+            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Téléphone", all.toString().trim()));
+            // Android 13 et plus affiche déjà sa propre confirmation.
+            if (Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(this, "Copié", android.widget.Toast.LENGTH_SHORT).show();
+        }));
+        body.addView(text("Pratique pour demander de l'aide. Rien n'est envoyé.", 13, p.muted), box(-1, -2, 12, 0));
+        return page;
     }
 
     // ---- Briques d'interface ----
@@ -956,8 +1259,16 @@ public final class MainActivity extends Activity {
         h.setGravity(Gravity.CENTER_VERTICAL);
         h.setMinimumHeight(dp(64));
         if (name == null) {
-            h.setPadding(dp(24), dp(8), dp(24), 0);
-            h.addView(title("Socle", 20));
+            h.setPadding(dp(24), dp(8), dp(12), 0);
+            h.addView(title("Socle", 20), new LinearLayout.LayoutParams(0, -2, 1));
+            ImageView menu = new ImageView(this);
+            menu.setImageResource(R.drawable.ic_settings);
+            menu.setColorFilter(p.ink);
+            menu.setScaleType(ImageView.ScaleType.CENTER);
+            menu.setContentDescription("Paramètres");
+            menu.setBackground(ripple(Color.TRANSPARENT, 24));
+            click(menu, () -> show(SETTINGS));
+            h.addView(menu, new LinearLayout.LayoutParams(dp(48), dp(48)));
             return h;
         }
         h.setPadding(dp(10), dp(8), dp(24), 0);
@@ -965,7 +1276,7 @@ public final class MainActivity extends Activity {
         back.setGravity(Gravity.CENTER);
         back.setContentDescription("Retour");
         back.setBackground(ripple(Color.TRANSPARENT, 24));
-        click(back, () -> show(HOME));
+        click(back, this::onBackPressed);
         h.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
         TextView t = title(name, 24);
         t.setSingleLine(true);

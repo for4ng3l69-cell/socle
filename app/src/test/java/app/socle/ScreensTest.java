@@ -40,6 +40,13 @@ public class ScreensTest {
         ShadowBuild.setManufacturer("samsung");
         ShadowBuild.setModel("SM-S918B");
         DownloadService.job = null;
+        MainActivity.latest.clear();
+        org.robolectric.shadows.ShadowStatFs.registerStats(android.os.Environment.getExternalStorageDirectory(), 60_000_000, 21_000_000, 21_000_000);
+        // Pas de réseau pendant les tests : la vérification vient d'avoir lieu.
+        Updater.checkedAt = System.nanoTime();
+        Updater.state = Updater.CURRENT;
+        Updater.found = null;
+        Updater.error = "";
         MainActivity.finder = new MainActivity.Finder() {
             @Override public List<Release> official(String m, String r) throws IOException {
                 if (!r.equals("EUX")) throw new Fus.NotFound();
@@ -119,6 +126,8 @@ public class ScreensTest {
         open();
         assertNotNull(find(root(), "Galaxy S23 Ultra"));
         assertNotNull(find(root(), "Détecté"));
+        settle();
+        assertNotNull(find(root(), "Dernière ROM : Android 17"));
         shot("1-accueil", root());
         tap(root(), "Chercher la ROM");
         assertNotNull(find(root(), "couvre aussi France"));
@@ -127,6 +136,8 @@ public class ScreensTest {
         View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
         shot("3-detail", sheet);
         assertNotNull(find(sheet, "Espace libre"));
+        // Le téléphone simulé est en données mobiles.
+        assertNotNull(find(sheet, "Utiliser les données mobiles"));
         ShadowDialog.getLatestDialog().dismiss();
 
         a.official = false;
@@ -156,6 +167,14 @@ public class ScreensTest {
         DownloadService.job = j;
         a.show(MainActivity.JOB);
         shot("6-telechargement", root());
+        j.waiting = true;
+        shot("j-attente-wifi", root());
+        assertNotNull(find(root(), "En attente du Wi-Fi"));
+        tap(root(), "Utiliser les données mobiles");
+        assertTrue(j.anyNetwork);
+        j.waiting = false;
+        settle();
+        assertNull(find(root(), "Utiliser les données mobiles"));
         j.state = Job.FAILED;
         j.error = "Connexion perdue. Reprends quand le réseau est revenu.";
         shot("7-interrompu", root());
@@ -178,6 +197,133 @@ public class ScreensTest {
     }
 
     @Test @Config(sdk = 26) public void oldAndroid() throws Exception { suffix = "-26"; walk(); }
+
+    void menu() throws Exception {
+        open();
+        described(root(), "Paramètres").performClick();
+        settle();
+        assertNotNull(find(root(), "À jour"));
+        assertNotNull(find(root(), "@for4ng3l69-cell"));
+        full("e-parametres", root());
+    }
+
+    /** Capture la page entière, même ce qui dépasse de l'écran. */
+    void full(String name, View v) throws Exception {
+        shot(name, v);
+        View s = byType(v, android.widget.ScrollView.class);
+        s.scrollTo(0, 5000);
+        shot(name + "-bas", v);
+        s.scrollTo(0, 0);
+    }
+
+    static View described(View v, String s) {
+        if (s.contentEquals(String.valueOf(v.getContentDescription()))) return v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            View f = described(((ViewGroup) v).getChildAt(i), s);
+            if (f != null) return f;
+        }
+        return null;
+    }
+
+    @Test public void settingsLight() throws Exception {
+        menu();
+        Updater.Update u = new Updater.Update();
+        u.version = "1.3";
+        Updater.found = u;
+        Updater.state = Updater.AVAILABLE;
+        shot("f-mise-a-jour", root());
+        assertNotNull(find(root(), "Mettre à jour"));
+        Updater.state = Updater.LOADING;
+        Updater.percent = 42;
+        settle();
+        assertNotNull(find(root(), "42 %"));
+        assertNull(find(root(), "Mettre à jour"));
+        Updater.state = Updater.AVAILABLE;
+        a.onBackPressed();
+        shot("g-accueil-mise-a-jour", root());
+        tap(root(), "Mettre à jour vers 1.3");
+        assertEquals(MainActivity.SETTINGS, a.screen);
+        tap(root(), "Infos du téléphone");
+        shot("h-infos", root());
+        assertNotNull(find(root(), "SM-S918B"));
+        tap(root(), "Copier");
+        a.onBackPressed();
+        assertEquals(MainActivity.SETTINGS, a.screen);
+    }
+
+    @Test public void settingsDark() throws Exception {
+        suffix = "-nuit";
+        Settings.theme(RuntimeEnvironment.getApplication(), Settings.DARK);
+        menu();
+        assertEquals("le thème choisi l'emporte sur celui du système", 0xFF0E1312, a.getColor(R.color.bg));
+    }
+
+    @Test public void lightThemeWinsOverDarkSystem() throws Exception {
+        RuntimeEnvironment.setQualifiers("+night");
+        Settings.theme(RuntimeEnvironment.getApplication(), Settings.LIGHT);
+        open();
+        assertEquals(0xFFF3F6F5, a.getColor(R.color.bg));
+    }
+
+    @Test public void manualModeRemembersTheChoice() throws Exception {
+        open();
+        a.show(MainActivity.SETTINGS);
+        tap(root(), "Manuelle");
+        a.onBackPressed();
+        settle();
+        assertNull("rien n'est cherché sans l'utilisateur", find(root(), "Dernière ROM"));
+        a.show(MainActivity.PICK_MODEL);
+        settle();
+        field(root()).setText("SM-A546B");
+        settle();
+        android.widget.ListView l = list(root());
+        l.performItemClick(l.getChildAt(0), 0, 0);
+        open();
+        assertEquals("SM-A546B", a.model);
+        a.show(MainActivity.SETTINGS);
+        tap(root(), "Automatique");
+        assertEquals("SM-S918B", a.model);
+    }
+
+    @Test public void autoModeComesBackToThisPhone() throws Exception {
+        android.app.Application c = RuntimeEnvironment.getApplication();
+        c.getSharedPreferences("phone", 0).edit().putString("model", "2312DRA50G").putString("region", "_in_global").apply();
+        open();
+        assertEquals("SM-S918B", a.model);
+        assertFalse(a.region.startsWith("_"));
+    }
+
+    @Test @Config(sdk = 28) public void libraryListsAndDeletes() throws Exception {
+        android.app.Application c = RuntimeEnvironment.getApplication();
+        List<File> files = new ArrayList<>();
+        for (String[] v : new String[][]{{"Redmi Note 13 Pro 5G", "Android 16 · novembre 2026", "6009128632"}, {"Galaxy S23 Ultra", "Android 17 · décembre 2026", "17000000000"}}) {
+            Job j = new Job();
+            j.device = v[0];
+            j.label = v[1];
+            j.help = "Aide";
+            j.state = Job.DONE;
+            Job.Item i = new Job.Item();
+            File f = File.createTempFile("rom", ".zip");
+            files.add(f);
+            i.uri = android.net.Uri.fromFile(f).toString();
+            i.size = Long.parseLong(v[2]);
+            j.items.add(i);
+            Library.add(c, j);
+            Library.add(c, j);
+        }
+        open();
+        a.show(MainActivity.LIBRARY);
+        shot("i-mes-rom", root());
+        assertEquals(2, Library.all(c).size());
+        assertNotNull(find(root(), "23,0 Go"));
+        tap(root(), "Supprimer");
+        ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getButton(-1).performClick();
+        settle();
+        assertFalse("le plus récent est supprimé", files.get(1).exists());
+        assertNull(find(root(), "Galaxy S23 Ultra"));
+        assertTrue(files.get(0).delete());
+        assertTrue("un fichier disparu quitte la liste", Library.all(c).isEmpty());
+    }
 
     @Test public void jobSurvivesRestart() {
         Job j = new Job();

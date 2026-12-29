@@ -8,6 +8,9 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -21,7 +24,6 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.HttpURLConnection;
 import java.nio.channels.FileChannel;
 
 /** Un seul téléchargement à la fois, au premier plan pour qu'Android ne le coupe pas. */
@@ -34,11 +36,17 @@ public final class DownloadService extends Service {
     static Job job;
     /** Jeton du fil de travail : l'incrémenter l'arrête. */
     private static volatile int run;
-    private static boolean working;
+    /** Vrai quand le téléphone est en données mobiles (ou sur un réseau facturé). */
+    static volatile boolean metered;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifi;
+    private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
+        @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities c) {
+            metered = !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
+        }
+    };
 
     static Job current(Context c) {
         if (job == null) {
@@ -75,6 +83,29 @@ public final class DownloadService extends Service {
         if (j != null && j.state != Job.DONE) for (Job.Item i : j.items) Store.delete(c, i.uri);
     }
 
+    static boolean isMetered(Context c) {
+        ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+        return cm.getActiveNetwork() != null && cm.isActiveNetworkMetered();
+    }
+
+    /** L'utilisateur veut du Wi-Fi et il n'y en a pas. */
+    private boolean held(Job j) { return metered && !j.anyNetwork && Settings.wifiOnly(this); }
+
+    private void waitForWifi(Job j, int token) throws IOException {
+        try {
+            while (held(j)) {
+                if (token != run) throw new IOException("Arrêt demandé");
+                j.waiting = true;
+                j.speed = 0;
+                Thread.sleep(200);
+            }
+        } catch (InterruptedException e) {
+            throw new IOException(e);
+        } finally {
+            j.waiting = false;
+        }
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public void onCreate() {
@@ -86,6 +117,9 @@ public final class DownloadService extends Service {
         wifi = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE))
                 .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "socle:rom");
         wifi.setReferenceCounted(false);
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        metered = isMetered(this);
+        cm.registerDefaultNetworkCallback(network);
     }
 
     @Override public int onStartCommand(Intent in, int flags, int id) {
@@ -119,6 +153,7 @@ public final class DownloadService extends Service {
 
     @Override public void onDestroy() {
         main.removeCallbacksAndMessages(null);
+        getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
         if (wake.isHeld()) wake.release();
         if (wifi.isHeld()) wifi.release();
     }
@@ -149,6 +184,7 @@ public final class DownloadService extends Service {
                 j.state = err == null ? Job.DONE : Job.FAILED;
                 j.error = err == null ? "" : err;
                 Store.save(this, j);
+                if (err == null) Library.add(this, j);
                 getSystemService(NotificationManager.class).notify(NOTE_END, ended(j));
                 stopSelf();
             });
@@ -175,7 +211,7 @@ public final class DownloadService extends Service {
             key = info.key;
             src = at -> fus.open(info, at);
         } else {
-            src = at -> plain(it.url, at);
+            src = at -> Http.range(it.url, at);
         }
 
         ParcelFileDescriptor fd = null;
@@ -201,12 +237,13 @@ public final class DownloadService extends Service {
             long have = out.size();
             // La fin déchiffrée est plus courte que la source d'au plus 16 octets.
             if (have < j.done && !(j.done == it.size && it.size - have <= 16)) j.done = have;
-            long end = Engine.run(src, out, j.done, it.size, key, new Engine.Progress() {
+            long end = Engine.run(at -> { waitForWifi(j, token); return src.open(at); }, out, j.done, it.size, key, new Engine.Progress() {
                 long lastSave = System.nanoTime(), mark = lastSave, markAt = j.done;
 
                 @Override public void at(long offset) throws IOException {
                     if (stopped()) return;
                     j.done = offset;
+                    if (held(j) && offset < it.size) throw new IOException("Wi-Fi perdu");
                     long now = System.nanoTime();
                     if (now - mark > 1_000_000_000L) {
                         long v = (long) ((offset - markAt) * 1e9 / (now - mark));
@@ -248,17 +285,6 @@ public final class DownloadService extends Service {
         return true;
     }
 
-    private static HttpURLConnection plain(String url, long at) throws IOException {
-        HttpURLConnection c = Http.open(url);
-        c.setRequestProperty("User-Agent", "Socle");
-        c.setRequestProperty("Accept-Encoding", "identity");
-        if (at > 0) c.setRequestProperty("Range", "bytes=" + at + "-");
-        int code = c.getResponseCode();
-        if (code == 206 || (code == 200 && at == 0)) return c;
-        c.disconnect();
-        throw new Http.Status(code);
-    }
-
     // ---- Notifications ----
 
     private PendingIntent openApp() {
@@ -275,7 +301,7 @@ public final class DownloadService extends Service {
         PendingIntent pause = PendingIntent.getService(this, 1, new Intent(this, DownloadService.class).setAction(PAUSE),
                 PendingIntent.FLAG_IMMUTABLE);
         return b.setContentTitle(j.device)
-                .setContentText(check ? "Vérification du fichier" : Text.percent(j.progress()) + " · " + Text.left(j))
+                .setContentText(check ? "Vérification du fichier" : j.waiting ? "En attente du Wi-Fi" : Text.percent(j.progress()) + " · " + Text.left(j))
                 .setProgress(1000, (int) (j.progress() * 1000), check)
                 .addAction(new Notification.Action.Builder(null, "Mettre en pause", pause).build()).build();
     }

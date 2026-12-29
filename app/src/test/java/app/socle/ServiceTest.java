@@ -106,7 +106,10 @@ public class ServiceTest {
     DownloadService begin(Job j) {
         DownloadService.start(app, j);
         Intent in = Shadows.shadowOf(app).getNextStartedService();
-        return Robolectric.buildService(DownloadService.class, in).create().startCommand(0, 1).get();
+        org.robolectric.android.controller.ServiceController<DownloadService> c = Robolectric.buildService(DownloadService.class, in).create();
+        // Le téléphone simulé est en données mobiles ; ces essais se font en Wi-Fi.
+        DownloadService.metered = false;
+        return c.startCommand(0, 1).get();
     }
 
     interface Check { boolean ok(); }
@@ -156,6 +159,34 @@ public class ServiceTest {
         DownloadService.cancel(app);
         assertTrue("un fichier terminé reste sur le téléphone", f.exists());
         assertTrue(f.delete());
+    }
+
+    @Test @Config(sdk = 28) public void waitsForWifi() throws Exception {
+        Job j = job(null);
+        begin(j);
+        DownloadService.metered = true;
+        until(() -> j.waiting);
+        long at = j.done;
+        Thread.sleep(150);
+        assertEquals("rien ne doit passer par le forfait", at, j.done);
+        assertEquals(Job.RUNNING, j.state);
+        j.anyNetwork = true;
+        until(() -> j.state == Job.DONE || j.state == Job.FAILED);
+        assertEquals(j.error, Job.DONE, j.state);
+        assertEquals(1, Library.all(app).size());
+        Library.delete(app, j);
+        DownloadService.metered = false;
+    }
+
+    @Test @Config(sdk = 28) public void pauseWhileWaitingForWifi() throws Exception {
+        Job j = job(null);
+        begin(j);
+        DownloadService.metered = true;
+        until(() -> j.waiting);
+        DownloadService.pause(app);
+        until(() -> !j.waiting);
+        assertEquals(Job.PAUSED, j.state);
+        DownloadService.metered = false;
     }
 
     @Test @Config(sdk = 28) public void corruptedFileIsRemoved() throws Exception {

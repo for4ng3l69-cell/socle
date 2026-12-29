@@ -25,6 +25,9 @@ final class Job {
     volatile long done;
     volatile int state = RUNNING;
     volatile String error = "";
+    /** Accord donné pour les données mobiles, malgré le réglage. */
+    volatile boolean anyNetwork;
+    transient volatile boolean waiting;
     transient volatile long speed;
     transient volatile long checked;
 
@@ -53,7 +56,7 @@ final class Job {
                         .put("uri", i.uri).put("size", i.size).put("ok", i.verified));
             }
             return new JSONObject().put("device", device).put("model", model).put("region", region)
-                    .put("version", version).put("label", label).put("help", help).put("official", official)
+                    .put("version", version).put("label", label).put("help", help).put("any", anyNetwork).put("official", official)
                     .put("items", a).put("index", index).put("done", done).put("state", state)
                     .put("error", error).toString();
         } catch (JSONException e) {
@@ -71,6 +74,7 @@ final class Job {
             j.version = o.getString("version");
             j.label = o.getString("label");
             j.help = o.optString("help");
+            j.anyNetwork = o.optBoolean("any");
             j.official = o.getBoolean("official");
             j.index = o.getInt("index");
             j.done = o.getLong("done");
