@@ -172,19 +172,19 @@ final class Fus {
         i.type = first(kv, "DEVICE_MODEL_TYPE");
         i.region = first(kv, "BINARY_LOCAL_CODE", "DEVICE_LOCAL_CODE");
         if (i.file == null || i.path == null) throw new NotFound();
-        if (i.file.contains("/") || i.file.length() < 26) throw new IOException("Nom de fichier inattendu");
+        if (i.file.contains("/") || i.file.length() < 26) throw new IOException("Unexpected file name");
         try {
             i.size = Long.parseLong(String.valueOf(kv.get("BINARY_BYTE_SIZE")));
         } catch (NumberFormatException e) {
-            throw new IOException("Taille illisible");
+            throw new IOException("Unreadable size");
         }
-        if (i.size <= 0 || i.size % 16 != 0) throw new IOException("Taille inattendue");
+        if (i.size <= 0 || i.size % 16 != 0) throw new IOException("Unexpected size");
         String secret;
         if (i.file.endsWith(".enc2")) {
             secret = i.region + ":" + model + ":" + i.version;
         } else {
             String logic = first(kv, "LOGIC_VALUE_FACTORY", "LOGIC_VALUE_HOME");
-            if (logic.isEmpty()) throw new IOException("Clé de déchiffrement absente");
+            if (logic.isEmpty()) throw new IOException("Missing decryption key");
             secret = logicCheck(i.version, logic);
         }
         i.key = md5(secret);
@@ -230,7 +230,7 @@ final class Fus {
     private void newNonce() throws IOException {
         nonce = signature = "";
         call("NF_SmartDownloadGenerateNonce.do", "");
-        if (nonce.isEmpty()) throw new IOException("Samsung n'a pas renvoyé de jeton");
+        if (nonce.isEmpty()) throw new IOException("Samsung didn't return a token");
     }
 
     private String call(String path, String body) throws IOException {
@@ -338,12 +338,12 @@ final class Fus {
     }
 
     private static Document parse(String xml) throws IOException {
-        if (xml.contains("<!DOCTYPE")) throw new IOException("Réponse inattendue");
+        if (xml.contains("<!DOCTYPE")) throw new IOException("Unexpected response");
         try {
             return DocumentBuilderFactory.newInstance().newDocumentBuilder()
                     .parse(new ByteArrayInputStream(xml.trim().getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
-            throw new IOException("Réponse illisible", e);
+            throw new IOException("Unreadable response", e);
         }
     }
 
@@ -351,7 +351,7 @@ final class Fus {
         NodeList s = doc.getElementsByTagName("Status");
         String code = s.getLength() == 0 ? "" : s.item(0).getTextContent().trim();
         if (!code.equals("200") && !code.equals("S00")) {
-            throw new IOException("Samsung a refusé cette version (code " + (code.isEmpty() ? "vide" : code) + ")");
+            throw new IOException("Samsung refused this version (code " + (code.isEmpty() ? "empty" : code) + ")");
         }
     }
 

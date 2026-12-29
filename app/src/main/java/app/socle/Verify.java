@@ -121,7 +121,7 @@ final class Verify {
         ByteBuffer b = ByteBuffer.allocate(len).order(ByteOrder.LITTLE_ENDIAN);
         while (b.hasRemaining()) {
             int n = f.read(b, at + b.position());
-            if (n < 0) throw new IOException("Fichier tronqué");
+            if (n < 0) throw new IOException("Truncated file");
         }
         b.flip();
         return b;

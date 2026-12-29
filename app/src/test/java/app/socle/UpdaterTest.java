@@ -108,13 +108,13 @@ public class UpdaterTest {
 
     @Test public void refusesDamagedFile() throws Exception {
         install(new byte[5000], "00");
-        assertTrue(Updater.error, Updater.error.contains("abîmé"));
+        assertTrue(Updater.error, Updater.error.contains("damaged"));
     }
 
     @Test public void refusesAnotherFile() throws Exception {
         byte[] b = new byte[5000];
         install(b, Fus.hex(MessageDigest.getInstance("SHA-256").digest(b)));
-        assertTrue(Updater.error, Updater.error.contains("n'est pas une mise à jour"));
+        assertTrue(Updater.error, Updater.error.contains("isn't a Socle update"));
     }
 
     /** Avec un vrai APK de Socle : -Dapk=chemin. */

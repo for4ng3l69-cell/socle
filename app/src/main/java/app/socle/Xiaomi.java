@@ -16,16 +16,16 @@ final class Xiaomi {
 
     static {
         REGIONS.put("_eea_global", "Europe");
-        REGIONS.put("_in_global", "Inde");
-        REGIONS.put("_ru_global", "Russie");
-        REGIONS.put("_id_global", "Indonésie");
-        REGIONS.put("_tr_global", "Turquie");
-        REGIONS.put("_tw_global", "Taïwan");
-        REGIONS.put("_jp_global", "Japon");
-        REGIONS.put("_kr_global", "Corée du Sud");
-        REGIONS.put("_sg_global", "Singapour");
-        REGIONS.put("_global", "Monde");
-        REGIONS.put("_cn", "Chine");
+        REGIONS.put("_in_global", "India");
+        REGIONS.put("_ru_global", "Russia");
+        REGIONS.put("_id_global", "Indonesia");
+        REGIONS.put("_tr_global", "Turkey");
+        REGIONS.put("_tw_global", "Taiwan");
+        REGIONS.put("_jp_global", "Japan");
+        REGIONS.put("_kr_global", "South Korea");
+        REGIONS.put("_sg_global", "Singapore");
+        REGIONS.put("_global", "Global");
+        REGIONS.put("_cn", "China");
     }
 
     /** « garnet_eea_global » → « _eea_global ». Sans suffixe, c'est la version chinoise. */
@@ -62,7 +62,7 @@ final class Xiaomi {
             if (v.length() > 1 && v.startsWith("'") && v.endsWith("'")) v = v.substring(1, v.length() - 1);
             e.put(line.substring(2, c).trim(), v);
         }
-        if (!any) throw new IOException("Catalogue illisible");
+        if (!any) throw new IOException("Unreadable catalog");
         for (String r : REGIONS.keySet()) {
             List<Release> l = out.get(r);
             if (l.isEmpty()) { out.remove(r); continue; }

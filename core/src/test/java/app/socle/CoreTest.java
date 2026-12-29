@@ -145,8 +145,8 @@ public class CoreTest {
             assertEquals(3, l.size());
             assertEquals(VER, l.get(0).version);
             assertEquals("Android 14", l.get(0).os);
-            assertEquals("novembre 2023", l.get(0).when());
-            assertEquals("juin 2023", l.get(1).when());
+            assertEquals("November 2023", l.get(0).when());
+            assertEquals("June 2023", l.get(1).when());
             assertEquals("S918BXXU2AWF1/S918BOXM2AWF1/S918BXXU2AWF1/", l.get(1).version);
         }
         assertThrows(Fus.NotFound.class, () -> Fus.history("SM-S918B", "ZZZ"));
@@ -202,7 +202,7 @@ public class CoreTest {
         assertEquals(2, l.size());
         assertFalse(l.get(0).computer);
         assertEquals("Android 16", l.get(0).os);
-        assertEquals("novembre 2026", l.get(0).when());
+        assertEquals("November 2026", l.get(0).when());
         assertEquals("md5:" + full, l.get(0).items.get(0).sum);
         assertEquals("md5:1f88ad80b0", l.get(1).items.get(0).sum);
         assertTrue(m.get("_cn").get(0).beta);
@@ -220,10 +220,18 @@ public class CoreTest {
         List<Release> l = Pixel.parse(j);
         assertEquals(2, l.size());
         assertEquals("BP1A.250305.019", l.get(0).version);
-        assertEquals("mars 2025", l.get(0).when());
+        assertEquals("March 2025", l.get(0).when());
         assertEquals("Verizon", l.get(0).patch);
         assertEquals("sha256:" + sum, l.get(0).items.get(0).sum);
         assertEquals("sha256:1d3e5a8c", l.get(1).items.get(0).sum);
         assertTrue(Pixel.parse("[]").isEmpty());
+    }
+
+    @Test public void formatsText() {
+        assertEquals("27 Dec 2026", Text.day("2026-12-27"));
+        assertEquals("5 Jan 2026", Text.day("2026-01-05"));
+        assertEquals("", Text.day(""));
+        assertEquals("17.0 GB", Text.size(17_000_000_000L));
+        assertEquals("48 MB", Text.size(48_000_000L));
     }
 }

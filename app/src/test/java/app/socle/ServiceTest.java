@@ -193,7 +193,7 @@ public class ServiceTest {
         Job j = job("00");
         begin(j);
         until(() -> j.state == Job.FAILED);
-        assertTrue(j.error, j.error.contains("abîmé"));
+        assertTrue(j.error, j.error.contains("damaged"));
         assertEquals("", j.items.get(0).uri);
         assertEquals(0, j.done);
     }

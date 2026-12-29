@@ -31,7 +31,7 @@ import java.util.List;
 /** Parcourt tous les écrans ; écrit des captures si -Dshots=dossier. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 35, qualifiers = "fr-rFR-w400dp-h860dp-xhdpi")
+@Config(sdk = 35, qualifiers = "en-rFR-w400dp-h860dp-xhdpi")
 public class ScreensTest {
     MainActivity a;
     String suffix = "";
@@ -92,8 +92,16 @@ public class ScreensTest {
         }
     }
 
+    /** L'appli est entièrement en anglais. */
+    static void english(View v) {
+        String s = v.getContentDescription() + (v instanceof TextView ? " " + ((TextView) v).getText() + " " + ((TextView) v).getHint() : "");
+        assertFalse(s, s.matches("(?is).*([àâçèéêëîïôùûœ«»]|\\b(le|la|les|des|une|pour|ton|est|et|avec|téléchargement)\\b).*"));
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) english(((ViewGroup) v).getChildAt(i));
+    }
+
     void shot(String name, View v) throws Exception {
         settle();
+        english(v);
         String dir = System.getProperty("shots", "");
         if (dir.isEmpty()) return;
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
@@ -125,19 +133,19 @@ public class ScreensTest {
     void walk() throws Exception {
         open();
         assertNotNull(find(root(), "Galaxy S23 Ultra"));
-        assertNotNull(find(root(), "Détecté"));
+        assertNotNull(find(root(), "Detected"));
         settle();
-        assertNotNull(find(root(), "Dernière ROM : Android 17"));
+        assertNotNull(find(root(), "Latest ROM: Android 17"));
         shot("1-accueil", root());
-        tap(root(), "Chercher la ROM");
-        assertNotNull(find(root(), "couvre aussi France"));
+        tap(root(), "Find the ROM");
+        assertNotNull(find(root(), "also covers France"));
         shot("2-versions", root());
-        tap(root(), "Voir et télécharger");
+        tap(root(), "View and download");
         View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
         shot("3-detail", sheet);
-        assertNotNull(find(sheet, "Espace libre"));
+        assertNotNull(find(sheet, "Free space"));
         // Le téléphone simulé est en données mobiles.
-        assertNotNull(find(sheet, "Utiliser les données mobiles"));
+        assertNotNull(find(sheet, "Use mobile data"));
         ShadowDialog.getLatestDialog().dismiss();
 
         a.official = false;
@@ -148,16 +156,16 @@ public class ScreensTest {
         a.model = "SM-A546B";
         a.show(MainActivity.RESULTS);
         settle();
-        assertNotNull(find(root(), "Pas de ROM alternative"));
+        assertNotNull(find(root(), "No alternative ROM"));
         a.show(MainActivity.PICK_MODEL);
         shot("5-modeles", root());
 
         Job j = new Job();
         j.device = "Galaxy S23 Ultra";
         j.model = "SM-S918B";
-        j.label = "Android 17 · décembre 2026";
+        j.label = "Android 17 · December 2026";
         j.official = true;
-        j.help = "Pour l'installer, il faut un ordinateur et le logiciel Odin. L'installation peut effacer le téléphone : sauvegarde tes données avant.";
+        j.help = "To install it, you need a computer and the Odin software. Installing can erase the phone, so back up your data first.";
         Job.Item i = new Job.Item();
         i.name = "SM-S918B_6_20261207150050_lbl88mnerw_fac.zip";
         i.size = 17_000_000_000L;
@@ -169,14 +177,14 @@ public class ScreensTest {
         shot("6-telechargement", root());
         j.waiting = true;
         shot("j-attente-wifi", root());
-        assertNotNull(find(root(), "En attente du Wi-Fi"));
-        tap(root(), "Utiliser les données mobiles");
+        assertNotNull(find(root(), "Waiting for Wi-Fi"));
+        tap(root(), "Use mobile data");
         assertTrue(j.anyNetwork);
         j.waiting = false;
         settle();
-        assertNull(find(root(), "Utiliser les données mobiles"));
+        assertNull(find(root(), "Use mobile data"));
         j.state = Job.FAILED;
-        j.error = "Connexion perdue. Reprends quand le réseau est revenu.";
+        j.error = "Connection lost. Resume when you're back online.";
         shot("7-interrompu", root());
         j.state = Job.CHECKING;
         shot("8-verification", root());
@@ -185,7 +193,7 @@ public class ScreensTest {
         assertNotNull(find(root(), "Odin"));
         a.onBackPressed();
         settle();
-        assertNotNull(find(root(), "ROM prête"));
+        assertNotNull(find(root(), "ROM ready"));
     }
 
     @Test public void light() throws Exception { walk(); }
@@ -200,9 +208,9 @@ public class ScreensTest {
 
     void menu() throws Exception {
         open();
-        described(root(), "Paramètres").performClick();
+        described(root(), "Settings").performClick();
         settle();
-        assertNotNull(find(root(), "À jour"));
+        assertNotNull(find(root(), "Up to date"));
         assertNotNull(find(root(), "@for4ng3l69-cell"));
         full("e-parametres", root());
     }
@@ -228,25 +236,25 @@ public class ScreensTest {
     @Test public void settingsLight() throws Exception {
         menu();
         Updater.Update u = new Updater.Update();
-        u.version = "1.3";
+        u.version = "1.4";
         Updater.found = u;
         Updater.state = Updater.AVAILABLE;
         shot("f-mise-a-jour", root());
-        assertNotNull(find(root(), "Mettre à jour"));
+        assertNotNull(find(root(), "Update"));
         Updater.state = Updater.LOADING;
         Updater.percent = 42;
         settle();
-        assertNotNull(find(root(), "42 %"));
-        assertNull(find(root(), "Mettre à jour"));
+        assertNotNull(find(root(), "42%"));
+        assertNull(find(root(), "Update"));
         Updater.state = Updater.AVAILABLE;
         a.onBackPressed();
         shot("g-accueil-mise-a-jour", root());
-        tap(root(), "Mettre à jour vers 1.3");
+        tap(root(), "Update to 1.4");
         assertEquals(MainActivity.SETTINGS, a.screen);
-        tap(root(), "Infos du téléphone");
+        tap(root(), "Phone info");
         shot("h-infos", root());
         assertNotNull(find(root(), "SM-S918B"));
-        tap(root(), "Copier");
+        tap(root(), "Copy");
         a.onBackPressed();
         assertEquals(MainActivity.SETTINGS, a.screen);
     }
@@ -268,10 +276,10 @@ public class ScreensTest {
     @Test public void manualModeRemembersTheChoice() throws Exception {
         open();
         a.show(MainActivity.SETTINGS);
-        tap(root(), "Manuelle");
+        tap(root(), "Manual");
         a.onBackPressed();
         settle();
-        assertNull("rien n'est cherché sans l'utilisateur", find(root(), "Dernière ROM"));
+        assertNull("rien n'est cherché sans l'utilisateur", find(root(), "Latest ROM"));
         a.show(MainActivity.PICK_MODEL);
         settle();
         field(root()).setText("SM-A546B");
@@ -281,7 +289,7 @@ public class ScreensTest {
         open();
         assertEquals("SM-A546B", a.model);
         a.show(MainActivity.SETTINGS);
-        tap(root(), "Automatique");
+        tap(root(), "Automatic");
         assertEquals("SM-S918B", a.model);
     }
 
@@ -296,11 +304,11 @@ public class ScreensTest {
     @Test @Config(sdk = 28) public void libraryListsAndDeletes() throws Exception {
         android.app.Application c = RuntimeEnvironment.getApplication();
         List<File> files = new ArrayList<>();
-        for (String[] v : new String[][]{{"Redmi Note 13 Pro 5G", "Android 16 · novembre 2026", "6009128632"}, {"Galaxy S23 Ultra", "Android 17 · décembre 2026", "17000000000"}}) {
+        for (String[] v : new String[][]{{"Redmi Note 13 Pro 5G", "Android 16 · November 2026", "6009128632"}, {"Galaxy S23 Ultra", "Android 17 · December 2026", "17000000000"}}) {
             Job j = new Job();
             j.device = v[0];
             j.label = v[1];
-            j.help = "Aide";
+            j.help = "Help";
             j.state = Job.DONE;
             Job.Item i = new Job.Item();
             File f = File.createTempFile("rom", ".zip");
@@ -315,8 +323,8 @@ public class ScreensTest {
         a.show(MainActivity.LIBRARY);
         shot("i-mes-rom", root());
         assertEquals(2, Library.all(c).size());
-        assertNotNull(find(root(), "23,0 Go"));
-        tap(root(), "Supprimer");
+        assertNotNull(find(root(), "23.0 GB"));
+        tap(root(), "Delete");
         ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getButton(-1).performClick();
         settle();
         assertFalse("le plus récent est supprimé", files.get(1).exists());
@@ -340,7 +348,7 @@ public class ScreensTest {
         Phones p = new Phones(RuntimeEnvironment.getApplication());
         assertTrue(MainActivity.match(p.models, "a54 5g", true, false).contains("SM-A546B"));
         assertEquals("SM-Z999B", MainActivity.match(p.models, "z999b", true, false).get(0));
-        assertTrue(MainActivity.match(p.regions, "algerie", false, false).contains("TMC"));
+        assertTrue(MainActivity.match(p.regions, "algeria", false, false).contains("TMC"));
         assertNull(p.lineage("SM-A546B"));
     }
 
@@ -352,20 +360,20 @@ public class ScreensTest {
         assertNotNull(find(root(), "Redmi Note 13 Pro 5G"));
         assertNotNull(find(root(), "Europe"));
         shot("a-xiaomi", root());
-        tap(root(), "Chercher la ROM");
+        tap(root(), "Find the ROM");
         assertNotNull(find(root(), "Redmi Note 13 Pro 5G EEA"));
         shot("b-xiaomi-versions", root());
-        tap(root(), "Voir et télécharger");
+        tap(root(), "View and download");
         View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
-        assertNotNull(find(sheet, "6,0 Go"));
+        assertNotNull(find(sheet, "6.0 GB"));
         ShadowDialog.getLatestDialog().dismiss();
         a.region = "_in_global";
         a.show(MainActivity.RESULTS);
         settle();
-        assertNotNull(find(root(), "Rien pour la région Inde"));
+        assertNotNull(find(root(), "Nothing for region India"));
         shot("c-xiaomi-regions", root());
         tap(root(), "Europe");
-        assertNotNull(find(root(), "depuis le téléphone"));
+        assertNotNull(find(root(), "from the phone"));
     }
 
     @Test public void pixelPhone() throws Exception {
@@ -374,9 +382,9 @@ public class ScreensTest {
         ShadowBuild.setDevice("komodo");
         open();
         assertNotNull(find(root(), "Pixel 9 Pro XL"));
-        assertNull("pas de région pour un Pixel", find(root(), "Région"));
-        tap(root(), "Chercher la ROM");
-        assertNotNull(find(root(), "Recherche chez Google"));
+        assertNull("pas de région pour un Pixel", find(root(), "Region"));
+        tap(root(), "Find the ROM");
+        assertNotNull(find(root(), "Searching Google"));
         String json = "[{\"u\":\"https://dl.google.com/dl/android/aosp/komodo-bp1a.250305.019-factory-1d3e5a8c.zip\",\"v\":\"15.0.0 (BP1A.250305.019, Mar 2025)\",\"t\":\"\"}]";
         assertEquals(1, MainActivity.decode(org.json.JSONObject.quote(json)).size());
         assertTrue(MainActivity.decode("null").isEmpty());

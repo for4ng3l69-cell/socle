@@ -2,7 +2,7 @@
 
 Socle is an Android app that recognizes your phone, finds its ROM online and downloads it directly. No websites to dig through, no shady links: files come from the manufacturers' own servers or from LineageOS.
 
-**[Download the APK](../../releases/latest)** · Android 8 or later · 0.4 MB · no ads, no account · interface in French
+**[Download the APK](../../releases/latest)** · Android 8 or later · 0.4 MB · no ads, no account
 
 <table>
   <tr>

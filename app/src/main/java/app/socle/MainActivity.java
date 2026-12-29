@@ -210,18 +210,18 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(24), dp(8), dp(24), dp(24));
 
         Job j = DownloadService.current(this);
-        if (Updater.found != null) body.addView(banner("Nouvelle version de Socle", "Mettre à jour vers " + Updater.found.version, () -> show(SETTINGS)), box(-1, -2, 0, 12));
+        if (Updater.found != null) body.addView(banner("New version of Socle", "Update to " + Updater.found.version, () -> show(SETTINGS)), box(-1, -2, 0, 12));
         else if (Updater.state == Updater.CHECKING) awaitUpdate();
         if (j != null) body.addView(jobBanner(j), box(-1, -2, 0, 20));
 
         PhoneView pv = new PhoneView(this, p);
         pv.set(model.isEmpty() ? 0 : .3f, false);
         body.addView(pv, box(-1, dp(196), 12, 24));
-        TextView name = title(model.isEmpty() ? "Quel téléphone ?" : phones.name(model), 32);
+        TextView name = title(model.isEmpty() ? "Which phone?" : phones.name(model), 32);
         name.setGravity(Gravity.CENTER);
         body.addView(name);
-        TextView sub = text(model.isEmpty() ? "Samsung, Xiaomi, Redmi, POCO ou Pixel"
-                : isThisPhone() ? "Détecté : c'est ce téléphone" : "Autre téléphone", 15, p.muted);
+        TextView sub = text(model.isEmpty() ? "Samsung, Xiaomi, Redmi, POCO or Pixel"
+                : isThisPhone() ? "Detected: this phone" : "Another phone", 15, p.muted);
         sub.setGravity(Gravity.CENTER);
         body.addView(sub, box(-1, -2, 4, 0));
         TextView newest = text("", 15, p.accent);
@@ -230,18 +230,18 @@ public final class MainActivity extends Activity {
         if (Settings.auto(this) && official && isThisPhone() && !brand().equals(Phones.PIXEL)) newest(newest);
 
         LinearLayout group = card();
-        group.addView(row("Modèle", model.isEmpty() ? "Choisir" : model, () -> show(PICK_MODEL)));
+        group.addView(row("Model", model.isEmpty() ? "Choose" : model, () -> show(PICK_MODEL)));
         // Les ROM Pixel et LineageOS sont les mêmes partout.
         if (official && !brand().equals(Phones.PIXEL)) {
             group.addView(divider());
-            group.addView(row("Région", phones.region(region), () -> show(PICK_REGION)));
+            group.addView(row("Region", phones.region(region), () -> show(PICK_REGION)));
         }
         body.addView(group, box(-1, -2, 0, 16));
-        body.addView(segments(official ? 0 : 1, i -> { official = i == 0; show(HOME); }, "Officielle", "Alternative"), box(-1, -2, 0, 10));
-        body.addView(text(official ? "Le firmware d'origine, depuis les serveurs de " + maker() + "."
-                : "LineageOS : un Android libre, pour certains modèles.", 14, p.muted), box(-1, -2, 0, 8));
+        body.addView(segments(official ? 0 : 1, i -> { official = i == 0; show(HOME); }, "Official", "Alternative"), box(-1, -2, 0, 10));
+        body.addView(text(official ? "The original firmware, from " + maker() + "'s servers."
+                : "LineageOS: open-source Android, for some models.", 14, p.muted), box(-1, -2, 0, 8));
         if (Phones.brandHere() != null && !isThisPhone()) {
-            body.addView(link(model.isEmpty() ? "Détecter ce téléphone" : "Revenir à ce téléphone", () -> {
+            body.addView(link(model.isEmpty() ? "Detect this phone" : "Back to this phone", () -> {
                 model = Phones.thisModel();
                 region = defaultRegion();
                 remember();
@@ -249,7 +249,7 @@ public final class MainActivity extends Activity {
             }));
         }
         page.addView(scroll(body), new LinearLayout.LayoutParams(-1, 0, 1));
-        page.addView(footer(button("Chercher la ROM", true, () -> show(model.isEmpty() ? PICK_MODEL : RESULTS))));
+        page.addView(footer(button("Find the ROM", true, () -> show(model.isEmpty() ? PICK_MODEL : RESULTS))));
         return page;
     }
 
@@ -258,9 +258,9 @@ public final class MainActivity extends Activity {
     }
 
     private View jobBanner(Job j) {
-        String state = j.state == Job.DONE ? "ROM prête" : j.state == Job.PAUSED ? "En pause · " + Text.percent(j.progress())
-                : j.state == Job.FAILED ? "Interrompu · " + Text.percent(j.progress())
-                : j.state == Job.CHECKING ? "Vérification" : "Téléchargement · " + Text.percent(j.progress());
+        String state = j.state == Job.DONE ? "ROM ready" : j.state == Job.PAUSED ? "Paused · " + Text.percent(j.progress())
+                : j.state == Job.FAILED ? "Interrupted · " + Text.percent(j.progress())
+                : j.state == Job.CHECKING ? "Verifying" : "Downloading · " + Text.percent(j.progress());
         return banner(j.device, state, () -> show(JOB));
     }
 
@@ -290,7 +290,7 @@ public final class MainActivity extends Activity {
             t.setText(latest.get(key));
             return;
         }
-        t.setText("Recherche de la dernière ROM…");
+        t.setText("Looking for the latest ROM…");
         final boolean xiaomi = brand().equals(Phones.XIAOMI);
         final String code = phones.codename(m);
         final int token = request;
@@ -308,7 +308,7 @@ public final class MainActivity extends Activity {
                     t.setText("");
                     return;
                 }
-                String s = installed(top) ? "Tu as déjà la dernière ROM" : "Dernière ROM : " + headline(top);
+                String s = installed(top) ? "You already have the latest ROM" : "Latest ROM: " + headline(top);
                 latest.put(key, s);
                 t.setText(s);
             });
@@ -362,10 +362,10 @@ public final class MainActivity extends Activity {
 
     private View picker(final boolean models) {
         LinearLayout page = column();
-        page.addView(header(models ? "Modèle" : "Région"));
+        page.addView(header(models ? "Model" : "Region"));
         final boolean xiaomi = brand().equals(Phones.XIAOMI);
         final EditText q = new EditText(this);
-        q.setHint(models ? "Galaxy A54, Redmi Note 13, Pixel 9" : xiaomi ? "Pays ou zone" : "Pays, opérateur ou code CSC");
+        q.setHint(models ? "Galaxy A54, Redmi Note 13, Pixel 9" : xiaomi ? "Country or area" : "Country, carrier or CSC code");
         q.setHintTextColor(p.muted);
         q.setTextColor(p.ink);
         q.setTextSize(17);
@@ -377,9 +377,9 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams ql = box(-1, -2, 4, 8);
         ql.leftMargin = ql.rightMargin = dp(24);
         page.addView(q, ql);
-        TextView help = text(models ? "La référence exacte est dans Paramètres › À propos du téléphone."
-                : xiaomi ? "Choisis la région d'origine du téléphone. En changer peut le bloquer."
-                : "Le CSC est dans Paramètres › À propos du téléphone › Informations sur le logiciel.", 13, p.muted);
+        TextView help = text(models ? "The exact model number is in Settings › About phone."
+                : xiaomi ? "Choose the phone's original region. Switching can brick it."
+                : "The CSC is in Settings › About phone › Software information.", 13, p.muted);
         LinearLayout.LayoutParams hl = box(-1, -2, 0, 8);
         hl.leftMargin = hl.rightMargin = dp(26);
         page.addView(help, hl);
@@ -399,8 +399,8 @@ public final class MainActivity extends Activity {
                     r.addView(text("", 14, p.muted));
                 }
                 String code = codes.get(i), name = source.get(code);
-                ((TextView) r.getChildAt(0)).setText(name == null ? "Utiliser « " + code + " »" : name);
-                ((TextView) r.getChildAt(1)).setText(name == null ? "Hors liste, à saisir sans erreur" : code);
+                ((TextView) r.getChildAt(0)).setText(name == null ? "Use “" + code + "”" : name);
+                ((TextView) r.getChildAt(1)).setText(name == null ? "Not in the list: check it carefully" : code);
                 r.getChildAt(1).setVisibility(code.equals(name) || code.startsWith("_") ? View.GONE : View.VISIBLE);
                 return r;
             }
@@ -465,15 +465,15 @@ public final class MainActivity extends Activity {
 
         final String[] los = official ? null : phones.lineage(model);
         if (!official && los == null) {
-            empty(body, "Pas de ROM alternative", "LineageOS ne prend pas en charge le " + model
-                    + ". Une ROM faite pour un modèle voisin pourrait bloquer le téléphone.", null, null);
+            empty(body, "No alternative ROM", "LineageOS doesn't support the " + model
+                    + ". A ROM made for a similar model could brick the phone.", null, null);
             return page;
         }
         if (official && brand().equals(Phones.PIXEL)) {
             pixel(page, body);
             return page;
         }
-        busy(body, "Recherche chez " + (official ? maker() : "LineageOS"));
+        busy(body, "Searching " + (official ? maker() : "LineageOS"));
         final int token = request;
         if (official && brand().equals(Phones.XIAOMI)) {
             xiaomi(body, token);
@@ -500,10 +500,10 @@ public final class MainActivity extends Activity {
                 body.removeAllViews();
                 if (l != null) releases(body, l, los, reg);
                 else if (err instanceof Fus.NotFound && official) {
-                    empty(body, "Rien pour cette région", "Samsung ne publie pas de ROM pour le " + model + " en "
-                            + phones.region(region) + ".", "Essayer les autres régions", () -> scan(body));
+                    empty(body, "Nothing for this region", "Samsung has no ROM for the " + model + " in "
+                            + phones.region(region) + ".", "Try other regions", () -> scan(body));
                 } else if (err instanceof Fus.NotFound) {
-                    empty(body, "Aucune version disponible", "LineageOS ne propose plus de version pour ce modèle.", null, null);
+                    empty(body, "No version available", "LineageOS no longer offers a version for this model.", null, null);
                 } else {
                     offline(body, err);
                 }
@@ -528,17 +528,17 @@ public final class MainActivity extends Activity {
                 if (token != request) return;
                 body.removeAllViews();
                 if (f == null && err instanceof Fus.NotFound) {
-                    empty(body, "Aucune ROM trouvée", "Le catalogue des ROM Xiaomi ne contient pas ce modèle.", "Changer de modèle", () -> show(PICK_MODEL));
+                    empty(body, "No ROM found", "The Xiaomi ROM catalog doesn't include this model.", "Change model", () -> show(PICK_MODEL));
                 } else if (f == null) {
                     offline(body, err);
                 } else if (f.containsKey(region)) {
                     if (isThisPhone() && !Phones.thisRegion().isEmpty() && !region.equals(Phones.thisRegion())) {
-                        body.addView(notice("Ton téléphone est en version " + phones.region(Phones.thisRegion())
-                                + ". Installer celle d'une autre région peut le bloquer si son bootloader est verrouillé."), box(-1, -2, 0, 16));
+                        body.addView(notice("Your phone's region is " + phones.region(Phones.thisRegion())
+                                + ". Installing a ROM from another region can brick it if its bootloader is locked."), box(-1, -2, 0, 16));
                     }
                     releases(body, f.get(region), null, region);
                 } else {
-                    body.addView(text("Rien pour la région " + phones.region(region) + ". Disponible pour :", 15, p.muted), box(-1, -2, 0, 16));
+                    body.addView(text("Nothing for region " + phones.region(region) + ". Available for:", 15, p.muted), box(-1, -2, 0, 16));
                     choices(body, f.keySet());
                 }
             });
@@ -551,10 +551,10 @@ public final class MainActivity extends Activity {
         final String code = phones.codename(model);
         final int token = request;
         final View scroll = page.getChildAt(1);
-        busy(body, "Recherche chez Google");
+        busy(body, "Searching Google");
         final LinearLayout wall = column();
         wall.setVisibility(View.INVISIBLE);
-        wall.addView(text("Google demande d'accepter ses conditions avant de donner accès à ses ROM. Lis-les, puis touche le bouton en bas de cette page. C'est à faire une seule fois.",
+        wall.addView(text("Google asks you to accept its terms before giving access to its ROMs. Read them, then tap the button at the bottom of this page. You only need to do this once.",
                 14, p.ink), box(-1, -2, 0, 12));
         ((LinearLayout.LayoutParams) wall.getChildAt(0).getLayoutParams()).setMarginStart(dp(24));
         ((LinearLayout.LayoutParams) wall.getChildAt(0).getLayoutParams()).setMarginEnd(dp(24));
@@ -641,8 +641,8 @@ public final class MainActivity extends Activity {
     }
 
     private void offline(LinearLayout body, IOException err) {
-        empty(body, "Serveur injoignable", (err instanceof Http.Status ? err.getMessage() + ". " : "")
-                + "Vérifie ta connexion, puis réessaie.", "Réessayer", () -> show(RESULTS));
+        empty(body, "Can't reach the server", (err instanceof Http.Status ? err.getMessage() + ". " : "")
+                + "Check your connection, then try again.", "Try again", () -> show(RESULTS));
     }
 
     private void choices(LinearLayout body, java.util.Collection<String> codes) {
@@ -650,31 +650,31 @@ public final class MainActivity extends Activity {
         for (final String c : phones.regions(brand()).keySet()) {
             if (!codes.contains(c)) continue;
             if (group.getChildCount() > 0) group.addView(divider());
-            group.addView(row(phones.regions(brand()).get(c), c.startsWith("_") ? "Voir" : c, () -> { region = c; remember(); show(RESULTS); }));
+            group.addView(row(phones.regions(brand()).get(c), c.startsWith("_") ? "View" : c, () -> { region = c; remember(); show(RESULTS); }));
         }
         body.addView(group);
     }
 
     private void releases(LinearLayout body, final List<Release> list, String[] los, final String reg) {
-        body.addView(text(!official ? "LineageOS · " + los[0] : brand().equals(Phones.PIXEL) ? "Image d'usine Google · " + phones.codename(model)
+        body.addView(text(!official ? "LineageOS · " + los[0] : brand().equals(Phones.PIXEL) ? "Google factory image · " + phones.codename(model)
                 : brand().equals(Phones.XIAOMI) ? list.get(0).device : reg.equals(region) ? phones.region(reg)
-                : phones.region(reg) + ", qui couvre aussi " + phones.regions.get(region), 15, p.muted), box(-1, -2, 0, 16));
+                : phones.region(reg) + ", which also covers " + phones.regions.get(region), 15, p.muted), box(-1, -2, 0, 16));
         if (los != null) {
             List<String> notes = new ArrayList<>();
-            if ("0".equals(los[2])) notes.add("Le constructeur ne permet pas de déverrouiller officiellement ce modèle : sans déverrouillage, LineageOS ne s'installe pas.");
-            if (!los[1].isEmpty()) notes.add("Le téléphone doit avoir le firmware officiel d'Android " + los[1] + " avant l'installation.");
+            if ("0".equals(los[2])) notes.add("The manufacturer doesn't officially allow unlocking this model, and LineageOS can't be installed without unlocking.");
+            if (!los[1].isEmpty()) notes.add("The phone must be on the official Android " + los[1] + " firmware before installing.");
             if (!notes.isEmpty()) body.addView(notice(TextUtils.join("\n\n", notes)), box(-1, -2, 0, 16));
         }
         Release top = list.get(0);
         LinearLayout hero = card();
         hero.setPadding(dp(20), dp(20), dp(20), dp(20));
-        hero.addView(text(top.beta ? "Version bêta" : installed(top) ? "Dernière version, déjà installée" : "Dernière version", 14, p.accent));
+        hero.addView(text(top.beta ? "Beta version" : installed(top) ? "Latest version, already installed" : "Latest version", 14, p.accent));
         hero.addView(title(headline(top), 22), box(-1, -2, 4, 2));
         hero.addView(text(detail(top), 14, p.muted), box(-1, -2, 0, 18));
-        hero.addView(button("Voir et télécharger", true, () -> sheet(top, reg)));
+        hero.addView(button("View and download", true, () -> sheet(top, reg)));
         body.addView(hero);
         if (list.size() == 1) return;
-        body.addView(text(brand().equals(Phones.XIAOMI) && official ? "Autres fichiers" : "Versions précédentes", 14, p.muted), box(-1, -2, 28, 10));
+        body.addView(text(brand().equals(Phones.XIAOMI) && official ? "Other files" : "Previous versions", 14, p.muted), box(-1, -2, 28, 10));
         LinearLayout group = card();
         for (int i = 1; i < list.size(); i++) {
             final Release r = list.get(i);
@@ -682,7 +682,7 @@ public final class MainActivity extends Activity {
             LinearLayout row = column();
             row.setPadding(dp(18), dp(14), dp(18), dp(14));
             row.setBackground(ripple(Color.TRANSPARENT, 0));
-            row.addView(text(headline(r) + (installed(r) ? " · installée" : ""), 16, p.ink));
+            row.addView(text(headline(r) + (installed(r) ? " · installed" : ""), 16, p.ink));
             row.addView(text(detail(r), 13, p.muted));
             click(row, () -> sheet(r, reg));
             group.addView(row);
@@ -698,13 +698,13 @@ public final class MainActivity extends Activity {
     }
 
     private String detail(Release r) {
-        if (!official) return Text.size(r.size()) + (r.patch.isEmpty() ? "" : " · correctifs du " + Text.day(r.patch));
+        if (!official) return Text.size(r.size()) + (r.patch.isEmpty() ? "" : " · patched " + Text.day(r.patch));
         if (brand().equals(Phones.PIXEL)) return r.version + (r.patch.isEmpty() ? "" : " · " + r.patch);
         if (brand().equals(Phones.XIAOMI)) {
-            return r.version + (r.beta ? " · bêta" : "") + (r.computer ? " · avec un ordinateur" : " · depuis le téléphone");
+            return r.version + (r.beta ? " · beta" : "") + (r.computer ? " · with a computer" : " · from the phone");
         }
         int b = Release.binary(r.pda());
-        return r.pda() + (b < 0 ? "" : " · binaire " + b);
+        return r.pda() + (b < 0 ? "" : " · binary " + b);
     }
 
     private boolean installed(Release r) {
@@ -715,7 +715,7 @@ public final class MainActivity extends Activity {
     /** Cherche le modèle dans toutes les régions connues. */
     private void scan(final LinearLayout body) {
         body.removeAllViews();
-        busy(body, "Recherche dans " + phones.regions.size() + " régions");
+        busy(body, "Searching " + phones.regions.size() + " regions");
         final int token = ++request;
         final String m = model;
         final List<String> found = Collections.synchronizedList(new ArrayList<>());
@@ -745,12 +745,12 @@ public final class MainActivity extends Activity {
         body.removeAllViews();
         if (found.isEmpty()) {
             boolean net = failures > phones.regions.size() / 2;
-            empty(body, net ? "Serveur injoignable" : "Aucune ROM trouvée", net ? "Vérifie ta connexion, puis réessaie."
-                    : "Vérifie la référence " + model + " : une seule lettre change tout.",
-                    net ? "Réessayer" : "Changer de modèle", () -> { if (net) scan(body); else show(PICK_MODEL); });
+            empty(body, net ? "Can't reach the server" : "No ROM found", net ? "Check your connection, then try again."
+                    : "Check the model number " + model + ": a single letter makes a difference.",
+                    net ? "Try again" : "Change model", () -> { if (net) scan(body); else show(PICK_MODEL); });
             return;
         }
-        body.addView(text("Disponible dans ces régions", 15, p.muted), box(-1, -2, 0, 16));
+        body.addView(text("Available in these regions", 15, p.muted), box(-1, -2, 0, 16));
         choices(body, found);
     }
 
@@ -782,14 +782,14 @@ public final class MainActivity extends Activity {
 
         if (official) {
             fact(facts, "Version", r.pda());
-            if (!brand().equals(Phones.PIXEL)) fact(facts, "Région", phones.region(reg));
-            if (!brand().equals(Phones.SAMSUNG)) fact(facts, "Installation", r.computer ? "Avec un ordinateur" : "Depuis le téléphone");
+            if (!brand().equals(Phones.PIXEL)) fact(facts, "Region", phones.region(reg));
+            if (!brand().equals(Phones.SAMSUNG)) fact(facts, "Installation", r.computer ? "With a computer" : "From the phone");
         } else {
-            fact(facts, "Fichiers", r.items.size() == 1 ? "La ROM" : "La ROM et " + (r.items.size() - 1) + " fichier(s) d'installation");
-            ready(d, reg, facts, actions, r, r.items, r.version + " du " + Text.day(r.date));
+            fact(facts, "Files", r.items.size() == 1 ? "The ROM" : "The ROM and " + (r.items.size() - 1) + " installation file(s)");
+            ready(d, reg, facts, actions, r, r.items, r.version + " from " + Text.day(r.date));
             return;
         }
-        busy(actions, "Lecture de la taille");
+        busy(actions, "Checking the size");
         final String m = model;
         pool.execute(() -> {
             Job.Item item = null;
@@ -809,10 +809,10 @@ public final class MainActivity extends Activity {
                 }
             } catch (Fus.NotFound e) {
                 item = null;
-                error = "Samsung ne propose plus cette version au téléchargement.";
+                error = "Samsung no longer offers this version for download.";
             } catch (IOException e) {
                 item = null;
-                error = "Impossible de préparer le téléchargement : " + e.getMessage();
+                error = "Couldn't prepare the download: " + e.getMessage();
             }
             final Job.Item i = item;
             final String err = error;
@@ -833,15 +833,15 @@ public final class MainActivity extends Activity {
         long size = 0;
         for (Job.Item i : items) size += i.size;
         long free = Store.free();
-        fact(facts, "Taille", Text.size(size));
-        if (free >= 0) fact(facts, "Espace libre", Text.size(free));
+        fact(facts, "Size", Text.size(size));
+        if (free >= 0) fact(facts, "Free space", Text.size(free));
         int mine = isThisPhone() && brand().equals(Phones.SAMSUNG) ? Release.binary(Build.VERSION.INCREMENTAL) : -1;
         if (official && mine > Release.binary(r.pda())) {
-            actions.addView(notice("Ton téléphone est au binaire " + mine + ". Samsung empêche de réinstaller une version au binaire inférieur."),
+            actions.addView(notice("Your phone is on binary " + mine + ". Samsung blocks going back to a version with a lower binary."),
                     box(-1, -2, 0, 16));
         }
         if (free >= 0 && free < size + 300_000_000L) {
-            actions.addView(notice("Il manque " + Text.size(size + 300_000_000L - free) + " d'espace libre."));
+            actions.addView(notice("You need " + Text.size(size + 300_000_000L - free) + " more free space."));
             return;
         }
         final boolean mobile = Settings.wifiOnly(this) && DownloadService.isMetered(this);
@@ -866,21 +866,21 @@ public final class MainActivity extends Activity {
             }
             replace(j);
         };
-        actions.addView(button(mobile ? "Télécharger en Wi-Fi" : "Télécharger " + Text.size(size), true, () -> go.accept(false)));
-        if (mobile) actions.addView(link("Utiliser les données mobiles", () -> go.accept(true)), box(-1, -2, 6, 0));
-        TextView t = text(mobile ? "Tu n'es pas en Wi-Fi : le téléchargement démarrera dès que tu y seras." : "Le Wi-Fi est conseillé.", 13, p.muted);
+        actions.addView(button(mobile ? "Download on Wi-Fi" : "Download " + Text.size(size), true, () -> go.accept(false)));
+        if (mobile) actions.addView(link("Use mobile data", () -> go.accept(true)), box(-1, -2, 6, 0));
+        TextView t = text(mobile ? "You're not on Wi-Fi. The download will start as soon as you are." : "Wi-Fi is recommended.", 13, p.muted);
         t.setGravity(Gravity.CENTER);
         actions.addView(t, box(-1, -2, 12, 0));
     }
 
     private String help(Release r) {
-        if (!official) return "Il faut déverrouiller le téléphone, ce qui efface tout son contenu"
-                + (brand().equals(Phones.SAMSUNG) ? " et désactive Samsung Knox définitivement" : "") + ". Suis le guide de LineageOS pour ce modèle exact.";
-        if (brand().equals(Phones.PIXEL)) return "Pour l'installer, il faut un ordinateur, l'outil fastboot et un bootloader déverrouillé. Le déverrouillage efface tout le téléphone : sauvegarde tes données avant.";
+        if (!official) return "You need to unlock the phone, which erases everything on it"
+                + (brand().equals(Phones.SAMSUNG) ? " and permanently disables Samsung Knox" : "") + ". Follow the LineageOS guide for this exact model.";
+        if (brand().equals(Phones.PIXEL)) return "To install it, you need a computer, the fastboot tool and an unlocked bootloader. Unlocking erases the whole phone, so back up your data first.";
         if (brand().equals(Phones.XIAOMI)) return r.computer
-                ? "Pour l'installer, il faut un ordinateur, l'outil Mi Flash et un bootloader déverrouillé. L'installation efface le téléphone. Dans Mi Flash, évite « clean all and lock » si la région change."
-                : "Sur le même modèle et la même région : Paramètres › À propos du téléphone › version du système, touche 10 fois le logo, puis menu ⋮ › Choisir le package. Sauvegarde tes données avant.";
-        return "Pour l'installer, il faut un ordinateur et le logiciel Odin. L'installation peut effacer le téléphone : sauvegarde tes données avant.";
+                ? "To install it, you need a computer, the Mi Flash tool and an unlocked bootloader. Installing erases the phone. In Mi Flash, avoid “clean all and lock” if the region changes."
+                : "For the same model and region: Settings › About phone › system version, tap the logo 10 times, then menu ⋮ › Choose update package. Back up your data first.";
+        return "To install it, you need a computer and the Odin software. Installing can erase the phone, so back up your data first.";
     }
 
     private void replace(final Job j) {
@@ -889,10 +889,10 @@ public final class MainActivity extends Activity {
             launch(j);
             return;
         }
-        new AlertDialog.Builder(this).setTitle("Remplacer le téléchargement en cours ?")
-                .setMessage("Celui du " + old.device + " (" + Text.percent(old.progress()) + ") sera supprimé.")
-                .setNegativeButton("Garder", null)
-                .setPositiveButton("Remplacer", (x, y) -> { DownloadService.cancel(this); launch(j); }).show();
+        new AlertDialog.Builder(this).setTitle("Replace the current download?")
+                .setMessage("The download for " + old.device + " (" + Text.percent(old.progress()) + ") will be deleted.")
+                .setNegativeButton("Keep", null)
+                .setPositiveButton("Replace", (x, y) -> { DownloadService.cancel(this); launch(j); }).show();
     }
 
     private void launch(Job j) {
@@ -914,8 +914,8 @@ public final class MainActivity extends Activity {
         Job j = waiting;
         waiting = null;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) launch(j);
-        else new AlertDialog.Builder(this).setMessage("Sans accès au stockage, la ROM ne peut pas être enregistrée.")
-                .setPositiveButton("Compris", null).show();
+        else new AlertDialog.Builder(this).setMessage("Without storage access, the ROM can't be saved.")
+                .setPositiveButton("Got it", null).show();
     }
 
     // ---- Téléchargement ----
@@ -950,12 +950,12 @@ public final class MainActivity extends Activity {
                 pv.set(j.progress(), j.state == Job.RUNNING);
                 if (j.state == Job.RUNNING || j.state == Job.PAUSED) big.setText(Text.percent(j.progress()));
                 if (j.state == Job.RUNNING) {
-                    more.setText(Text.size(j.received()) + " sur " + Text.size(j.total())
+                    more.setText(Text.size(j.received()) + " of " + Text.size(j.total())
                             + (j.speed > 0 ? " · " + Text.size(j.speed) + "/s" : ""));
-                    sub.setText(j.waiting ? "En attente du Wi-Fi" : Text.left(j));
+                    sub.setText(j.waiting ? "Waiting for Wi-Fi" : Text.left(j));
                 } else if (j.state == Job.CHECKING) {
                     long size = j.items.get(Math.min(j.index, j.items.size() - 1)).size;
-                    more.setText(Text.percent(size == 0 ? 0 : Math.min(1f, (float) j.checked / size)) + " · contrôle que le fichier est intact");
+                    more.setText(Text.percent(size == 0 ? 0 : Math.min(1f, (float) j.checked / size)) + " · checking that the file is intact");
                 }
                 int now = j.waiting ? -2 : j.state;
                 if (now != last) {
@@ -972,48 +972,48 @@ public final class MainActivity extends Activity {
         extra.removeAllViews();
         foot.removeAllViews();
         big.setTextSize(j.state == Job.RUNNING || j.state == Job.PAUSED ? 52 : 34);
-        Runnable stop = () -> new AlertDialog.Builder(this).setTitle("Abandonner ce téléchargement ?")
-                .setMessage("Ce qui a déjà été reçu sera supprimé.").setNegativeButton("Continuer", null)
-                .setPositiveButton("Abandonner", (d, w) -> { DownloadService.cancel(this); show(HOME); }).show();
+        Runnable stop = () -> new AlertDialog.Builder(this).setTitle("Cancel this download?")
+                .setMessage("What has been downloaded so far will be deleted.").setNegativeButton("Keep downloading", null)
+                .setPositiveButton("Cancel download", (d, w) -> { DownloadService.cancel(this); show(HOME); }).show();
         switch (j.state) {
             case Job.RUNNING:
             case Job.CHECKING:
                 if (j.state == Job.CHECKING) {
-                    big.setText("Vérification");
+                    big.setText("Verifying");
                     sub.setText(j.device);
                 }
-                if (j.waiting) foot.addView(button("Utiliser les données mobiles", true, () -> {
+                if (j.waiting) foot.addView(button("Use mobile data", true, () -> {
                     j.anyNetwork = true;
                     Store.save(this, j);
                 }), box(-1, -2, 0, 10));
-                foot.addView(button("Mettre en pause", false, () -> DownloadService.pause(this)));
-                foot.addView(link("Abandonner", stop));
+                foot.addView(button("Pause", false, () -> DownloadService.pause(this)));
+                foot.addView(link("Cancel download", stop));
                 break;
             case Job.PAUSED:
-                sub.setText("En pause");
-                more.setText(j.device + " · " + Text.size(j.received()) + " sur " + Text.size(j.total()));
-                foot.addView(button("Reprendre", true, () -> DownloadService.start(this, j)));
-                foot.addView(link("Abandonner", stop));
+                sub.setText("Paused");
+                more.setText(j.device + " · " + Text.size(j.received()) + " of " + Text.size(j.total()));
+                foot.addView(button("Resume", true, () -> DownloadService.start(this, j)));
+                foot.addView(link("Cancel download", stop));
                 break;
             case Job.FAILED:
-                big.setText("Interrompu");
+                big.setText("Interrupted");
                 sub.setText(j.error);
-                more.setText(j.device + " · " + Text.percent(j.progress()) + " reçus");
-                foot.addView(button("Reprendre", true, () -> DownloadService.start(this, j)));
-                foot.addView(link("Abandonner", stop));
+                more.setText(j.device + " · " + Text.percent(j.progress()) + " received");
+                foot.addView(button("Resume", true, () -> DownloadService.start(this, j)));
+                foot.addView(link("Cancel download", stop));
                 break;
             default:
-                big.setText("ROM prête");
+                big.setText("ROM ready");
                 sub.setText(j.device + " · " + j.label);
-                more.setText("Fichier complet et vérifié");
+                more.setText("File complete and verified");
                 LinearLayout c = card();
                 c.setPadding(dp(18), dp(16), dp(18), dp(16));
-                c.addView(text("Téléchargements › " + Store.FOLDER, 14, p.muted));
+                c.addView(text("Download › " + Store.FOLDER, 14, p.muted));
                 for (Job.Item i : j.items) c.addView(text(i.name, 14, p.ink), box(-1, -2, 6, 0));
                 extra.addView(c);
                 if (!j.help.isEmpty()) extra.addView(text(j.help, 14, p.muted), box(-1, -2, 16, 0));
-                foot.addView(button("Ouvrir les téléchargements", true, this::downloads));
-                foot.addView(link("Terminer", () -> { DownloadService.cancel(this); show(HOME); }));
+                foot.addView(button("Open downloads", true, this::downloads));
+                foot.addView(link("Done", () -> { DownloadService.cancel(this); show(HOME); }));
         }
     }
 
@@ -1021,7 +1021,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
         } catch (ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, "Ouvre Mes fichiers, puis Téléchargements", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "Open your files app, then Download", android.widget.Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1042,7 +1042,7 @@ public final class MainActivity extends Activity {
     }
 
     private View settings() {
-        LinearLayout page = page("Paramètres");
+        LinearLayout page = page("Settings");
         LinearLayout body = (LinearLayout) page.getTag();
 
         final LinearLayout update = card();
@@ -1061,7 +1061,7 @@ public final class MainActivity extends Activity {
             }
         });
 
-        section(body, "Recherche de la ROM");
+        section(body, "ROM search");
         final boolean auto = Settings.auto(this);
         body.addView(segments(auto ? 0 : 1, i -> {
             Settings.auto(this, i == 0);
@@ -1072,37 +1072,37 @@ public final class MainActivity extends Activity {
                 remember();
             }
             show(SETTINGS);
-        }, "Automatique", "Manuelle"), box(-1, -2, 0, 10));
-        body.addView(text(auto ? "Socle reconnaît ton téléphone et cherche sa dernière ROM dès l'ouverture."
-                : "Tu choisis le modèle et la région. Rien n'est cherché sans toi.", 14, p.muted));
+        }, "Automatic", "Manual"), box(-1, -2, 0, 10));
+        body.addView(text(auto ? "Socle detects your phone and looks for its latest ROM when it opens."
+                : "You choose the model and region. Socle only searches when you ask.", 14, p.muted));
 
-        section(body, "Téléchargement");
+        section(body, "Downloads");
         LinearLayout net = card();
-        net.addView(toggle("Wi-Fi uniquement", "Évite d'utiliser ton forfait mobile", Settings.wifiOnly(this), v -> Settings.wifiOnly(this, v)));
+        net.addView(toggle("Wi-Fi only", "Saves your mobile data", Settings.wifiOnly(this), v -> Settings.wifiOnly(this, v)));
         net.addView(divider());
         int n = Library.all(this).size();
-        net.addView(row("Mes ROM", n == 0 ? "Aucune" : String.valueOf(n), () -> show(LIBRARY)));
+        net.addView(row("My ROMs", n == 0 ? "None" : String.valueOf(n), () -> show(LIBRARY)));
         body.addView(net);
 
-        section(body, "Apparence");
+        section(body, "Appearance");
         body.addView(segments(Settings.theme(this), i -> {
             Settings.theme(this, i);
             recreate();
-        }, "Système", "Clair", "Sombre"));
+        }, "System", "Light", "Dark"));
 
-        section(body, "Aide");
+        section(body, "Help");
         LinearLayout help = card();
-        help.addView(row("Infos du téléphone", "Voir", () -> show(INFO)));
+        help.addView(row("Phone info", "View", () -> show(INFO)));
         help.addView(divider());
-        help.addView(row("Signaler un problème", "GitHub", () -> open(Uri.parse(Updater.REPO + "/issues"))));
+        help.addView(row("Report a problem", "GitHub", () -> open(Uri.parse(Updater.REPO + "/issues"))));
         help.addView(divider());
-        help.addView(row("Code source", "GitHub", () -> open(Uri.parse(Updater.REPO))));
+        help.addView(row("Source code", "GitHub", () -> open(Uri.parse(Updater.REPO))));
         body.addView(help);
 
         LinearLayout by = column();
         by.setPadding(dp(16), dp(14), dp(16), dp(14));
         by.setBackground(ripple(Color.TRANSPARENT, 18));
-        TextView made = text("Une appli créée par", 13, p.muted), who = title("@" + Updater.OWNER, 20);
+        TextView made = text("An app by", 13, p.muted), who = title("@" + Updater.OWNER, 20);
         made.setGravity(Gravity.CENTER);
         who.setGravity(Gravity.CENTER);
         by.addView(made);
@@ -1118,15 +1118,15 @@ public final class MainActivity extends Activity {
         int s = Updater.state;
         Updater.Update u = Updater.found;
         c.addView(title("Socle " + Updater.installed(this), 20));
-        String line = s == Updater.CHECKING || s == Updater.IDLE ? "Recherche d'une mise à jour…" : s == Updater.CURRENT ? "À jour"
-                : s == Updater.FAILED ? "Impossible de vérifier les mises à jour" : s == Updater.LOADING ? "Téléchargement · " + Updater.percent + " %"
-                : "La version " + u.version + " est disponible";
+        String line = s == Updater.CHECKING || s == Updater.IDLE ? "Checking for updates…" : s == Updater.CURRENT ? "Up to date"
+                : s == Updater.FAILED ? "Couldn't check for updates" : s == Updater.LOADING ? "Downloading · " + Updater.percent + "%"
+                : "Version " + u.version + " is available";
         c.addView(text(line, 15, s == Updater.CURRENT || s == Updater.AVAILABLE ? p.accent : p.muted), box(-1, -2, 2, 0));
         if (!Updater.error.isEmpty()) c.addView(notice(Updater.error), box(-1, -2, 12, 0));
-        if (s == Updater.AVAILABLE) c.addView(button("Mettre à jour", true, () -> Updater.begin(this)), box(-1, -2, 14, 0));
-        else if (s == Updater.FAILED) c.addView(button("Réessayer", false, () -> Updater.refresh(this, true)), box(-1, -2, 14, 0));
+        if (s == Updater.AVAILABLE) c.addView(button("Update", true, () -> Updater.begin(this)), box(-1, -2, 14, 0));
+        else if (s == Updater.FAILED) c.addView(button("Try again", false, () -> Updater.refresh(this, true)), box(-1, -2, 14, 0));
         else if (s == Updater.CURRENT) {
-            View again = link("Vérifier à nouveau", () -> Updater.refresh(this, true));
+            View again = link("Check again", () -> Updater.refresh(this, true));
             ((TextView) again).setGravity(Gravity.CENTER_VERTICAL);
             c.addView(again);
         }
@@ -1158,27 +1158,27 @@ public final class MainActivity extends Activity {
     }
 
     private View library() {
-        LinearLayout page = page("Mes ROM");
+        LinearLayout page = page("My ROMs");
         LinearLayout body = (LinearLayout) page.getTag();
         List<Job> all = Library.all(this);
         if (all.isEmpty()) {
-            empty(body, "Aucune ROM", "Les ROM que tu télécharges apparaîtront ici.", "Chercher une ROM", () -> show(HOME));
+            empty(body, "No ROMs yet", "ROMs you download will appear here.", "Find a ROM", () -> show(HOME));
             return page;
         }
         long sum = 0, free = Store.free();
         for (Job j : all) sum += j.total();
-        body.addView(text(Text.size(sum) + (free < 0 ? "" : " utilisés · " + Text.size(free) + " libres"), 15, p.muted), box(-1, -2, 0, 16));
+        body.addView(text(Text.size(sum) + (free < 0 ? "" : " used · " + Text.size(free) + " free"), 15, p.muted), box(-1, -2, 0, 16));
         for (final Job j : all) {
             LinearLayout c = card();
             c.setPadding(dp(18), dp(16), dp(18), dp(6));
             c.addView(title(j.device, 20));
             c.addView(text(j.label + " · " + Text.size(j.total()), 14, p.muted), box(-1, -2, 2, 0));
             LinearLayout acts = new LinearLayout(this);
-            if (!j.help.isEmpty()) acts.addView(link("Comment installer", () -> new AlertDialog.Builder(this).setTitle("Installer cette ROM")
-                    .setMessage(j.help).setPositiveButton("Compris", null).show()), new LinearLayout.LayoutParams(0, -2, 1));
-            acts.addView(link("Supprimer", () -> new AlertDialog.Builder(this).setTitle("Supprimer cette ROM ?")
-                    .setMessage(Text.size(j.total()) + " seront libérés sur le téléphone.").setNegativeButton("Garder", null)
-                    .setPositiveButton("Supprimer", (d, w) -> {
+            if (!j.help.isEmpty()) acts.addView(link("How to install", () -> new AlertDialog.Builder(this).setTitle("Install this ROM")
+                    .setMessage(j.help).setPositiveButton("Got it", null).show()), new LinearLayout.LayoutParams(0, -2, 1));
+            acts.addView(link("Delete", () -> new AlertDialog.Builder(this).setTitle("Delete this ROM?")
+                    .setMessage(Text.size(j.total()) + " will be freed up on the phone.").setNegativeButton("Keep", null)
+                    .setPositiveButton("Delete", (d, w) -> {
                         Job now = DownloadService.current(this);
                         if (now != null && now.state == Job.DONE && now.items.get(0).uri.equals(j.items.get(0).uri)) DownloadService.cancel(this);
                         Library.delete(this, j);
@@ -1187,25 +1187,25 @@ public final class MainActivity extends Activity {
             c.addView(acts, box(-1, -2, 8, 0));
             body.addView(c, box(-1, -2, 0, 12));
         }
-        body.addView(link("Ouvrir les téléchargements", this::downloads));
+        body.addView(link("Open downloads", this::downloads));
         return page;
     }
 
     private View info() {
-        LinearLayout page = page("Infos du téléphone");
+        LinearLayout page = page("Phone info");
         LinearLayout body = (LinearLayout) page.getTag();
         Map<String, String> m = new java.util.LinkedHashMap<>();
         boolean known = Phones.brandHere() != null;
-        m.put("Nom", known ? phones.name(Phones.thisModel()) : Build.MANUFACTURER + " " + Build.MODEL);
-        m.put("Référence", known ? Phones.thisModel() : Build.MODEL);
-        m.put("Nom de code", Build.DEVICE);
-        if (!Phones.thisRegion().isEmpty()) m.put("Région", phones.region(Phones.thisRegion()));
+        m.put("Name", known ? phones.name(Phones.thisModel()) : Build.MANUFACTURER + " " + Build.MODEL);
+        m.put("Model number", known ? Phones.thisModel() : Build.MODEL);
+        m.put("Codename", Build.DEVICE);
+        if (!Phones.thisRegion().isEmpty()) m.put("Region", phones.region(Phones.thisRegion()));
         m.put("Android", Build.VERSION.RELEASE);
-        m.put("Correctifs", Text.day(Build.VERSION.SECURITY_PATCH));
+        m.put("Security patch", Text.day(Build.VERSION.SECURITY_PATCH));
         m.put("Version", Build.VERSION.INCREMENTAL);
         int b = Phones.SAMSUNG.equals(Phones.brandHere()) ? Release.binary(Build.VERSION.INCREMENTAL) : -1;
-        if (b >= 0) m.put("Binaire", String.valueOf(b));
-        if (Store.free() >= 0) m.put("Espace libre", Text.size(Store.free()));
+        if (b >= 0) m.put("Binary", String.valueOf(b));
+        if (Store.free() >= 0) m.put("Free space", Text.size(Store.free()));
         LinearLayout c = card();
         c.setPadding(dp(18), dp(10), dp(18), dp(10));
         StringBuilder all = new StringBuilder();
@@ -1214,12 +1214,12 @@ public final class MainActivity extends Activity {
             all.append(e.getKey()).append(" : ").append(e.getValue()).append('\n');
         }
         body.addView(c, box(-1, -2, 0, 16));
-        body.addView(button("Copier", false, () -> {
-            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Téléphone", all.toString().trim()));
+        body.addView(button("Copy", false, () -> {
+            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Phone", all.toString().trim()));
             // Android 13 et plus affiche déjà sa propre confirmation.
-            if (Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(this, "Copié", android.widget.Toast.LENGTH_SHORT).show();
+            if (Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(this, "Copied", android.widget.Toast.LENGTH_SHORT).show();
         }));
-        body.addView(text("Pratique pour demander de l'aide. Rien n'est envoyé.", 13, p.muted), box(-1, -2, 12, 0));
+        body.addView(text("Handy when asking for help. Nothing is sent.", 13, p.muted), box(-1, -2, 12, 0));
         return page;
     }
 
@@ -1265,7 +1265,7 @@ public final class MainActivity extends Activity {
             menu.setImageResource(R.drawable.ic_settings);
             menu.setColorFilter(p.ink);
             menu.setScaleType(ImageView.ScaleType.CENTER);
-            menu.setContentDescription("Paramètres");
+            menu.setContentDescription("Settings");
             menu.setBackground(ripple(Color.TRANSPARENT, 24));
             click(menu, () -> show(SETTINGS));
             h.addView(menu, new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -1274,7 +1274,7 @@ public final class MainActivity extends Activity {
         h.setPadding(dp(10), dp(8), dp(24), 0);
         TextView back = text("←", 24, p.ink);
         back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Retour");
+        back.setContentDescription("Back");
         back.setBackground(ripple(Color.TRANSPARENT, 24));
         click(back, this::onBackPressed);
         h.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));

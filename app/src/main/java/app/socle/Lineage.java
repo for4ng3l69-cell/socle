@@ -51,7 +51,7 @@ final class Lineage {
                 if (!r.items.isEmpty() && r.items.get(0).name.endsWith(".zip")) out.add(r);
             }
         } catch (JSONException e) {
-            throw new IOException("Réponse illisible", e);
+            throw new IOException("Unreadable response", e);
         }
         if (out.isEmpty()) throw new Fus.NotFound();
         Collections.sort(out, (a, b) -> b.date.compareTo(a.date));

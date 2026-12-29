@@ -10,7 +10,7 @@ import java.net.URL;
 final class Http {
     static final class Status extends IOException {
         final int code;
-        Status(int code) { super("Le serveur a répondu " + code); this.code = code; }
+        Status(int code) { super("The server responded with " + code); this.code = code; }
     }
 
     static HttpURLConnection open(String url) throws IOException {
@@ -48,7 +48,7 @@ final class Http {
             int code = c.getResponseCode();
             if (code != 200) throw new Status(code);
             long n = c.getContentLengthLong();
-            if (n <= 0) throw new IOException("Taille inconnue");
+            if (n <= 0) throw new IOException("Unknown size");
             return n;
         } finally {
             c.disconnect();
@@ -74,7 +74,7 @@ final class Http {
                 byte[] buf = new byte[8192];
                 for (int n; (n = in.read(buf)) > 0; ) {
                     out.write(buf, 0, n);
-                    if (out.size() > 8 << 20) throw new IOException("Réponse trop longue");
+                    if (out.size() > 8 << 20) throw new IOException("Response too long");
                 }
             }
             return out.toString("UTF-8");

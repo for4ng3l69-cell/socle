@@ -18,8 +18,8 @@ final class Release {
     boolean computer;
     List<Job.Item> items = new ArrayList<>();
 
-    private static final String[] MONTHS = {"janvier", "février", "mars", "avril", "mai", "juin",
-            "juillet", "août", "septembre", "octobre", "novembre", "décembre"};
+    private static final String[] MONTHS = {"January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"};
 
     String pda() {
         int i = version.indexOf('/');

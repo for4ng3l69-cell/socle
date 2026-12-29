@@ -50,15 +50,15 @@ final class Store {
             v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
             v.put(MediaStore.MediaColumns.IS_PENDING, 1);
             Uri u = c.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-            if (u == null) throw new IOException("Impossible de créer le fichier");
+            if (u == null) throw new IOException("Couldn't create the file");
             return u;
         }
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER);
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Impossible de créer le dossier");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Couldn't create the folder");
         int dot = name.lastIndexOf('.');
         File f = new File(dir, name);
         for (int i = 1; f.exists(); i++) f = new File(dir, name.substring(0, dot) + " (" + i + ")" + name.substring(dot));
-        if (!f.createNewFile()) throw new IOException("Impossible de créer le fichier");
+        if (!f.createNewFile()) throw new IOException("Couldn't create the file");
         return Uri.fromFile(f);
     }
 

@@ -94,7 +94,7 @@ public final class DownloadService extends Service {
     private void waitForWifi(Job j, int token) throws IOException {
         try {
             while (held(j)) {
-                if (token != run) throw new IOException("Arrêt demandé");
+                if (token != run) throw new IOException("Stop requested");
                 j.waiting = true;
                 j.speed = 0;
                 Thread.sleep(200);
@@ -170,11 +170,11 @@ public final class DownloadService extends Service {
             } catch (Engine.Fatal e) {
                 error = e.getMessage();
             } catch (Fus.NotFound e) {
-                error = "Samsung ne propose plus cette version";
+                error = "Samsung no longer offers this version";
             } catch (java.net.SocketException | java.net.UnknownHostException | java.net.SocketTimeoutException | javax.net.ssl.SSLException e) {
-                error = "Connexion perdue. Reprends quand le réseau est revenu.";
+                error = "Connection lost. Resume when you're back online.";
             } catch (IOException | RuntimeException e) {
-                error = e.getMessage() == null ? "Erreur inattendue" : e.getMessage();
+                error = e.getMessage() == null ? "Unexpected error" : e.getMessage();
             }
             final String err = error;
             main.post(() -> {
@@ -243,7 +243,7 @@ public final class DownloadService extends Service {
                 @Override public void at(long offset) throws IOException {
                     if (stopped()) return;
                     j.done = offset;
-                    if (held(j) && offset < it.size) throw new IOException("Wi-Fi perdu");
+                    if (held(j) && offset < it.size) throw new IOException("Wi-Fi lost");
                     long now = System.nanoTime();
                     if (now - mark > 1_000_000_000L) {
                         long v = (long) ((offset - markAt) * 1e9 / (now - mark));
@@ -275,7 +275,7 @@ public final class DownloadService extends Service {
                 Store.delete(this, it.uri);
                 it.uri = "";
                 j.done = 0;
-                throw new Engine.Fatal("Le fichier reçu est abîmé, il a été supprimé. Relance le téléchargement.");
+                throw new Engine.Fatal("The downloaded file was damaged and has been deleted. Start the download again.");
             }
         }
         it.verified = true;
@@ -301,15 +301,15 @@ public final class DownloadService extends Service {
         PendingIntent pause = PendingIntent.getService(this, 1, new Intent(this, DownloadService.class).setAction(PAUSE),
                 PendingIntent.FLAG_IMMUTABLE);
         return b.setContentTitle(j.device)
-                .setContentText(check ? "Vérification du fichier" : j.waiting ? "En attente du Wi-Fi" : Text.percent(j.progress()) + " · " + Text.left(j))
+                .setContentText(check ? "Verifying the file" : j.waiting ? "Waiting for Wi-Fi" : Text.percent(j.progress()) + " · " + Text.left(j))
                 .setProgress(1000, (int) (j.progress() * 1000), check)
-                .addAction(new Notification.Action.Builder(null, "Mettre en pause", pause).build()).build();
+                .addAction(new Notification.Action.Builder(null, "Pause", pause).build()).build();
     }
 
     private Notification ended(Job j) {
         boolean ok = j.state == Job.DONE;
         return new Notification.Builder(this, END).setSmallIcon(R.drawable.ic_note).setContentIntent(openApp())
-                .setAutoCancel(true).setContentTitle(ok ? "ROM prête · " + j.device : "Téléchargement interrompu")
-                .setContentText(ok ? "Enregistrée dans Téléchargements/" + Store.FOLDER : j.error).build();
+                .setAutoCancel(true).setContentTitle(ok ? "ROM ready · " + j.device : "Download interrupted")
+                .setContentText(ok ? "Saved to Download/" + Store.FOLDER : j.error).build();
     }
 }

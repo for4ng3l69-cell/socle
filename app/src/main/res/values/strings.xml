@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Socle</string>
-    <string name="channel_live">Téléchargement en cours</string>
-    <string name="channel_end">Téléchargement terminé</string>
+    <string name="channel_live">Download in progress</string>
+    <string name="channel_end">Download finished</string>
 </resources>

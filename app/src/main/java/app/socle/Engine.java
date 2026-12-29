@@ -55,7 +55,7 @@ final class Engine {
                         if (p.stopped()) return -1;
                         int want = (int) Math.min(buf.length, size - offset);
                         int n = in.read(buf, have, want - have);
-                        if (n < 0) throw new IOException("Connexion interrompue");
+                        if (n < 0) throw new IOException("Connection interrupted");
                         have += n;
                         int use = aes == null ? have : have - have % 16;
                         if (use == 0) continue;
@@ -79,13 +79,13 @@ final class Engine {
             } catch (Fatal e) {
                 throw e;
             } catch (GeneralSecurityException e) {
-                throw new Fatal("Déchiffrement impossible sur ce téléphone");
+                throw new Fatal("Decryption isn't possible on this phone");
             } catch (IOException e) {
                 if (p.stopped()) return -1;
                 if (e instanceof Http.Status) {
                     int s = ((Http.Status) e).code;
                     if (s == 403 || s == 404 || s == 410 || s == 416) {
-                        throw new Fatal("Ce fichier n'est plus disponible sur le serveur");
+                        throw new Fatal("This file is no longer available on the server");
                     }
                 }
                 tries = offset > before ? 1 : tries + 1;
@@ -106,7 +106,7 @@ final class Engine {
         try {
             return out.write(b, at);
         } catch (IOException e) {
-            throw new Fatal("Écriture impossible : vérifie l'espace libre");
+            throw new Fatal("Couldn't save the file. Check your free space.");
         }
     }
 
