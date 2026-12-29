@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Repli en HTTP, comme le client officiel de Samsung. Le contenu est chiffré et contrôlé après réception. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">cloud-neofussvr.samsungmobile.com</domain>
+    </domain-config>
+</network-security-config>

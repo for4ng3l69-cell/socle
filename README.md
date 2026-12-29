@@ -1,25 +1,28 @@
-<p align="center"><img src="docs/banniere.png" alt="Socle: find and download your phone's ROM, right from the app" width="100%"></p>
+<p align="center"><img src="docs/socle-banner.png" alt="Socle: find and download your phone's ROM, right from the app" width="100%"></p>
 
 Socle is an Android app that recognizes your phone, finds its ROM online and downloads it directly. No websites to dig through, no shady links: files come from the manufacturers' own servers or from LineageOS.
 
-**[Download the APK](../../releases/latest)** · Android 8 or later · 0.3 MB · no ads, no account · interface in French
+**[Download the APK](../../releases/latest)** · Android 8 or later · 0.4 MB · no ads, no account · interface in French
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/accueil.png" alt="Home screen with the detected phone"><br><b>Detects your phone</b></td>
-    <td align="center" width="25%"><img src="docs/versions.png" alt="List of available versions"><br><b>Lists available versions</b></td>
-    <td align="center" width="25%"><img src="docs/telechargement.png" alt="Download in progress at 57%"><br><b>Shows clear progress</b></td>
-    <td align="center" width="25%"><img src="docs/pret.png" alt="ROM ready and verified"><br><b>Verifies the file</b></td>
+    <td align="center" width="25%"><img src="docs/socle-home.png" alt="Home screen with the detected phone"><br><b>Detects your phone</b></td>
+    <td align="center" width="25%"><img src="docs/socle-versions.png" alt="List of available versions"><br><b>Lists available versions</b></td>
+    <td align="center" width="25%"><img src="docs/socle-download.png" alt="Download in progress at 57%"><br><b>Shows clear progress</b></td>
+    <td align="center" width="25%"><img src="docs/socle-settings.png" alt="Settings screen"><br><b>Adapts to you</b></td>
   </tr>
 </table>
 
 ## Features
 
-- **Automatic detection** of model and region, or manual choice from about 3,900 model references.
+- **Automatic or manual search**: Socle detects your phone and looks up its latest ROM, or you choose from about 3,900 model references.
 - **Official ROM** from the manufacturer, or **LineageOS** on supported models.
 - **Pause and resume**, even after a network drop or after closing the app.
 - **Integrity check** at the end. Files are saved to `Download/Socle`.
-- **Light and dark themes** that follow the phone's setting.
+- **Wi-Fi only** by default: downloads wait for Wi-Fi unless you allow mobile data.
+- **My ROMs**: find your downloads, see how to install them, or delete them to free up space.
+- **In-app updates**: Socle checks this repository and offers new versions.
+- **Light and dark themes**, set by the phone or by you.
 
 ## Supported brands
 
@@ -31,8 +34,8 @@ Socle is an Android app that recognizes your phone, finds its ROM online and dow
 | Alternative | [LineageOS](https://lineageos.org) | Depends on the model |
 
 <p align="center">
-  <img src="docs/xiaomi.png" alt="Results for a Redmi phone" width="30%">
-  <img src="docs/accueil-sombre.png" alt="Home screen in dark theme" width="30%">
+  <img src="docs/socle-roms.png" alt="List of downloaded ROMs" width="30%">
+  <img src="docs/socle-dark.png" alt="Home screen in dark theme" width="30%">
 </p>
 <p align="center"><sub>Screenshots use sample data.</sub></p>
 
@@ -49,7 +52,7 @@ The app is young: it has been tested on a simulated Android device, not yet on a
 
 ## Build
 
-The source code is in `socle-code-public.zip`, attached to the [latest release](../../releases/latest).
+The source code is in the `socle-code` zip attached to the [latest release](../../releases/latest).
 
 You need JDK 17 or later, Android SDK 36 and Gradle 8.14.
 
@@ -65,5 +68,7 @@ Signing reads `keystore.properties` and `socle.jks`, which are not in the reposi
 - [samloader-rs](https://github.com/topjohnwu/samloader-rs) (Apache-2.0), for the Samsung protocol
 - [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater) and the [LineageOS wiki](https://wiki.lineageos.org), for the catalogs
 - [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL), for the typeface
+
+Made by [@for4ng3l69-cell](https://github.com/for4ng3l69-cell).
 
 Independent project, not affiliated with Samsung, Xiaomi, Google or LineageOS. Brand names belong to their owners.

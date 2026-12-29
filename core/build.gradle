@@ -1,0 +1,13 @@
+// Teste sur la JVM, contre un faux serveur, les classes de l'appli qui ne dépendent pas d'Android.
+plugins { id 'java' }
+
+sourceSets.main.java {
+    srcDir '../app/src/main/java'
+    include '**/Fus.java', '**/Http.java', '**/Release.java', '**/Lineage.java', '**/Job.java',
+            '**/Engine.java', '**/Verify.java', '**/Text.java', '**/Xiaomi.java', '**/Pixel.java'
+}
+
+dependencies {
+    implementation 'org.json:json:20240303'
+    testImplementation 'junit:junit:4.13.2'
+}
