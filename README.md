@@ -1,67 +1,67 @@
-<p align="center"><img src="docs/banniere.png" alt="Socle : la ROM de ton téléphone, trouvée et téléchargée sans passer par le Web" width="100%"></p>
+<p align="center"><img src="docs/banniere.png" alt="Socle: find and download your phone's ROM, right from the app" width="100%"></p>
 
-Socle est une appli Android qui reconnaît ton téléphone, cherche sa ROM en ligne et la télécharge directement. Pas de site à parcourir, pas de lien douteux : les fichiers viennent des serveurs des constructeurs ou de LineageOS.
+Socle is an Android app that recognizes your phone, finds its ROM online and downloads it directly. No websites to dig through, no shady links: files come from the manufacturers' own servers or from LineageOS.
 
-**[Télécharger l'APK](../../releases/latest)** · Android 8 ou plus · 0,3 Mo · sans publicité ni compte
+**[Download the APK](../../releases/latest)** · Android 8 or later · 0.3 MB · no ads, no account · interface in French
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/accueil.png" alt="Accueil avec le téléphone détecté"><br><b>Ton téléphone, reconnu</b></td>
-    <td align="center" width="25%"><img src="docs/versions.png" alt="Liste des versions disponibles"><br><b>Toutes les versions</b></td>
-    <td align="center" width="25%"><img src="docs/telechargement.png" alt="Téléchargement en cours à 57 %"><br><b>Un suivi clair</b></td>
-    <td align="center" width="25%"><img src="docs/pret.png" alt="ROM prête et vérifiée"><br><b>Un fichier vérifié</b></td>
+    <td align="center" width="25%"><img src="docs/accueil.png" alt="Home screen with the detected phone"><br><b>Detects your phone</b></td>
+    <td align="center" width="25%"><img src="docs/versions.png" alt="List of available versions"><br><b>Lists available versions</b></td>
+    <td align="center" width="25%"><img src="docs/telechargement.png" alt="Download in progress at 57%"><br><b>Shows clear progress</b></td>
+    <td align="center" width="25%"><img src="docs/pret.png" alt="ROM ready and verified"><br><b>Verifies the file</b></td>
   </tr>
 </table>
 
-## Ce qu'elle fait
+## Features
 
-- **Détection automatique** du modèle et de la région, ou choix manuel parmi environ 3 900 références.
-- **ROM officielle** du constructeur, ou **LineageOS** pour les modèles compatibles.
-- **Pause et reprise**, même après une coupure de réseau ou la fermeture de l'appli.
-- **Contrôle d'intégrité** à la fin. Le fichier arrive dans `Téléchargements/Socle`.
-- **Thème clair ou sombre**, selon le réglage du téléphone.
+- **Automatic detection** of model and region, or manual choice from about 3,900 model references.
+- **Official ROM** from the manufacturer, or **LineageOS** on supported models.
+- **Pause and resume**, even after a network drop or after closing the app.
+- **Integrity check** at the end. Files are saved to `Download/Socle`.
+- **Light and dark themes** that follow the phone's setting.
 
-## Marques prises en charge
+## Supported brands
 
-| Marque | Source des fichiers | À savoir |
+| Brand | Where files come from | Good to know |
 | --- | --- | --- |
-| Samsung | Serveurs de mise à jour de Samsung | Certaines anciennes versions sont refusées par Samsung |
-| Xiaomi, Redmi, POCO | Serveurs de Xiaomi, listés par [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker) | Une centaine de références n'ont pas de ROM |
-| Google Pixel | Images d'usine de Google | Conditions de Google à accepter la première fois. Pas encore testé sur la vraie liste de Google |
-| Alternative | [LineageOS](https://lineageos.org) | Selon le modèle |
+| Samsung | Samsung's update servers | Samsung refuses some older versions |
+| Xiaomi, Redmi, POCO | Xiaomi's servers, listed by [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker) | About a hundred model references have no ROM |
+| Google Pixel | Google's factory images | You accept Google's terms the first time. Not yet tested against Google's live list |
+| Alternative | [LineageOS](https://lineageos.org) | Depends on the model |
 
 <p align="center">
-  <img src="docs/xiaomi.png" alt="Résultats pour un Redmi" width="30%">
-  <img src="docs/accueil-sombre.png" alt="Accueil en thème sombre" width="30%">
+  <img src="docs/xiaomi.png" alt="Results for a Redmi phone" width="30%">
+  <img src="docs/accueil-sombre.png" alt="Home screen in dark theme" width="30%">
 </p>
-<p align="center"><sub>Captures réalisées avec des données d'exemple.</sub></p>
+<p align="center"><sub>Screenshots use sample data.</sub></p>
 
-## Installer
+## Install
 
-1. Télécharge l'APK depuis la [dernière version](../../releases/latest).
-2. Ouvre-le et autorise l'installation depuis cette source.
-3. Sur un Samsung récent, « Blocage automatique » peut devoir être désactivé dans les paramètres de sécurité.
+1. Download the APK from the [latest release](../../releases/latest).
+2. Open it and allow installation from this source.
+3. On recent Samsung phones, you may need to turn off Auto Blocker in the security settings.
 
 > [!WARNING]
-> Socle télécharge la ROM mais ne l'installe pas. Installer une ROM peut effacer le téléphone, ou le bloquer si le modèle ou la région ne correspond pas. Sauvegarde tes données et vérifie la référence exacte.
+> Socle downloads the ROM but does not install it. Installing a ROM can erase your phone, or brick it if the model or region doesn't match. Back up your data and check the exact model reference first.
 
-L'appli est jeune : elle a été testée sur un Android simulé, pas encore sur un large choix de téléphones. Si quelque chose coince, ouvre une [issue](../../issues) avec ton modèle.
+The app is young: it has been tested on a simulated Android device, not yet on a wide range of phones. If something goes wrong, open an [issue](../../issues) and include your model.
 
-## Compiler
+## Build
 
-Il faut le JDK 17 ou plus, le SDK Android 36 et Gradle 8.14.
+You need JDK 17 or later, Android SDK 36 and Gradle 8.14.
 
 ```sh
 gradle :core:test :app:testReleaseUnitTest
 gradle assembleRelease
 ```
 
-La signature lit `keystore.properties` et `socle.jks`, qui ne sont pas dans le dépôt.
+Signing reads `keystore.properties` and `socle.jks`, which are not in the repository.
 
-## Remerciements
+## Credits
 
-- [samloader-rs](https://github.com/topjohnwu/samloader-rs) (Apache-2.0), pour le protocole de Samsung
-- [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater) et le [wiki de LineageOS](https://wiki.lineageos.org), pour les catalogues
-- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL), pour la police
+- [samloader-rs](https://github.com/topjohnwu/samloader-rs) (Apache-2.0), for the Samsung protocol
+- [XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater) and the [LineageOS wiki](https://wiki.lineageos.org), for the catalogs
+- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL), for the typeface
 
-Projet indépendant, sans lien avec Samsung, Xiaomi, Google ou LineageOS. Les noms de marques appartiennent à leurs propriétaires.
+Independent project, not affiliated with Samsung, Xiaomi, Google or LineageOS. Brand names belong to their owners.
