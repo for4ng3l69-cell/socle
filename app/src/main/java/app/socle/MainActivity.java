@@ -567,7 +567,7 @@ public final class MainActivity extends Activity {
         };
         final Runnable filter = () -> {
             codes.clear();
-            codes.addAll(match(source, q.getText().toString(), models, !models && xiaomi));
+            codes.addAll(match(source, q.getText().toString(), models, !models && xiaomi, m -> Phones.maker(phones.brand(m))));
             // Les téléphones enregistrés passent devant les autres.
             for (int i = kept.size() - 1; i >= 0; i--) if (codes.remove(kept.get(i))) codes.add(0, kept.get(i));
             a.notifyDataSetChanged();
@@ -597,15 +597,23 @@ public final class MainActivity extends Activity {
         return page;
     }
 
-    static List<String> match(Map<String, String> source, String query, boolean models, boolean closed) {
+    /** maker : marque d'une référence, pour que « Samsung » trouve aussi les Galaxy. */
+    static List<String> match(Map<String, String> source, String query, boolean models, boolean closed, java.util.function.Function<String, String> maker) {
         String[] words = plain(query).trim().split("\\s+");
-        List<String> out = new ArrayList<>();
+        String whole = String.join(" ", words);
+        List<String> out = new ArrayList<>(), named = new ArrayList<>(), byMaker = new ArrayList<>();
         for (Map.Entry<String, String> e : source.entrySet()) {
-            String hay = plain(e.getValue() + " " + e.getKey());
-            boolean ok = true;
-            for (String w : words) ok &= hay.contains(w);
-            if (ok) out.add(e.getKey());
+            String hay = plain(e.getValue() + " " + e.getKey()), brand = models ? plain(maker.apply(e.getKey())) : "";
+            boolean found = true, made = models;
+            for (String w : words) {
+                found &= hay.contains(w);
+                made &= hay.contains(w) || brand.startsWith(w);
+            }
+            if (hay.contains(whole)) out.add(e.getKey()); else if (found) named.add(e.getKey()); else if (made) byMaker.add(e.getKey());
         }
+        // D'abord ce qui est tapé tel quel, puis tous les mots, puis la marque seule.
+        out.addAll(named);
+        out.addAll(byMaker);
         String code = query.trim().toUpperCase(Locale.ROOT).split("/", 2)[0];
         if (models && code.matches("[A-Z][0-9]{3}[A-Z0-9]{1,3}")) code = "SM-" + code;
         boolean valid = code.matches(models ? "[A-Z]{2,3}-[A-Z0-9]{4,8}" : "[A-Z0-9]{3}");

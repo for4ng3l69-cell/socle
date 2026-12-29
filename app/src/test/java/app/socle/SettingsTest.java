@@ -149,9 +149,17 @@ public class SettingsTest extends Screens {
 
     @Test public void searchesModels() {
         Phones p = new Phones(RuntimeEnvironment.getApplication());
-        assertTrue(MainActivity.match(p.models, "a54 5g", true, false).contains("SM-A546B"));
-        assertEquals("SM-Z999B", MainActivity.match(p.models, "z999b", true, false).get(0));
-        assertTrue(MainActivity.match(p.regions, "algeria", false, false).contains("TMC"));
+        assertTrue(MainActivity.match(p.models, "a54 5g", true, false, m -> Phones.maker(p.brand(m))).contains("SM-A546B"));
+        java.util.function.Function<String, List<String>> find = q -> MainActivity.match(p.models, q, true, false, m -> Phones.maker(p.brand(m)));
+        assertTrue(find.apply("samsung").size() > 3000);
+        assertTrue(find.apply("Samsung S23 ultra").contains("SM-S918B"));
+        assertTrue(find.apply("google pixel 9").contains("Pixel 9"));
+        assertTrue(p.name(find.apply("xiaomi 14").get(0)).contains("Xiaomi 14"));
+        assertTrue(find.apply("xiaomi redmi note 13").contains("2312DRA50G"));
+        assertTrue(find.apply("motorola").size() > 50 && find.apply("oneplus").size() > 50);
+        assertFalse(find.apply("nothing").contains("SM-S918B"));
+        assertEquals("SM-Z999B", MainActivity.match(p.models, "z999b", true, false, m -> Phones.maker(p.brand(m))).get(0));
+        assertTrue(MainActivity.match(p.regions, "algeria", false, false, m -> Phones.maker(p.brand(m))).contains("TMC"));
         assertNull(p.lineage("SM-A546B"));
     }
 
