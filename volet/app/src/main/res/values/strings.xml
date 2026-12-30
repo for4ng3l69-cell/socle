@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Volet</string>
+    <string name="media_listener">Volet : commandes de la musique</string>
+    <string name="service_about">Affiche le panneau de contrôle de Volet par-dessus celui du téléphone. Volet ne lit pas le contenu de l\'écran. Si le flou du système n\'est pas disponible, il prend une image de l\'écran à l\'ouverture, la floute, et ne la garde jamais.</string>
+
+    <string name="wifi">Wi-Fi</string>
+    <string name="data">Données mobiles</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="dnd">Ne pas déranger</string>
+    <string name="torch">Lampe</string>
+    <string name="airplane">Avion</string>
+    <string name="rotation">Rotation</string>
+    <string name="dark">Sombre</string>
+    <string name="vibration">Vibreur</string>
+    <string name="location">Position</string>
+    <string name="saver">Économie</string>
+    <string name="nfc">NFC</string>
+    <string name="hotspot">Partage</string>
+    <string name="screenshot">Capture</string>
+    <string name="lock">Verrouiller</string>
+    <string name="power">Éteindre</string>
+    <string name="brightness">Luminosité</string>
+    <string name="volume">Volume</string>
+    <string name="notifications">Notifications</string>
+    <string name="settings">Paramètres</string>
+    <string name="on">Activé</string>
+    <string name="off">Désactivé</string>
+    <string name="play">Lecture ou pause</string>
+    <string name="next">Suivant</string>
+    <string name="prev">Précédent</string>
+    <string name="no_media">Aucune lecture</string>
+    <string name="shell_down">Démarrez Shizuku pour changer ce réglage depuis Volet.</string>
+    <string name="saver_charging">L\'économie de batterie ne s\'active pas pendant la charge.</string>
+    <string name="refused">Le téléphone a refusé ce réglage.</string>
+
+    <string name="intro">Le panneau de contrôle façon ColorOS, par-dessus celui du téléphone.</string>
+    <string name="s_missing">Installez Shizuku, démarrez-le, puis revenez ici.</string>
+    <string name="s_stopped">Shizuku n\'est pas démarré. Ouvrez-le et suivez ses étapes, puis revenez ici.</string>
+    <string name="s_ready">Shizuku est prêt. Activez Volet pour remplacer le panneau.</string>
+    <string name="s_working">Activation en cours…</string>
+    <string name="s_on">Volet est actif. Glissez le doigt vers le bas depuis le haut de l\'écran.</string>
+    <string name="s_on_stopped">Volet est actif, mais Shizuku est arrêté : le Wi-Fi, le Bluetooth et quelques autres réglages ouvriront les Paramètres. Redémarrez Shizuku.</string>
+    <string name="s_failed">L\'activation a échoué : %s</string>
+    <string name="s_denied">Volet n\'a pas l\'autorisation d\'utiliser Shizuku. Accordez-la dans Shizuku, puis réessayez.</string>
+    <string name="b_install">Installer Shizuku</string>
+    <string name="b_open">Ouvrir Shizuku</string>
+    <string name="b_enable">Activer Volet</string>
+    <string name="b_disable">Désactiver Volet</string>
+    <string name="b_try">Ouvrir le panneau</string>
+    <string name="rights">Shizuku donnera à Volet l\'accès à l\'accessibilité (pour passer par-dessus le panneau), aux commandes de la musique et à la luminosité.</string>
+    <string name="h_zone">Où glisser</string>
+    <string name="zone_right">Moitié droite</string>
+    <string name="zone_all">Toute la largeur</string>
+    <string name="zone_about">Avec la moitié droite, la moitié gauche ouvre toujours les notifications.</string>
+    <string name="h_blur">Flou</string>
+    <string name="blur_compat">Flou de secours</string>
+    <string name="blur_about">À essayer si le fond n\'est pas flou ou s\'affiche mal.</string>
+    <string name="h_color">Couleur</string>
+    <string name="blue">Bleu</string>
+    <string name="green">Vert</string>
+    <string name="orange">Orange</string>
+    <string name="violet">Violet</string>
+</resources>

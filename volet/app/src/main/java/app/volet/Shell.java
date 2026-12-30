@@ -1,0 +1,103 @@
+package app.volet;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import rikka.shizuku.Shizuku;
+
+/** Volet's side of Shizuku: runs commands one after the other, off the main thread. */
+final class Shell {
+    interface Done { void done(boolean ok, String output); }
+
+    private static final ExecutorService QUEUE = Executors.newSingleThreadExecutor();
+    static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static volatile IShell remote;
+    private static volatile CountDownLatch connected = new CountDownLatch(1);
+
+    private static final ServiceConnection LINK = new ServiceConnection() {
+        @Override public void onServiceConnected(ComponentName name, IBinder binder) {
+            if (binder == null || !binder.pingBinder()) return;
+            remote = IShell.Stub.asInterface(binder);
+            connected.countDown();
+        }
+        @Override public void onServiceDisconnected(ComponentName name) {
+            remote = null;
+        }
+    };
+
+    private Shell() {}
+
+    static boolean running() {
+        try { return Shizuku.pingBinder() && !Shizuku.isPreV11(); } catch (RuntimeException e) { return false; }
+    }
+
+    static boolean ready() {
+        try {
+            return running() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Tries each command in turn until one succeeds. The answer comes back on the main thread. */
+    static void run(Context c, Done done, String[]... commands) {
+        Context app = c.getApplicationContext();
+        QUEUE.execute(() -> {
+            String output = "Shizuku";
+            boolean ok = false;
+            for (String[] command : commands) {
+                String raw = call(app, command);
+                output = body(raw);
+                if (ok = code(raw) == 0) break;
+            }
+            boolean result = ok;
+            String text = output;
+            MAIN.post(() -> done.done(result, text));
+        });
+    }
+
+    private static String call(Context app, String[] command) {
+        try {
+            IShell shell = remote;
+            if (shell == null || !shell.asBinder().pingBinder()) shell = connect(app);
+            return shell == null ? "-1\nShizuku" : shell.exec(command);
+        } catch (Exception e) {
+            remote = null;
+            return "-1\n" + e.getMessage();
+        }
+    }
+
+    private static IShell connect(Context app) throws InterruptedException {
+        remote = null;
+        if (!ready()) return null;
+        connected = new CountDownLatch(1);
+        Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(new ComponentName(app, ShellService.class))
+                .daemon(false).processNameSuffix("shell").tag("shell").version(1);
+        MAIN.post(() -> {
+            try { Shizuku.bindUserService(args, LINK); } catch (RuntimeException ignored) { }
+        });
+        connected.await(8, TimeUnit.SECONDS);
+        return remote;
+    }
+
+    static int code(String raw) {
+        int cut = raw.indexOf('\n');
+        try { return Integer.parseInt(cut < 0 ? raw : raw.substring(0, cut)); } catch (NumberFormatException e) { return -1; }
+    }
+
+    static String body(String raw) {
+        int cut = raw.indexOf('\n');
+        return cut < 0 ? "" : raw.substring(cut + 1).trim();
+    }
+}
