@@ -120,6 +120,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     };
 
     @Override protected void onServiceConnected() {
+        // Nothing of an earlier connection may stay on the screen.
+        if (instance != null) instance.stop();
         instance = this;
         wm = getSystemService(WindowManager.class);
         slop = ViewConfiguration.get(this).getScaledTouchSlop();
@@ -207,7 +209,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
             if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) checkFullscreen(); else swipe(e);
             return true;
         });
-        wm.addView(strip, stripParams);
+        if (!add(strip, stripParams)) strip = null;
     }
 
     /**
@@ -225,6 +227,16 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (instance == this && strip != null && !pulling
                 && fullscreen == screen().getWindowInsets().isVisible(WindowInsets.Type.statusBars())) placeStrip();
     };
+
+    /** Android refuses windows for the instant between turning the service off and telling it so. */
+    private boolean add(View v, LayoutParams p) {
+        try {
+            wm.addView(v, p);
+            return true;
+        } catch (WindowManager.BadTokenException e) {
+            return false;
+        }
+    }
 
     private static LayoutParams window(int flags) {
         LayoutParams p = new LayoutParams(LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -403,7 +415,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         boolean system = systemBlur();
         boolean blurred = system || picture != null;
         panel.setBackdrop(system ? null : picture, blurred || Prefs.blur(this) == 0 ? DIM : DIM_ALONE);
-        wm.addView(panel, panelParams);
+        if (!add(panel, panelParams)) { dropPanel(); return; }
         // On a quick swipe from the top, Android hands the gesture over to its own status bar, which
         // opens the phone's panel too. It doesn't when the active window takes swipes for transient bars.
         WindowInsetsController bars = panel.getWindowInsetsController();
