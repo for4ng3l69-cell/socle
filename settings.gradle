@@ -3,3 +3,4 @@ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = 'Socle'
 include ':app'
 include ':core'
+include ':launcher'

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Marée</string>
+    <color name="icon_bg">#0B7A75</color>
+    <style name="Home" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/HomeMotion</item>
+    </style>
+    <!-- Quand on revient à l'accueil, il est déjà là : c'est lui qui joue la fermeture. -->
+    <style name="HomeMotion">
+        <item name="android:wallpaperOpenEnterAnimation">@anim/hold</item>
+        <item name="android:wallpaperOpenExitAnimation">@anim/app_out</item>
+    </style>
+    <style name="Settings" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
