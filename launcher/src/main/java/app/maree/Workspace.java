@@ -45,6 +45,7 @@ final class Workspace extends ViewGroup {
     int top, bottom;
     private int pageH, dockH, extra;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF glass = new RectF();
     int ink = 0xFFFFFFFF;
 
     /** Position, en pages. */
@@ -309,9 +310,9 @@ final class Workspace extends ViewGroup {
         int look = Prefs.i("dockStyle");
         if (look != 0 && e < 1) {
             float side = look == 1 ? Ui.dp(12) : 0, y = dock.getTop() + dock.getTranslationY();
-            paint.setColor(Ui.alpha(look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f * (1 - e)));
-            if (look == 1) c.drawRoundRect(side, y, getWidth() - side, y + dockH, Ui.dp(30), Ui.dp(30), paint);
-            else c.drawRoundRect(0, y - Ui.dp(6), getWidth(), getHeight() + Ui.dp(60), Ui.dp(30), Ui.dp(30), paint);
+            if (look == 1) glass.set(side, y, getWidth() - side, y + dockH);
+            else glass.set(0, y - Ui.dp(6), getWidth(), getHeight() + Ui.dp(60));
+            Glass.draw(c, glass, Ui.dp(30), look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f, 1 - e);
         }
         int n = pages.size(), kind = Prefs.i("indicator");
         if (kind == 2 || n < 2) return;

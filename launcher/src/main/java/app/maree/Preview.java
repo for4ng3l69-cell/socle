@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Un petit téléphone qui montre chaque réglage en direct, avec les vraies icônes. */
 final class Preview extends FrameLayout {
-    private final Bitmap wall;
+    private Bitmap wall;
     private final Page one, two;
     private final View front;
     private final Opening opening = new Opening();
@@ -56,7 +56,6 @@ final class Preview extends FrameLayout {
 
     Preview(Context c) {
         super(c);
-        wall = Walls.bitmap(Ui.px(170), Ui.px(330), Prefs.i("sea"));
         one = new Page(0);
         two = new Page(5);
         addView(one, new LayoutParams(-1, -1));
@@ -67,6 +66,10 @@ final class Preview extends FrameLayout {
         };
         addView(front, new LayoutParams(-1, -1));
         setWillNotDraw(false);
+        Walls.thumb(Prefs.i("sea"), b -> {
+            wall = b;
+            invalidate();
+        });
         setClipToOutline(true);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(26)); }
@@ -119,7 +122,7 @@ final class Preview extends FrameLayout {
     }
 
     @Override protected void onDraw(Canvas c) {
-        c.drawBitmap(wall, null, new RectF(0, 0, getWidth(), getHeight()), new Paint(Paint.FILTER_BITMAP_FLAG));
+        if (wall != null) c.drawBitmap(wall, null, new RectF(0, 0, getWidth(), getHeight()), new Paint(Paint.FILTER_BITMAP_FLAG));
         ClockView k = new ClockView(getContext());
         c.save();
         c.translate(0, getHeight() * .06f);
@@ -135,9 +138,8 @@ final class Preview extends FrameLayout {
         int n = Prefs.i("dock"), look = Prefs.i("dockStyle");
         float s = Math.min(w * .155f * Prefs.i("iconSize") / 100f, w * .86f / n), y = h * .92f - s / 2;
         if (look != 0) {
-            p.setColor(Ui.alpha(look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f));
             float e = look == 1 ? Ui.dp(5) : 0;
-            c.drawRoundRect(e, y - Ui.dp(6), w - e, look == 1 ? y + s + Ui.dp(6) : h + Ui.dp(20), Ui.dp(14), Ui.dp(14), p);
+            Glass.draw(c, new RectF(e, y - Ui.dp(6), w - e, look == 1 ? y + s + Ui.dp(6) : h + Ui.dp(20)), Ui.dp(14), look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f, 1);
         }
         p.setColor(0xFFFFFFFF);
         for (int i = 0; i < n && !icons.isEmpty(); i++) {

@@ -425,7 +425,7 @@ public final class HomeTest {
 
     /** Touche chaque choix de la page : aucun ne doit planter. */
     private static void press(View v) {
-        if (v instanceof TextView && v.isClickable() && v.isAttachedToWindow() && !((TextView) v).getText().toString().matches("Faire.*|Marée|Néon|Bonbon|Verre|Aurore|Encre|Auto|Clair|Sombre")) v.performClick();
+        if (v instanceof TextView && v.isClickable() && v.isAttachedToWindow() && !((TextView) v).getText().toString().matches("Faire.*|Marée|Néon|Bonbon|Verre|Aurore|Encre|Braise|Minuit|Argent|Auto|Clair|Sombre")) v.performClick();
         if (v instanceof ViewGroup && !(v instanceof Preview)) {
             List<View> l = new ArrayList<>();
             for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) l.add(((ViewGroup) v).getChildAt(i));
@@ -505,6 +505,7 @@ public final class HomeTest {
             open();
             Bitmap b = Bitmap.createBitmap(800, 1720, Bitmap.Config.ARGB_8888);
             Canvas k = new Canvas(b);
+            Prefs.set("sea", Moods.wall(m));
             Sea s = new Sea();
             s.size(800, 1720, Prefs.i("sea"));
             s.tilt = m == 0 ? .15f : 0;
@@ -518,5 +519,53 @@ public final class HomeTest {
             }
             c.pause().stop().destroy();
         }
+    }
+
+    /** Le panneau sort du bord, grossit sous le doigt et lance l'appli visée ; ailleurs, le geste reste à l'accueil. */
+    @Test public void edgePanelPicksTheAppUnderTheFinger() throws Exception {
+        for (int side = 1; side <= 2; side++) {
+            Prefs.set("side", side);
+            open();
+            int w = a.root.getWidth(), h = a.root.getHeight(), y = Math.round(h * .46f);
+            float edge = side == 1 ? 6 : w - 6, in = side == 1 ? 90 : w - 90;
+            assertFalse(a.side.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, w / 2f, y, 0)));
+            a.side.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, edge, y, 0));
+            a.side.dispatchTouchEvent(MotionEvent.obtain(0, 10, MotionEvent.ACTION_MOVE, in, y, 0));
+            settle(150);
+            shot(a.root, "bord-" + side + "-a");
+            settle(900);
+            assertTrue(a.side.shown());
+            assertEquals(SidePanel.COUNT, a.side.apps.size());
+            a.side.dispatchTouchEvent(MotionEvent.obtain(0, 20, MotionEvent.ACTION_MOVE, in, a.side.slot(4).centerY(), 0));
+            settle(700);
+            shot(a.root, "bord-" + side + "-b");
+            for (int i = 0; i < SidePanel.COUNT; i++) assertTrue(a.side.slot(i).left >= 0 && a.side.slot(i).right <= w);
+            a.onBackPressed();
+            settle(900);
+            assertFalse(a.side.shown());
+            c.pause().stop().destroy();
+        }
+    }
+
+    /** La spirale ne laisse aucun trou à la fin, ne bouche rien au début, et pose vraiment le fond. */
+    @Test public void wallpaperArrivesInASpiral() throws Exception {
+        open();
+        int n = a.root.getChildCount();
+        a.wall(8);
+        for (int i = 0; i < 200 && a.root.getChildCount() == n; i++) {
+            Thread.sleep(5);
+            settle(16);
+        }
+        assertTrue(a.root.getChildAt(0) instanceof Swirl);
+        for (int i = 1; i <= 4; i++) {
+            settle(230);
+            shot(a.root, "spirale-" + i);
+        }
+        for (int i = 0; i < 200 && a.root.getChildAt(0) instanceof Swirl; i++) {
+            Thread.sleep(5);
+            settle(50);
+        }
+        assertFalse(a.root.getChildAt(0) instanceof Swirl);
+        assertEquals(8, Prefs.i("sea"));
     }
 }

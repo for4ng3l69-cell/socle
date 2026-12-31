@@ -23,7 +23,10 @@ final class Walls {
             {0xFFDDEFD2, 0xFF8DC48A, 0xFFFFF3B0, 0xFF3F8F66, 0xFF16503F},
             {0xFF0B0D10, 0xFF1B2127, 0xFF3A4753, 0xFF12171C, 0xFF000000},
             {0xFF14072E, 0xFF5B1A8C, 0xFFFF3DA5, 0xFF2B2FBF, 0xFF0A0630},
-            {0xFF07142B, 0xFF155E63, 0xFF6CF2B4, 0xFF1B4F8A, 0xFF0A1636}};
+            {0xFF07142B, 0xFF155E63, 0xFF6CF2B4, 0xFF1B4F8A, 0xFF0A1636},
+            {0xFF140B0C, 0xFF6B3F2A, 0xFFF0C394, 0xFF4A2A22, 0xFF0C0A12},
+            {0xFF02040C, 0xFF0B1E66, 0xFF3F7BFF, 0xFF0A1B52, 0xFF01030A},
+            {0xFF2A2D31, 0xFF8D949B, 0xFFF2F4F6, 0xFF565C63, 0xFF17191C}};
 
     private Walls() { }
 
@@ -55,6 +58,24 @@ final class Walls {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         draw(new Canvas(b), w, h, n);
         return b;
+    }
+
+    private static final Bitmap[] thumbs = new Bitmap[SETS.length];
+
+    /** Petite image du fond n, dessinée une seule fois et jamais sur le fil principal. */
+    static void thumb(int n, java.util.function.Consumer<Bitmap> show) {
+        if (thumbs[n] != null) {
+            show.accept(thumbs[n]);
+            return;
+        }
+        int w = Ui.px(60), h = Ui.px(120);
+        Apps.work.execute(() -> {
+            Bitmap b = thumbs[n] != null ? thumbs[n] : bitmap(w, h, n);
+            Apps.main.post(() -> {
+                thumbs[n] = b;
+                show.accept(b);
+            });
+        });
     }
 
     /** Pose le fond d'écran, hors du fil principal ; done reçoit vrai si le téléphone l'a accepté. */

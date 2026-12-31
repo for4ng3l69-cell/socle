@@ -10,7 +10,7 @@ import android.graphics.RectF;
 
 /** Dessine l'ouverture d'une appli. t = 0 : l'icône à sa place ; t = 1 : l'écran plein, identique à celui que l'appli montre en démarrant. */
 final class Opening {
-    static final int GROW = 0, TIDE = 1, CIRCLE = 2, MOSAIC = 3, FLIP = 4, DOORS = 5, RISE = 6, NONE = 7, INK = 8, PORTAL = 9, BLINDS = 10;
+    static final int GROW = 0, TIDE = 1, CIRCLE = 2, MOSAIC = 3, FLIP = 4, DOORS = 5, RISE = 6, NONE = 7, INK = 8, PORTAL = 9, BLINDS = 10, SPIRAL = 11;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path path = new Path();
@@ -21,7 +21,7 @@ final class Opening {
     static String[] names() {
         return new String[]{Ui.t("Déploiement", "Expand"), Ui.t("Marée", "Tide"), Ui.t("Cercle", "Circle"), Ui.t("Mosaïque", "Mosaic"),
                 Ui.t("Volte", "Flip"), Ui.t("Portes", "Doors"), Ui.t("Envol", "Rise"), Ui.t("Aucune", "None"),
-                Ui.t("Encre", "Ink"), Ui.t("Portail", "Portal"), Ui.t("Stores", "Blinds")};
+                Ui.t("Encre", "Ink"), Ui.t("Portail", "Portal"), Ui.t("Stores", "Blinds"), Ui.t("Spirale", "Spiral")};
     }
 
     /** round : arrondi de l'icône ; big : taille de l'icône au centre à la fin ; breath : petite respiration pendant l'attente. */
@@ -69,6 +69,15 @@ final class Opening {
                 r.set(0, h * (1 - u), w, h * (1 - u) + h);
                 float soft = Ui.dp(48) * (1 - u) * 1.4f;
                 if (u > 0) c.drawRoundRect(r, soft, soft, p);
+                break;
+            case SPIRAL:
+                if (u == 0) break;
+                if (u == 1) {
+                    c.drawRect(0, 0, w, h, p);
+                    break;
+                }
+                Swirl.blades(path, cx, cy, (float) Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.06f, u);
+                c.drawPath(path, p);
                 break;
             case INK:
                 if (u == 0) break;

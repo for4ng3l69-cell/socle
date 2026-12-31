@@ -66,6 +66,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     private Popup popup;
     private TileView gone;
     private Falling gravity;
+    SidePanel side;
+    private Swirl swirl;
     private int blurred;
     private Sheet sheet;
     private boolean editing, resumed, stopped, left, aside, ready;
@@ -125,6 +127,14 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         root.home(home);
         root.addView(home, new FrameLayout.LayoutParams(-1, -1));
         bar();
+        side = new SidePanel(this, new SidePanel.Host() {
+            @Override public boolean panelAllowed() { return ready && !editing && !cover.shown() && gravity == null && popup == null; }
+
+            @Override public void picked(App a, RectF from) {
+                if (!Prefs.on("floating") || !floating(a, from)) launch(a, from, null);
+            }
+        });
+        root.addView(side, new FrameLayout.LayoutParams(-1, -1));
         folder = new FolderPanel(this, this);
         root.addView(folder, new FrameLayout.LayoutParams(-1, -1));
         drawer = new Drawer(this, this);
@@ -162,6 +172,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         dress();
         Apps.load(this);
         if (!Apps.all.isEmpty()) apps();
+        if (b == null) mood(getIntent());
     }
 
     @Override protected void onDestroy() {
@@ -187,6 +198,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     @Override protected void onStop() {
         super.onStop();
         stopped = true;
+        side.drop();
+        if (swirl != null) swirl.finish();
         root.removeCallbacks(late);
         root.cancel();
         if (gravity != null) gravity.finish(false);
@@ -225,6 +238,11 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        if (i.hasExtra("mood")) {
+            close();
+            mood(i);
+            return;
+        }
         if (!Intent.ACTION_MAIN.equals(i.getAction())) return;
         // Bouton accueil alors qu'on y est déjà : retour à la première page.
         if (!stopped && !cover.shown()) {
@@ -250,6 +268,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     /** Ferme ce qui est ouvert ; faux si rien ne l'était. */
     private boolean close() {
         if (gravity != null) gravity.finish(true);
+        else if (side.shown()) side.close();
         else if (popup != null) popup.close();
         else if (sheet != null && sheet.getParent() != null) sheet.close();
         else if (folder.shown()) folder.close(true);
@@ -331,6 +350,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         drawer.fill();
         if (!ready) {
             ready = true;
+            side.invalidate();
             home.go(Prefs.i("homePage"), false);
             home.post(home::enter);
         }
@@ -374,6 +394,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             // Couleurs inconnues : le blanc avec son ombre va partout.
         }
         home.ink = ink;
+        side.claim();
         if (Prefs.on("statusBar")) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         drawer.dress(top, bottom);
@@ -495,6 +516,31 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
                 if (cover.app == a) cover.icon(big);
             });
         });
+    }
+
+    /** Le téléphone accepte-t-il les applis en fenêtre ? */
+    static boolean windows(Context c) {
+        return c.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+                || android.provider.Settings.Global.getInt(c.getContentResolver(), "enable_freeform_support", 0) != 0;
+    }
+
+    /** Ouvre l'appli dans une petite fenêtre au-dessus de l'accueil ; faux si le téléphone ne sait pas le faire. */
+    private boolean floating(App a, RectF from) {
+        if (a.info == null || !windows(this)) return false;
+        int w = root.getWidth(), h = root.getHeight();
+        Rect r = new Rect(Math.round(w * .11f), Math.round(h * .16f), Math.round(w * .89f), Math.round(h * .74f));
+        ActivityOptions o = ActivityOptions.makeBasic();
+        o.setLaunchBounds(r);
+        Bundle b = o.toBundle();
+        // 5 : fenêtre libre. Sans effet là où Android l'ignore.
+        b.putInt("android.activity.windowingMode", 5);
+        try {
+            launcher.startMainActivity(a.info.getComponentName(), a.info.getUser(), r, b);
+            Apps.used(a);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private static float round(RectF r) { return r.width() * (Prefs.i("shape") == 0 ? .5f * Prefs.i("radius") / 100f : .5f); }
@@ -733,6 +779,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         editing = !editing;
         WidgetBox.frozen = editing;
         home.edit(editing);
+        side.invalidate();
         bar.animate().cancel();
         if (editing) {
             bar.setVisibility(View.VISIBLE);
@@ -764,6 +811,52 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         }
     }
 
+    /** Une ambiance choisie dans les réglages : son fond d'écran arrive ici, sous les icônes. */
+    private void mood(Intent i) {
+        int n = i.getIntExtra("mood", -1);
+        i.removeExtra("mood");
+        if (n >= 0 && n < Moods.count()) root.postDelayed(() -> wall(Moods.wall(n)), 200);
+    }
+
+    /** Change le fond d'écran : la spirale d'abord, la vraie pose ensuite, pour que l'animation reste fluide. */
+    void wall(int n) {
+        if (swirl != null) swirl.finish();
+        if (!Ui.motion() || stopped || root.getWidth() == 0) {
+            pose(n, null);
+            return;
+        }
+        int w = root.getWidth(), h = root.getHeight();
+        Apps.work.execute(() -> {
+            Bitmap b = Walls.bitmap(w, h, n);
+            Apps.main.post(() -> {
+                if (isDestroyed() || swirl != null) return;
+                Swirl[] s = new Swirl[1];
+                s[0] = swirl = new Swirl(this, b, () -> {
+                    swirl = null;
+                    pose(n, s[0]);
+                });
+                root.addView(swirl, 0, new FrameLayout.LayoutParams(-1, -1));
+                swirl.go();
+                home.enter();
+            });
+        });
+    }
+
+    private void pose(int n, View over) {
+        Prefs.set("sea", n);
+        java.util.function.Consumer<Boolean> done = ok -> {
+            if (!ok) say(Ui.t("Ton téléphone a refusé ce fond d'écran", "Your phone refused this wallpaper"));
+            if (over != null) over.animate().alpha(0).setStartDelay(200).setDuration(350).withEndAction(() -> root.post(() -> root.removeView(over)));
+            Prefs.version++;
+            if (!stopped && !isDestroyed()) renew();
+        };
+        if (SeaWallpaper.active(this)) {
+            // La mer garde la main et change seulement de couleurs.
+            SeaWallpaper.refresh();
+            done.accept(true);
+        } else Walls.apply(this, n, done);
+    }
+
     private void walls() {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(Ui.px(16), 0, Ui.px(16), Ui.px(8));
@@ -774,7 +867,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         sea.setTextColor(Color.WHITE);
         sea.setTypeface(android.graphics.Typeface.create("sans-serif-black", 0));
         sea.setTextSize(17);
-        sea.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), Walls.bitmap(Ui.px(120), Ui.px(208), Prefs.i("sea"))));
+        Walls.thumb(Prefs.i("sea"), b -> sea.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), b)));
         sea.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(22)); }
         });
@@ -789,24 +882,15 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         for (int n = 0; n < Walls.SETS.length; n++) {
             int which = n;
             ImageView i = new ImageView(this);
-            i.setImageBitmap(Walls.bitmap(Ui.px(104), Ui.px(208), n));
+            i.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Walls.thumb(n, i::setImageBitmap);
             i.setContentDescription(Ui.t("Fond d'écran ", "Wallpaper ") + (n + 1));
             i.setBackground(Ui.round(0, 22));
             i.setClipToOutline(true);
             i.setOnClickListener(v -> {
                 s[0].close();
-                Prefs.set("sea", which);
-                if (SeaWallpaper.active(this)) {
-                    // La mer garde la main et change seulement de couleurs.
-                    SeaWallpaper.refresh();
-                    renew();
-                    return;
-                }
-                Walls.apply(this, which, ok -> {
-                    if (!ok) say(Ui.t("Ton téléphone a refusé ce fond d'écran", "Your phone refused this wallpaper"));
-                    Prefs.version++;
-                    if (!stopped) renew();
-                });
+                if (editing) edit();
+                wall(which);
             });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.px(104), Ui.px(208));
             p.setMargins(Ui.px(8), 0, Ui.px(8), 0);
@@ -904,6 +988,9 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         if (a != null) {
             shortcuts(p, a);
             if (p.count() > 0) p.line();
+            if (windows(this)) p.add(icon(R.drawable.ic_size), Ui.t("Ouvrir en fenêtre", "Open in a window"), false, () -> {
+                if (!floating(a, Ui.inside(v, v instanceof TileView ? ((TileView) v).iconBox() : new RectF(0, 0, v.getWidth(), v.getHeight()), root))) launch(a, Ui.inside(v, root), null);
+            });
             if (!onHome && !board.keys().contains(a.key)) p.add(icon(R.drawable.ic_add), Ui.t("Ajouter à l'accueil", "Add to home"), false, () -> {
                 board.add(Item.app(a.key), home.page());
                 change();

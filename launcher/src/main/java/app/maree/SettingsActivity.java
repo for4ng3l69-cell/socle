@@ -49,6 +49,8 @@ public final class SettingsActivity extends Activity {
     private String part = "moods";
     private LinearLayout tabs;
     private LinearLayout card;
+    /** Une ambiance a changé les couleurs : à refaire au retour, pas pendant que l'accueil s'anime. */
+    private boolean stale;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -83,6 +85,10 @@ public final class SettingsActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (stale) {
+            recreate();
+            return;
+        }
         show(part); // Un accès a pu être donné entre-temps.
     }
 
@@ -182,15 +188,17 @@ public final class SettingsActivity extends Activity {
                 t.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
                 t.setShadowLayer(Ui.dp(3), 0, Ui.dp(1), 0x80000000);
                 t.setGravity(Gravity.CENTER);
-                t.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), Walls.bitmap(Ui.px(90), Ui.px(120), Moods.wall(n))));
+                Walls.thumb(Moods.wall(n), b -> t.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), b)));
                 t.setOutlineProvider(new android.view.ViewOutlineProvider() {
                     @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(20)); }
                 });
                 t.setClipToOutline(true);
                 t.setOnClickListener(v -> {
                     Ui.tick(v, true);
-                    Moods.apply(this, which, ok -> { if (!ok) say(Ui.t("Ton téléphone a refusé ce fond d'écran", "Your phone refused this wallpaper")); });
-                    recreate();
+                    Moods.dress(which);
+                    // L'accueil passe devant pour montrer le changement.
+                    startActivity(new Intent(this, HomeActivity.class).putExtra("mood", which).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    stale = true;
                 });
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.px(120), 1);
                 p.setMargins(Ui.px(5), Ui.px(2), Ui.px(5), Ui.px(2));
@@ -202,6 +210,7 @@ public final class SettingsActivity extends Activity {
         row(Ui.t("Fond d'écran « Marée vivante »", "“Living tide” wallpaper"), SeaWallpaper.active(this)
                 ? Ui.t("Actif. Il prend les couleurs de l'ambiance choisie.", "On. It takes the colours of your mood.")
                 : Ui.t("La mer penche avec le téléphone et répond au doigt", "The sea tilts with your phone and answers your touch"), () -> HomeActivity.living(this));
+        toggle(Ui.t("Verre", "Glass"), Ui.t("Reflets et bords lumineux sur le dock, les dossiers et les cartes", "Sheen and bright edges on the dock, folders and cards"), "glass");
         toggle(Ui.t("Ondes", "Ripples"), Build.VERSION.SDK_INT >= 33 ? Ui.t("Les icônes ondulent quand une appli se referme ou que tu touches l'écran", "Icons ripple when an app closes or you tap the screen")
                 : Ui.t("Demande Android 13 ou plus", "Needs Android 13 or later"), "ripple");
         toggle(Ui.t("Flou", "Blur"), Build.VERSION.SDK_INT >= 31 ? Ui.t("Derrière le tiroir et les dossiers, si le téléphone le permet", "Behind the drawer and folders, if your phone allows it")
@@ -223,6 +232,10 @@ public final class SettingsActivity extends Activity {
         toggle(Ui.t("Afficher les noms", "Show names"), null, "labels");
         slider(Ui.t("Taille", "Size"), "labelSize", 9, 17, "");
         choice(Ui.t("Couleur", "Colour"), "labelColor", Ui.t("Auto", "Auto"), Ui.t("Blanc", "White"), Ui.t("Noir", "Black"), Ui.t("Thème", "Theme"));
+        card(Ui.t("Panneau du bord", "Edge panel"));
+        choice(null, "side", Ui.t("Aucun", "None"), Ui.t("À gauche", "Left"), Ui.t("À droite", "Right"));
+        toggle(Ui.t("Ouvrir en fenêtre flottante", "Open in a floating window"), HomeActivity.windows(this) ? Ui.t("Les applis du panneau s'ouvrent par-dessus l'accueil", "Panel apps open on top of the home screen")
+                : Ui.t("Ton téléphone ne le permet pas : elles s'ouvrent en plein écran", "Your phone doesn't allow it: they open full screen"), "floating");
         card(Ui.t("Horloge et repères", "Clock and markers"));
         choice(Ui.t("Horloge", "Clock"), "clock", ClockView.names());
         choice(Ui.t("Repère de page", "Page marker"), "indicator", Ui.t("Points", "Dots"), Ui.t("Trait", "Line"), Ui.t("Aucun", "None"));

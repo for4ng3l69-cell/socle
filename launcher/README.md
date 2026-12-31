@@ -5,14 +5,17 @@ Un lanceur Android léger, très animé et très personnalisable, inspiré de Co
 ## Ce qu'il fait
 
 - **Ouverture des applis** : l'icône s'ouvre jusqu'à couvrir l'écran, dans la couleur de l'écran de démarrage de l'appli. L'appli démarre ensuite, sur un autre fil, et apparaît par-dessus. Si elle tarde, l'icône respire ; si elle n'arrive jamais, l'accueil revient. Au retour, l'appli se referme dans son icône.
-- **Ambiances** : Marée, Néon, Bonbon, Verre, Aurore et Encre changent d'un coup le fond, les icônes, l'horloge et les animations.
+- **Ambiances** : Marée, Néon, Bonbon, Verre, Aurore, Encre, Braise, Minuit et Argent changent d'un coup le fond, les icônes, l'horloge et les animations.
 - **Marée vivante** : un fond d'écran dont l'eau penche avec le téléphone et répond au doigt. Il s'arrête après 18 secondes sans geste.
 - **Ondes** (Android 13) : l'accueil ondule quand une appli se referme. **Flou** (Android 12) derrière le tiroir et les dossiers.
 - **Gravité** : écarte deux doigts et les icônes tombent, rebondissent et suivent l'inclinaison. Une icône retirée s'envole en **poussière**.
-- **10 ouvertures** (Déploiement, Marée, Cercle, Mosaïque, Volte, Portes, Envol, Encre, Portail, Stores), **8 passages de page** (Glisse, Vague, Cube, Carrousel, Pile, Zoom, Volte, Éventail) et **3 arrivées d'icônes**, avec vitesse et rebond réglables.
+- **Spirale** : un nouveau fond d'écran arrive en lames courbes derrière les icônes.
+- **Panneau du bord** : tire la languette, vise une appli, relâche. Elle s'ouvre en fenêtre flottante si le téléphone accepte les fenêtres libres, sinon en plein écran.
+- **Verre** : reflets et bords lumineux sur le dock, les dossiers et les cartes.
+- **11 ouvertures** (Déploiement, Marée, Cercle, Mosaïque, Volte, Portes, Envol, Encre, Portail, Stores, Spirale), **8 passages de page** (Glisse, Vague, Cube, Carrousel, Pile, Zoom, Volte, Éventail) et **3 arrivées d'icônes**, avec vitesse et rebond réglables.
 - **Grands dossiers** 2 × 2 dont les applis s'ouvrent directement, tiroir qui suit le doigt, recherche sans accents, alphabet en vague.
 - **Icônes** : 7 formes, arrondi et taille au choix, 4 styles, packs d'icônes, pastilles de notification.
-- **Accueil** : grille de 3 × 4 à 7 × 9, widgets, 5 horloges, dont une remplie d'eau au niveau de la batterie, fonds d'écran dessinés, gestes au choix, applis masquées ou renommées, sauvegarde dans un fichier.
+- **Accueil** : grille de 3 × 4 à 7 × 9, widgets, 7 horloges, dont une remplie d'eau au niveau de la batterie, fonds d'écran dessinés, gestes au choix, applis masquées ou renommées, sauvegarde dans un fichier.
 
 ## Comment c'est fait
 
@@ -25,6 +28,7 @@ Un lanceur Android léger, très animé et très personnalisable, inspiré de Co
 | `Root` | Les déplacements |
 | `Sea`, `SeaWallpaper` | Le fond d'écran vivant |
 | `Ripple`, `Dust`, `Falling` | Ondes, poussière, gravité |
+| `Swirl`, `Glass`, `SidePanel` | Spirale, verre, panneau du bord |
 | `Moods` | Les ambiances |
 | `Spring` | Les ressorts : un mouvement s'interrompt et repart sans à-coup |
 | `Icons`, `Apps` | Tout ce qui est lent, hors du fil principal |

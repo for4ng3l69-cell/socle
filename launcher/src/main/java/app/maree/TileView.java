@@ -142,9 +142,8 @@ final class TileView extends View {
         if (item.type == Item.FOLDER) {
             float grow = s * .1f * hug;
             box.inset(-grow, -grow);
-            paint.setColor(Ui.alpha(0xFFFFFF, Prefs.i("folderAlpha") / 100f + .2f * hug));
             float r = item.single() ? s * Math.max(.2f, .5f * Prefs.i("radius") / 100f) : s * .42f;
-            c.drawRoundRect(box, r, r, paint);
+            Glass.draw(c, box, r, 0xFFFFFF, Prefs.i("folderAlpha") / 100f + .2f * hug, 1);
             int size = item.in.size();
             for (int i = 0; i < Math.min(9, size); i++) {
                 slot(i, box, slot);
