@@ -43,6 +43,7 @@ public abstract class Screens {
         DownloadService.job = null;
         MainActivity.latest.clear();
         MainActivity.welcome = false;
+        Fireworks.today = () -> java.time.LocalDate.of(2026, 6, 15);
         org.robolectric.shadows.ShadowStatFs.registerStats(android.os.Environment.getExternalStorageDirectory(), 60_000_000, 21_000_000, 21_000_000);
         // Pas de réseau pendant les tests : la vérification vient d'avoir lieu.
         Updater.checkedAt = System.nanoTime();

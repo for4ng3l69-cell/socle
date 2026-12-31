@@ -158,7 +158,12 @@ public final class MainActivity extends Activity {
         final int bars = decor.getSystemUiVisibility();
         decor.setSystemUiVisibility(bars & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         getWindow().setNavigationBarColor(getColor(R.color.icon_bg));
-        intro = new IntroView(this, p, display, () -> phone, () -> {
+        // Le nouvel an se fête une fois par jour ; ensuite, l'ouverture habituelle revient.
+        java.time.LocalDate day = Fireworks.today.get();
+        int year = Fireworks.year(day);
+        if (day.toString().equals(Settings.party(this))) year = 0;
+        else if (year > 0) Settings.party(this, day.toString());
+        intro = new IntroView(this, p, display, year, () -> phone, () -> {
             decor.setSystemUiVisibility(bars);
             getWindow().setNavigationBarColor(p.bg);
             ViewGroup body = body(root.getChildAt(0));

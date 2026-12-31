@@ -27,6 +27,10 @@ final class Settings {
     static boolean alerts(Context c) { return p(c).getBoolean("alerts", false); }
     static void alerts(Context c, boolean v) { p(c).edit().putBoolean("alerts", v).apply(); }
 
+    /** Dernier jour où l'animation du nouvel an a été montrée. */
+    static String party(Context c) { return p(c).getString("party", ""); }
+    static void party(Context c, String day) { p(c).edit().putString("party", day).apply(); }
+
     /** Dossier choisi par l'utilisateur, ou vide pour Download/Socle. */
     static String folder(Context c) { return p(c).getString("folder", ""); }
     static void folder(Context c, String v) { p(c).edit().putString("folder", v).apply(); }

@@ -34,6 +34,7 @@ Socle is an Android app that recognizes your phone, finds its ROM online and dow
 **Make it yours**
 - English or French, light or dark, green, blue, violet or your phone's own color.
 - **Animated throughout**: an opening animation, moving liquid, smooth screens. Socle stays still if animations are off on your phone.
+- **New Year fireworks**: from December 31 to January 7, the first opening of the day celebrates the new year.
 - **In-app updates**: Socle checks this repository and offers new versions.
 
 ## Supported brands

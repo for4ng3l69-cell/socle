@@ -70,6 +70,54 @@ public class MotionTest extends Screens {
 
     @Test @Config(sdk = 26) public void openingOnOldAndroid() throws Exception { suffix = "-26"; opening(); }
 
+    @Test public void newYearDates() {
+        assertEquals(0, Fireworks.year(java.time.LocalDate.of(2026, 12, 30)));
+        assertEquals(2027, Fireworks.year(java.time.LocalDate.of(2026, 12, 31)));
+        assertEquals(2027, Fireworks.year(java.time.LocalDate.of(2027, 1, 1)));
+        assertEquals(2027, Fireworks.year(java.time.LocalDate.of(2027, 1, 7)));
+        assertEquals(0, Fireworks.year(java.time.LocalDate.of(2027, 1, 8)));
+    }
+
+    private void newYear() throws Exception {
+        Fireworks.today = () -> java.time.LocalDate.of(2026, 12, 31);
+        MainActivity.welcome = true;
+        a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        assertEquals(2027, a.intro.year);
+        if (android.os.Build.VERSION.SDK_INT >= 31) step(600);
+        for (int i = 0; i <= 30; i++) {
+            step(160);
+            frame("z-nouvel-an-" + (10 + i));
+        }
+        calm();
+        assertNull(a.intro);
+        visible(root());
+        // Le même jour, l'ouverture habituelle ; le lendemain, la fête reprend.
+        MainActivity.welcome = true;
+        a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        assertEquals(0, a.intro.year);
+        calm();
+        Fireworks.today = () -> java.time.LocalDate.of(2027, 1, 1);
+        MainActivity.welcome = true;
+        a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        assertEquals(2027, a.intro.year);
+        for (int i = 0; i < 15; i++) step(100);
+        a.intro.performClick();
+        int wait = 0;
+        for (; a.intro != null && wait < 5000; wait += 80) step(80);
+        assertTrue("fin après " + wait + " ms", wait <= 900);
+        assertNull(a.intro);
+        calm();
+        visible(root());
+    }
+
+    @Test public void newYearOpening() throws Exception { newYear(); }
+
+    @Test @Config(sdk = 26) public void newYearOnOldAndroidInFrench() throws Exception {
+        Settings.french(org.robolectric.RuntimeEnvironment.getApplication(), true);
+        suffix = "-26-fr";
+        newYear();
+    }
+
     @Test public void openingPlaysOnce() throws Exception {
         MainActivity.welcome = true;
         open();
