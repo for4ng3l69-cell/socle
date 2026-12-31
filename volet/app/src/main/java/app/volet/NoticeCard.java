@@ -147,8 +147,10 @@ final class NoticeCard extends LinearLayout {
         this.stands = stands;
         clearable = false;
         for (Notice s : stands) clearable |= s.clearable;
-        String age = n.when <= 0 ? "" : "  ·  " + DateUtils.getRelativeTimeSpanString(n.when, System.currentTimeMillis(),
-                DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE);
+        long now = System.currentTimeMillis();
+        String age = n.when <= 0 ? "" : "  ·  " + (Math.abs(now - n.when) < DateUtils.MINUTE_IN_MILLIS
+                ? getContext().getString(R.string.just_now)
+                : DateUtils.getRelativeTimeSpanString(n.when, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE));
         set(app, n.app + age);
         set(title, n.title);
         set(text, n.text);

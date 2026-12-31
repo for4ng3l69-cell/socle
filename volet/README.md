@@ -2,7 +2,7 @@
 
 Un panneau de contrôle et un panneau de notifications dans l'esprit de ColorOS, avec un fond flou, posés par-dessus ceux du téléphone. Android 11 ou plus récent, avec [Shizuku](https://shizuku.rikka.app).
 
-<img src="docs/panneau.png" alt="Le panneau de Volet, ouvert sur un fond flou" width="280">
+<img src="docs/panneau.png" alt="Le panneau de Volet, ouvert sur un fond flou" width="280"> <img src="docs/notifications.png" alt="Le panneau de notifications de Volet" width="280">
 
 ## Installer
 
@@ -21,6 +21,7 @@ Les bulles qui apparaissent en haut de l'écran et l'écran verrouillé restent 
 ## Comment ça marche
 
 - **Par-dessus le vrai panneau** : une bande invisible sur la barre d'état capte le glissement avant le système. Seule une fenêtre d'accessibilité peut se placer là ; Shizuku l'active, ainsi que l'accès aux notifications, à la musique et à la luminosité. Volet ne modifie pas le système.
+- **Le panneau d'origine reste fermé** : tant que Volet remplace les deux panneaux, Shizuku demande à Android de ne pas déplier le sien. La demande est levée quand l'écran s'éteint, quand Volet est désactivé, et d'elle-même si Volet ou Shizuku s'arrête.
 - **Les réglages** (Wi-Fi, données, Bluetooth, mode avion, position…) passent par les commandes que Shizuku a le droit de lancer.
 - **Le flou** est celui du système s'il existe. Sinon, Volet prend une image de l'écran à l'ouverture, la floute en mémoire et l'oublie à la fermeture.
 - Volet n'a pas l'accès à Internet, ne lit pas le contenu de l'écran et n'enregistre pas les notifications.

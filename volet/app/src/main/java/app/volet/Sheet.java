@@ -169,6 +169,9 @@ abstract class Sheet extends ViewGroup {
         return up > slop && up > Math.abs(e.getX() - downX) && canPull(downX, downY);
     }
 
+    /** Whether the finger hasn't moved: a swipe that missed its target must not close the panel. */
+    boolean still(MotionEvent e) { return Math.hypot(e.getRawX() - downX, e.getRawY() - downY) <= slop; }
+
     private void startDrag(MotionEvent e) {
         dragging = true;
         lastY = e.getY();
@@ -191,7 +194,7 @@ abstract class Sheet extends ViewGroup {
                     speed = null;
                     dragging = false;
                     host.release(v);
-                } else if (e.getActionMasked() == MotionEvent.ACTION_UP) host.close(null);
+                } else if (e.getActionMasked() == MotionEvent.ACTION_UP && still(e)) host.close(null);
                 break;
             default:
         }

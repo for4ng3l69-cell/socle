@@ -33,8 +33,12 @@ final class Shell {
         }
         @Override public void onServiceDisconnected(ComponentName name) {
             remote = null;
+            held = false;
         }
     };
+
+    /** Whether the phone's own panel is being kept shut; the shell process forgets it when it ends. */
+    private static volatile boolean held;
 
     private Shell() {}
 
@@ -67,6 +71,21 @@ final class Shell {
         });
     }
 
+    static void holdShade(Context c, boolean hold) {
+        Context app = c.getApplicationContext();
+        QUEUE.execute(() -> {
+            try {
+                IShell shell = remote;
+                boolean alive = shell != null && shell.asBinder().pingBinder();
+                if (hold ? alive && held : !alive) return;
+                if (!alive) shell = connect(app);
+                if (shell != null && shell.holdShade(hold)) held = hold;
+            } catch (Exception e) {
+                remote = null;
+            }
+        });
+    }
+
     private static String call(Context app, String[] command) {
         try {
             IShell shell = remote;
@@ -80,10 +99,11 @@ final class Shell {
 
     private static IShell connect(Context app) throws InterruptedException {
         remote = null;
+        held = false;
         if (!ready()) return null;
         connected = new CountDownLatch(1);
         Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(new ComponentName(app, ShellService.class))
-                .daemon(false).processNameSuffix("shell").tag("shell").version(1);
+                .daemon(false).processNameSuffix("shell").tag("shell").version(2);
         MAIN.post(() -> {
             try { Shizuku.bindUserService(args, LINK); } catch (RuntimeException ignored) { }
         });

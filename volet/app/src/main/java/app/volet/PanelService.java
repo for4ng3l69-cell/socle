@@ -26,10 +26,13 @@ import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
 import android.view.WindowMetrics;
 import android.view.accessibility.AccessibilityEvent;
+
+import rikka.shizuku.Shizuku;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -61,11 +64,13 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     private final Sheet[] spare = new Sheet[2];
     private boolean stale;
     private LayoutParams panelParams;
-    private boolean fullscreen;
+    private boolean fullscreen, screenOff;
+    /** The phone's own panel may have opened behind Volet's. */
+    private boolean leaked;
     private final ExecutorService painter = Executors.newSingleThreadExecutor();
 
     // The swipe in progress on the strip.
-    private float downX, downY;
+    private float downX, downY, lowest;
     private int slop;
     private boolean pulling;
     private VelocityTracker speed;
@@ -104,7 +109,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
 
     private final BroadcastReceiver events = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction())) {
+            screenOff = Intent.ACTION_SCREEN_OFF.equals(i.getAction());
+            if (screenOff || Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction())) {
                 if (panel != null) dropPanel();
             }
             placeStrip();
@@ -128,7 +134,11 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         Prefs.of(this).registerOnSharedPreferenceChangeListener(prefs);
         placeStrip();
         prepare();
+        Shizuku.addBinderReceivedListener(shizuku);
     }
+
+    /** Shizuku has just started, maybe long after Volet. */
+    private final Shizuku.OnBinderReceivedListener shizuku = () -> { if (instance == this) placeStrip(); };
 
     @Override public boolean onUnbind(Intent intent) { stop(); return super.onUnbind(intent); }
     @Override public void onDestroy() { stop(); painter.shutdown(); super.onDestroy(); }
@@ -143,6 +153,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         unregisterReceiver(events);
         Prefs.of(this).unregisterOnSharedPreferenceChangeListener(prefs);
         controls.close();
+        Shell.holdShade(this, false);
+        Shizuku.removeBinderReceivedListener(shizuku);
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
@@ -170,6 +182,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     private void placeStrip() {
         // On the lock screen, the phone keeps its own panel and its own rules about it.
         boolean wanted = !getSystemService(KeyguardManager.class).isKeyguardLocked();
+        // Only when Volet replaces both panels, and never on the way to the lock screen.
+        Shell.holdShade(this, wanted && !screenOff && notices());
         if (!wanted) {
             if (strip != null) { wm.removeViewImmediate(strip); strip = null; endSwipe(); }
             return;
@@ -226,38 +240,59 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
             case MotionEvent.ACTION_DOWN:
                 downX = e.getRawX();
                 downY = e.getRawY();
+                lowest = downY;
                 pulling = false;
                 speed = VelocityTracker.obtain();
                 track(e);
                 // Taken now, before anything of Volet is on the screen.
                 if (panel == null) takePicture();
                 break;
-            case MotionEvent.ACTION_MOVE: {
+            case MotionEvent.ACTION_MOVE:
                 if (speed == null) return;
                 track(e);
-                float down = e.getRawY() - downY;
-                if (!pulling && down > slop && down > Math.abs(e.getRawX() - downX)) {
-                    pulling = true;
-                    moving = false;
-                    addPanel(!Prefs.wholeWidth(this) && notices() && downX < screen().getBounds().width() / 2f ? NOTICES : CONTROLS);
-                }
-                if (pulling) setOpen(Math.max(0, down - slop) / reach());
+                follow(e);
                 break;
-            }
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 if (speed == null) return;
                 track(e);
+                // A very quick swipe can end before any movement was reported.
+                follow(e);
                 speed.computeCurrentVelocity(1000);
                 float v = speed.getYVelocity();
                 boolean was = pulling, cancelled = e.getActionMasked() == MotionEvent.ACTION_CANCEL;
                 endSwipe();
                 // A swipe the system interrupts was still meant to open the panel.
-                if (was) settle(cancelled || opens(open, v / reach()) ? 1 : 0, cancelled ? 0 : v / reach());
+                if (was) {
+                    // When touches arrive in bursts the speed can come out backwards: check that the finger did go back.
+                    if (cancelled || v < 0 && e.getRawY() > lowest - slop) v = 0;
+                    settle(cancelled || opens(open, v / reach()) ? 1 : 0, v / reach());
+                    if (cancelled) closeSystemPanel();
+                }
                 else if (panel == null) forgetPicture();
                 break;
             default:
         }
+    }
+
+    private void follow(MotionEvent e) {
+        float down = e.getRawY() - downY;
+        lowest = Math.max(lowest, e.getRawY());
+        if (!pulling && down > slop && down > Math.abs(e.getRawX() - downX)) {
+            pulling = true;
+            moving = false;
+            addPanel(!Prefs.wholeWidth(this) && notices() && downX < screen().getBounds().width() / 2f ? NOTICES : CONTROLS);
+        }
+        if (pulling) setOpen(Math.max(0, down - slop) / reach());
+    }
+
+    /** The status bar got the end of the swipe after all: its panel must not stay open behind Volet's. */
+    private void closeSystemPanel() {
+        if (Build.VERSION.SDK_INT < 31) return;
+        leaked = true;
+        for (int delay : new int[]{250, 700, 1500, 3000}) Shell.MAIN.postDelayed(() -> {
+            if (instance == this && panel != null) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+        }, delay);
     }
 
     /** The strip is short, so speed is measured in screen coordinates. */
@@ -369,6 +404,10 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         boolean blurred = system || picture != null;
         panel.setBackdrop(system ? null : picture, blurred || Prefs.blur(this) == 0 ? DIM : DIM_ALONE);
         wm.addView(panel, panelParams);
+        // On a quick swipe from the top, Android hands the gesture over to its own status bar, which
+        // opens the phone's panel too. It doesn't when the active window takes swipes for transient bars.
+        WindowInsetsController bars = panel.getWindowInsetsController();
+        if (bars != null) bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         panel.requestFocus();
         setOpen(open);
     }
@@ -390,6 +429,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         panel.setBackdrop(null, DIM);
         Sheet used = panel;
         panel = null;
+        if (leaked && Build.VERSION.SDK_INT >= 31) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+        leaked = false;
         // The language or the colors changed while it was open: don't reuse it.
         if (stale) { prepare(); return; }
         spare[kind] = used;

@@ -1,6 +1,7 @@
 package app.volet;
 
 import android.accessibilityservice.AccessibilityService;
+import android.annotation.SuppressLint;
 import android.app.ActivityOptions;
 import android.app.Notification;
 import android.app.PendingIntent;
@@ -9,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -22,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** The notification panel. */
+@SuppressLint("ClickableViewAccessibility")
 final class NoticesView extends Sheet implements NoticeCard.Actions {
     private final ScrollView scroll;
     private final LinearLayout list;
@@ -43,6 +46,11 @@ final class NoticesView extends Sheet implements NoticeCard.Actions {
         list.setClipChildren(false);
         // The free space below the cards closes the panel, like the rest of the background.
         list.setOnClickListener(v -> host.close(null));
+        list.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() != MotionEvent.ACTION_UP || still(e)) return false;
+            v.setPressed(false);
+            return true;
+        });
         list.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         scroll = add(new ScrollView(service));
         scroll.setFillViewport(true);

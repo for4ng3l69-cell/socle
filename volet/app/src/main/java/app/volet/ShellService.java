@@ -1,5 +1,8 @@
 package app.volet;
 
+import android.os.Binder;
+import android.os.IBinder;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
@@ -7,6 +10,24 @@ import java.io.InputStream;
 public class ShellService extends IShell.Stub {
 
     @Override public void destroy() { System.exit(0); }
+
+    // Android drops the request by itself when this object's process dies.
+    private final IBinder token = new Binder();
+
+    @Override public boolean holdShade(boolean hold) {
+        try {
+            Object binder = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "statusbar");
+            Object bar = Class.forName("com.android.internal.statusbar.IStatusBarService$Stub")
+                    .getMethod("asInterface", IBinder.class).invoke(null, binder);
+            // 0x10000 is StatusBarManager.DISABLE_EXPAND; the caller has to be the shell's own package.
+            Class.forName("com.android.internal.statusbar.IStatusBarService")
+                    .getMethod("disable", int.class, IBinder.class, String.class)
+                    .invoke(bar, hold ? 0x10000 : 0, token, "com.android.shell");
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
 
     @Override public String exec(String[] command) {
         try {
