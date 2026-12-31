@@ -62,16 +62,25 @@ public class VoletTest {
     @Test public void blurKeepsFlatColorsAndSpreadsEdges() {
         int[] flat = new int[20 * 10];
         Arrays.fill(flat, 0xFF336699);
-        int[] same = flat.clone();
-        Blur.blur(same, 20, 10, 3);
-        assertArrayEquals(flat, same);
+        assertArrayEquals(flat, Blur.blur(flat, 20, 10, 3, 1));
+        int[] twice = new int[40 * 20];
+        Arrays.fill(twice, 0xFF336699);
+        assertArrayEquals(twice, Blur.blur(flat, 20, 10, 3, 2));
 
         int[] edge = new int[20 * 10];
         for (int i = 0; i < edge.length; i++) edge[i] = i % 20 < 10 ? 0xFF000000 : 0xFFFFFFFF;
-        Blur.blur(edge, 20, 10, 2);
+        edge = Blur.blur(edge, 20, 10, 2, 1);
         int middle = edge[5 * 20 + 9] & 255;
         assertTrue(middle > 60 && middle < 200);
         assertTrue((edge[5 * 20] & 255) < (edge[5 * 20 + 19] & 255));
+    }
+
+    @Test public void blurDoesNotDarken() {
+        int[] px = new int[60 * 60];
+        long before = 0, after = 0;
+        for (int i = 0; i < px.length; i++) { int v = 200 + i % 2; px[i] = 0xFF000000 | v << 16 | v << 8 | v; before += v; }
+        for (int p : Blur.blur(px, 60, 60, 5, 1)) after += p & 255;
+        assertEquals(before / 3600.0, after / 3600.0, .1);
     }
 
     private static Notice notice(String app, String group, String title, boolean summary) {
