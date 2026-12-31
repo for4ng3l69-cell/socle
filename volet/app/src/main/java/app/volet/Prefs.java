@@ -12,6 +12,8 @@ final class Prefs {
     static SharedPreferences of(Context c) { return c.getSharedPreferences("volet", Context.MODE_PRIVATE); }
 
     static boolean wholeWidth(Context c) { return of(c).getBoolean("whole", false); }
+    /** Whether the left half opens Volet's notifications rather than the phone's. */
+    static boolean notices(Context c) { return of(c).getBoolean("notices", true); }
     /** Blur radius in dp; 0 turns it off. */
     static int blur(Context c) { return of(c).getInt("blur", 30); }
     static boolean compatBlur(Context c) { return of(c).getBoolean("compat", false); }

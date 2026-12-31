@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class VoletTest {
     private static final String ME = "app.volet/app.volet.PanelService", SHORT = "app.volet/.PanelService";
@@ -71,5 +72,32 @@ public class VoletTest {
         int middle = edge[5 * 20 + 9] & 255;
         assertTrue(middle > 60 && middle < 200);
         assertTrue((edge[5 * 20] & 255) < (edge[5 * 20 + 19] & 255));
+    }
+
+    private static Notice notice(String app, String group, String title, boolean summary) {
+        Notice n = new Notice();
+        n.stack = app;
+        n.group = group;
+        n.title = title;
+        n.summary = summary;
+        return n;
+    }
+
+    @Test public void noticesPileUpByAppInOrder() {
+        List<List<Notice>> piles = Notice.piles(Arrays.asList(
+                notice("chat", "g1", "2 messages", true), notice("chat", "g1", "Ana", false),
+                notice("mail", "g2", "Seul", true), notice("chat", "g1", "Bob", false), notice("vide", "g3", "", false)));
+        assertEquals(2, piles.size());
+        // The summary goes, since its messages are there; the lone one stays, the empty one goes.
+        assertEquals("Ana", piles.get(0).get(0).title);
+        assertEquals("Bob", piles.get(0).get(1).title);
+        assertEquals("Seul", piles.get(1).get(0).title);
+    }
+
+    @Test public void cardLeavesWhenFarOrThrown() {
+        assertTrue(NoticeCard.leaves(500, 0, 1000, 600));
+        assertTrue(NoticeCard.leaves(-100, -900, 1000, 600));
+        assertFalse(NoticeCard.leaves(100, -900, 1000, 600));
+        assertFalse(NoticeCard.leaves(100, 100, 1000, 600));
     }
 }

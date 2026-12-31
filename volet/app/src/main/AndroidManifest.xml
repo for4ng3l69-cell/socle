@@ -38,16 +38,13 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/panel" />
         </service>
 
-        <!-- Only gives access to the media controls: every notification type is filtered out. -->
+        <!-- Shows the notifications in the panel. Also what Android asks for to control the music. -->
         <service
-            android:name=".MediaListener"
+            android:name=".NoticeListener"
             android:exported="true"
-            android:label="@string/media_listener"
+            android:label="@string/listener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
-            <meta-data
-                android:name="android.service.notification.disabled_filter_types"
-                android:value="conversations|alerting|ongoing|silent" />
         </service>
 
         <provider

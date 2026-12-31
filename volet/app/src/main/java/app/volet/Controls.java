@@ -173,9 +173,11 @@ final class Controls {
 
     void toast(int text) { Toast.makeText(c, text, Toast.LENGTH_LONG).show(); }
 
-    void open(String action) {
+    void open(String action) { open(new Intent(action)); }
+
+    void open(Intent intent) {
         try {
-            c.startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            c.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
             c.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
@@ -213,7 +215,7 @@ final class Controls {
     MediaController player() {
         try {
             List<MediaController> all = c.getSystemService(MediaSessionManager.class)
-                    .getActiveSessions(new ComponentName(c, MediaListener.class));
+                    .getActiveSessions(new ComponentName(c, NoticeListener.class));
             for (MediaController m : all) if (playing(m)) return m;
             for (MediaController m : all) if (m.getMetadata() != null) return m;
         } catch (SecurityException ignored) { }

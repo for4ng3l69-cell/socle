@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Volet</string>
-    <string name="media_listener">Volet : commandes de la musique</string>
+    <string name="listener">Volet : notifications et musique</string>
     <string name="service_about">Affiche le panneau de contrôle de Volet par-dessus celui du téléphone. Volet ne lit pas le contenu de l\'écran. Si le flou du système n\'est pas disponible, il prend une image de l\'écran à l\'ouverture, la floute, et ne la garde jamais.</string>
 
     <string name="wifi">Wi-Fi</string>
@@ -48,11 +48,25 @@
     <string name="b_enable">Activer Volet</string>
     <string name="b_disable">Désactiver Volet</string>
     <string name="b_try">Ouvrir le panneau</string>
-    <string name="rights">Shizuku donnera à Volet l\'accès à l\'accessibilité (pour passer par-dessus le panneau), aux commandes de la musique et à la luminosité.</string>
+    <string name="rights">Shizuku donnera à Volet l\'accès à l\'accessibilité (pour passer par-dessus le panneau), aux notifications, à la musique et à la luminosité. Vos notifications ne quittent pas le téléphone : Volet n\'a pas accès à Internet.</string>
     <string name="h_zone">Où glisser</string>
     <string name="zone_right">Moitié droite</string>
     <string name="zone_all">Toute la largeur</string>
-    <string name="zone_about">Avec la moitié droite, la moitié gauche ouvre toujours les notifications.</string>
+    <string name="zone_about">Avec la moitié droite, la moitié gauche ouvre les notifications.</string>
+    <string name="notices">Notifications façon ColorOS</string>
+    <string name="notices_about">Désactivé, le téléphone garde son propre panneau de notifications.</string>
+    <string name="s_listen">Autorisez Volet à afficher vos notifications. Elles ne quittent pas le téléphone.</string>
+    <string name="b_listen">Autoriser les notifications</string>
+    <string name="no_notices">Aucune notification</string>
+    <string name="clear_all">Tout effacer</string>
+    <string name="controls">Panneau de contrôle</string>
+    <string name="expand">Développer</string>
+    <string name="collapse">Réduire</string>
+    <string name="fold">Réduire le groupe</string>
+    <plurals name="others">
+        <item quantity="one">%d autre notification</item>
+        <item quantity="other">%d autres notifications</item>
+    </plurals>
     <string name="h_blur">Flou</string>
     <string name="blur_compat">Flou de secours</string>
     <string name="blur_about">À essayer si le fond n\'est pas flou ou s\'affiche mal.</string>

@@ -17,6 +17,7 @@ import android.graphics.Rect;
 import android.hardware.HardwareBuffer;
 import android.os.Build;
 import android.os.Looper;
+import android.os.MessageQueue;
 import android.view.Choreographer;
 import android.view.Display;
 import android.view.Gravity;
@@ -37,7 +38,7 @@ import java.util.concurrent.Executors;
  * Puts Volet above the phone's own panel. An accessibility window is the only kind an app can place
  * over the status bar: a strip there catches the swipe before the system sees it.
  */
-public class PanelService extends AccessibilityService implements PanelView.Host {
+public class PanelService extends AccessibilityService implements Sheet.Host {
     /** How long the panel waits for the picture of the screen before opening without it. */
     private static final int PICTURE_WAIT = 300;
 
@@ -50,10 +51,14 @@ public class PanelService extends AccessibilityService implements PanelView.Host
     private Controls controls;
     private View strip;
     private LayoutParams stripParams;
+    /** The two panels. */
+    private static final int CONTROLS = 0, NOTICES = 1;
+
     /** The panel on the screen, or about to be; null when closed. */
-    private PanelView panel;
-    /** A panel built ahead: building it during the swipe would make the swipe stutter, or get lost. */
-    private PanelView spare;
+    private Sheet panel;
+    private int kind;
+    /** Panels built ahead: building one during the swipe would make the swipe stutter, or get lost. */
+    private final Sheet[] spare = new Sheet[2];
     private boolean stale;
     private LayoutParams panelParams;
     private boolean fullscreen;
@@ -79,7 +84,17 @@ public class PanelService extends AccessibilityService implements PanelView.Host
     static boolean running() { return instance != null; }
     /** Works without Shizuku: a service may always turn itself off. */
     static void turnOff() { if (instance != null) instance.disableSelf(); }
-    static void show() { if (instance != null) instance.openNow(); }
+    static void show() { if (instance != null) instance.openNow(CONTROLS); }
+    /** Volet gained or lost the right to see the notifications: the left half changes hands. */
+    static void noticesConnected() {
+        if (instance != null) instance.placeStrip();
+        noticesChanged();
+    }
+    static void noticesChanged() {
+        if (instance == null) return;
+        if (instance.spare[NOTICES] != null) instance.spare[NOTICES].refresh();
+        if (instance.panel != null && instance.kind == NOTICES) instance.panel.refresh();
+    }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefs = (p, key) -> {
         dropPanel();
@@ -122,7 +137,8 @@ public class PanelService extends AccessibilityService implements PanelView.Host
         if (instance != this) return;
         instance = null;
         dropPanel();
-        spare = null;
+        spare[CONTROLS] = spare[NOTICES] = null;
+        Looper.myQueue().removeIdleHandler(builder);
         if (strip != null) { wm.removeViewImmediate(strip); strip = null; }
         unregisterReceiver(events);
         Prefs.of(this).unregisterOnSharedPreferenceChangeListener(prefs);
@@ -168,7 +184,7 @@ public class PanelService extends AccessibilityService implements PanelView.Host
             stripParams.gravity = Gravity.TOP | Gravity.RIGHT;
             stripParams.setTitle("Volet strip");
         }
-        stripParams.width = Prefs.wholeWidth(this) ? width : width / 2;
+        stripParams.width = Prefs.wholeWidth(this) || notices() ? width : width / 2;
         stripParams.height = height;
         if (strip != null) { wm.updateViewLayout(strip, stripParams); return; }
         strip = new View(this);
@@ -223,7 +239,7 @@ public class PanelService extends AccessibilityService implements PanelView.Host
                 if (!pulling && down > slop && down > Math.abs(e.getRawX() - downX)) {
                     pulling = true;
                     moving = false;
-                    addPanel();
+                    addPanel(!Prefs.wholeWidth(this) && notices() && downX < screen().getBounds().width() / 2f ? NOTICES : CONTROLS);
                 }
                 if (pulling) setOpen(Math.max(0, down - slop) / reach());
                 break;
@@ -267,20 +283,45 @@ public class PanelService extends AccessibilityService implements PanelView.Host
 
     // ---- The panel
 
-    private void openNow() {
-        if (panel != null) return;
-        takePicture();
-        addPanel();
+    /** Whether Volet shows the notifications itself. */
+    private boolean notices() { return Prefs.notices(this) && NoticeListener.connected(); }
+
+    private Sheet build(int kind) {
+        return kind == NOTICES ? new NoticesView(this, controls, this) : new PanelView(this, controls, this);
+    }
+
+    @Override public void notifications() {
+        if (notices()) swap(NOTICES);
+        else close(() -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS));
+    }
+
+    @Override public void controls() { swap(CONTROLS); }
+
+    /** Goes from one panel to the other, over the same background. */
+    private void swap(int to) {
+        Bitmap behind = picture;
+        dropPanel();
+        picture = behind;
+        addPanel(to);
+        setOpen(.6f);
         settle(1, 0);
     }
 
-    private void addPanel() {
+    private void openNow(int kind) {
+        if (panel != null) return;
+        takePicture();
+        addPanel(kind);
+        settle(1, 0);
+    }
+
+    private void addPanel(int which) {
         if (panel != null) return;
         open = 0;
         velocity = 0;
         afterClose = null;
-        panel = spare != null ? spare : new PanelView(this, controls, this);
-        spare = null;
+        kind = which;
+        panel = spare[kind] != null ? spare[kind] : build(kind);
+        spare[kind] = null;
         stale = false;
         panelParams = window(LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         panelParams.width = LayoutParams.MATCH_PARENT;
@@ -291,23 +332,36 @@ public class PanelService extends AccessibilityService implements PanelView.Host
         if (!waiting) attach();
     }
 
-    /** Builds a fresh panel once the phone has nothing more urgent to do. */
+    /** Builds fresh panels once the phone has nothing more urgent to do. */
     private void prepare() {
-        spare = null;
+        spare[CONTROLS] = spare[NOTICES] = null;
         stale = true;
-        Looper.myQueue().addIdleHandler(() -> {
-            if (instance == this && panel == null && spare == null) {
-                PanelView v = new PanelView(this, controls, this);
-                Rect size = screen().getBounds();
-                v.measure(View.MeasureSpec.makeMeasureSpec(size.width(), View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(size.height(), View.MeasureSpec.EXACTLY));
-                v.layout(0, 0, size.width(), size.height());
-                spare = v;
-                stale = false;
-            }
-            return false;
-        });
+        build();
     }
+
+    private void build() {
+        Looper.myQueue().removeIdleHandler(builder);
+        Looper.myQueue().addIdleHandler(builder);
+    }
+
+    /** One panel each time, so that a swipe never has to wait for both. */
+    private final MessageQueue.IdleHandler builder = () -> {
+        if (instance != this || panel != null) return false;
+        int next = spare[CONTROLS] == null ? CONTROLS : NOTICES;
+        if (spare[next] == null) {
+            Sheet v = build(next);
+            Rect size = screen().getBounds();
+            v.measure(View.MeasureSpec.makeMeasureSpec(size.width(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(size.height(), View.MeasureSpec.EXACTLY));
+            v.layout(0, 0, size.width(), size.height());
+            spare[next] = v;
+            // Something has to happen for the queue to be idle again.
+            if (next == CONTROLS) Shell.MAIN.post(() -> { });
+        }
+        if (next == CONTROLS) return true;
+        stale = false;
+        return false;
+    };
 
     private void attach() {
         if (panel == null || panel.getParent() != null) return;
@@ -334,10 +388,13 @@ public class PanelService extends AccessibilityService implements PanelView.Host
         if (panel == null) return;
         if (panel.getParent() != null) wm.removeViewImmediate(panel);
         panel.setBackdrop(null, DIM);
-        PanelView used = panel;
+        Sheet used = panel;
         panel = null;
         // The language or the colors changed while it was open: don't reuse it.
-        if (stale) prepare(); else spare = used;
+        if (stale) { prepare(); return; }
+        spare[kind] = used;
+        // The swipe may have come before the other panel was built.
+        if (spare[CONTROLS] == null || spare[NOTICES] == null) build();
     }
 
     private void setOpen(float value) {

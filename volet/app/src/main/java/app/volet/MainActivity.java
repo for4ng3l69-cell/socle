@@ -102,6 +102,10 @@ public class MainActivity extends Activity {
                 R.string.zone_right, R.string.zone_all);
         text(page, getString(R.string.zone_about), 13, false, 4).setAlpha(.75f);
 
+        Switch notices = toggle(page, R.string.notices, Prefs.notices(this), on -> Prefs.of(this).edit().putBoolean("notices", on).apply());
+        ((LinearLayout.LayoutParams) notices.getLayoutParams()).topMargin = dp(12);
+        text(page, getString(R.string.notices_about), 13, false, 0).setAlpha(.75f);
+
         TextView blurTitle = text(page, "", 18, true, 24);
         SeekBar blur = new SeekBar(this);
         blur.setMax(Prefs.MAX_BLUR);
@@ -114,12 +118,7 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar s) { }
         });
         page.addView(blur, new LinearLayout.LayoutParams(-1, dp(48)));
-        Switch compat = new Switch(this);
-        compat.setText(R.string.blur_compat);
-        compat.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        compat.setChecked(Prefs.compatBlur(this));
-        compat.setOnCheckedChangeListener((b, on) -> Prefs.of(this).edit().putBoolean("compat", on).apply());
-        page.addView(compat, new LinearLayout.LayoutParams(-1, dp(48)));
+        toggle(page, R.string.blur_compat, Prefs.compatBlur(this), on -> Prefs.of(this).edit().putBoolean("compat", on).apply());
         text(page, getString(R.string.blur_about), 13, false, 0).setAlpha(.75f);
 
         text(page, getString(R.string.h_color), 18, true, 24);
@@ -151,7 +150,11 @@ public class MainActivity extends Activity {
         off.setEnabled(!working);
         off.setVisibility(on ? View.VISIBLE : View.GONE);
         rights.setVisibility(on ? View.GONE : View.VISIBLE);
-        if (on) {
+        if (on && Shell.ready() && !Setup.listening(this)) {
+            status.setText(R.string.s_listen);
+            main.setText(R.string.b_listen);
+            main.setOnClickListener(v -> { working = true; update(); Setup.listen(this, this::finished); });
+        } else if (on) {
             status.setText(Shell.ready() ? R.string.s_on : R.string.s_on_stopped);
             main.setText(shizuku ? R.string.b_try : fix);
             main.setOnClickListener(v -> { if (Shell.running()) PanelService.show(); else openShizuku(); });
@@ -202,6 +205,18 @@ public class MainActivity extends Activity {
     }
 
     private String blurLabel(int v) { return getString(R.string.h_blur) + "  ·  " + v * 100 / Prefs.MAX_BLUR + " %"; }
+
+    private interface Switched { void switched(boolean on); }
+
+    private Switch toggle(LinearLayout page, int label, boolean value, Switched switched) {
+        Switch s = new Switch(this);
+        s.setText(label);
+        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        s.setChecked(value);
+        s.setOnCheckedChangeListener((b, on) -> switched.switched(on));
+        page.addView(s, new LinearLayout.LayoutParams(-1, dp(48)));
+        return s;
+    }
 
     private interface Chosen { void chosen(int i); }
 

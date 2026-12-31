@@ -1,5 +1,6 @@
 package app.volet;
 
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.provider.Settings;
@@ -30,7 +31,7 @@ final class Setup {
                     if (!ok2) { done.done(false, out2); return; }
                     // The panel works without these two, so their failure isn't an activation failure.
                     Shell.Done ignore = (a, b) -> { };
-                    Shell.run(c, ignore, cmd("cmd", "notification", "allow_listener", media(c)));
+                    listen(c, ignore);
                     Shell.run(c, ignore, cmd("cmd", "appops", "set", c.getPackageName(), "WRITE_SETTINGS", "allow"));
                     Shell.run(c, done, cmd("settings", "put", "secure", "accessibility_enabled", "1"));
                 }), 800);
@@ -38,9 +39,19 @@ final class Setup {
         });
     }
 
+    /** Whether Volet may see the notifications and the music players. */
+    static boolean listening(Context c) {
+        return c.getSystemService(NotificationManager.class)
+                .isNotificationListenerAccessGranted(new ComponentName(c, NoticeListener.class));
+    }
+
+    static void listen(Context c, Shell.Done done) {
+        Shell.run(c, done, cmd("cmd", "notification", "allow_listener", listener(c)));
+    }
+
     static void disable(Context c, Shell.Done done) {
         read(c, done, list -> {
-            Shell.run(c, (a, b) -> { }, cmd("cmd", "notification", "disallow_listener", media(c)));
+            Shell.run(c, (a, b) -> { }, cmd("cmd", "notification", "disallow_listener", listener(c)));
             write(c, without(list, panel(c)), done);
         });
     }
@@ -60,7 +71,7 @@ final class Setup {
     }
 
     static ComponentName panel(Context c) { return new ComponentName(c, PanelService.class); }
-    static String media(Context c) { return new ComponentName(c, MediaListener.class).flattenToString(); }
+    static String listener(Context c) { return new ComponentName(c, NoticeListener.class).flattenToString(); }
     static String[] cmd(String... parts) { return parts; }
 
     private static String clean(String list) { return without(list, null); }
