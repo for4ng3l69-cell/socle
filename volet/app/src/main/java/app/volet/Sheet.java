@@ -1,6 +1,7 @@
 package app.volet;
 
 import android.accessibilityservice.AccessibilityService;
+import android.animation.ValueAnimator;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
@@ -16,6 +17,7 @@ import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 
 import java.util.Date;
 import java.util.Locale;
@@ -50,6 +52,11 @@ abstract class Sheet extends ViewGroup {
     private final RectF full = new RectF();
     private Bitmap backdrop;
     private float dim = .3f, open;
+    /** How far the pieces are in, on their own, when one panel replaces the other. */
+    private float entered = 1;
+    /** How far a picture that came late has faded in. */
+    private float shown = 1;
+    private ValueAnimator entering, showing;
     private float downX, downY, lastY;
     private boolean dragging;
     private VelocityTracker speed;
@@ -97,9 +104,39 @@ abstract class Sheet extends ViewGroup {
 
     /** {@code picture} is null when the system blurs what's behind, or when nothing can. */
     void setBackdrop(Bitmap picture, float dim) {
+        if (showing != null) { showing.cancel(); showing = null; }
+        shown = 1;
         backdrop = picture;
         this.dim = dim;
         invalidate();
+    }
+
+    /** The picture came after the panel: it fades in rather than popping up. */
+    void fadeBackdrop(Bitmap picture, float to) {
+        float from = dim;
+        setBackdrop(picture, from);
+        showing = ValueAnimator.ofFloat(0, 1).setDuration(180);
+        showing.addUpdateListener(a -> {
+            shown = (float) a.getAnimatedValue();
+            dim = from + (to - from) * shown;
+            invalidate();
+        });
+        showing.start();
+    }
+
+    /** Brings the pieces in over a background that is already there. */
+    void enter() {
+        entering = ValueAnimator.ofFloat(.4f, 1).setDuration(220);
+        entering.setInterpolator(new DecelerateInterpolator());
+        entering.addUpdateListener(a -> { entered = (float) a.getAnimatedValue(); place(); });
+        entering.start();
+    }
+
+    /** Back to normal, before the panel is put away. */
+    void rest() {
+        if (entering != null) { entering.cancel(); entering = null; }
+        entered = 1;
+        setBackdrop(null, dim);
     }
 
     void setInsets(int left, int top, int right, int bottom) {
@@ -120,7 +157,8 @@ abstract class Sheet extends ViewGroup {
             float depth = getHeight() == 0 ? 0 : v.getTop() / (float) getHeight();
             // Lower pieces follow a little later.
             float start = .25f * depth;
-            float p = open >= 1 ? open : Math.max(0, (open - start) / (1 - start));
+            float at = open * entered;
+            float p = at >= 1 ? at : Math.max(0, (at - start) / (1 - start));
             v.setTranslationY((p - 1) * 70 * dp);
             v.setAlpha(Math.min(1, p) * fade(v));
         }
@@ -129,8 +167,11 @@ abstract class Sheet extends ViewGroup {
     @Override protected void onDraw(Canvas canvas) {
         float p = Math.max(0, Math.min(1, open));
         if (backdrop != null) {
-            full.set(0, 0, getWidth(), getHeight());
-            backdropPaint.setAlpha(Math.round(255 * Math.min(1, p * 1.6f)));
+            // Covers the screen without being stretched, even if the phone was turned since.
+            float scale = Math.max(getWidth() / (float) backdrop.getWidth(), getHeight() / (float) backdrop.getHeight());
+            float w = backdrop.getWidth() * scale / 2, h = backdrop.getHeight() * scale / 2;
+            full.set(getWidth() / 2f - w, getHeight() / 2f - h, getWidth() / 2f + w, getHeight() / 2f + h);
+            backdropPaint.setAlpha(Math.round(255 * Math.min(1, p * 1.6f) * shown));
             canvas.drawBitmap(backdrop, null, full, backdropPaint);
         }
         canvas.drawColor(Math.round(255 * dim * p) << 24 | 0x0A0E18);

@@ -18,6 +18,7 @@ import android.hardware.HardwareBuffer;
 import android.os.Build;
 import android.os.Looper;
 import android.os.MessageQueue;
+import android.os.SystemClock;
 import android.view.Choreographer;
 import android.view.Display;
 import android.view.Gravity;
@@ -31,11 +32,13 @@ import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
 import android.view.WindowMetrics;
 import android.view.accessibility.AccessibilityEvent;
+import android.widget.FrameLayout;
 
 import rikka.shizuku.Shizuku;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * Puts Volet above the phone's own panel. An accessibility window is the only kind an app can place
@@ -44,6 +47,8 @@ import java.util.concurrent.Executors;
 public class PanelService extends AccessibilityService implements Sheet.Host {
     /** How long the panel waits for the picture of the screen before opening without it. */
     private static final int PICTURE_WAIT = 300;
+    /** Android refuses two pictures of the screen closer than a third of a second. */
+    private static final int PICTURE_GAP = 360;
 
     /** How dark the background gets, with the blur and when there is none to help. */
     private static final float DIM = .45f, DIM_ALONE = .82f;
@@ -59,6 +64,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
 
     /** The panel on the screen, or about to be; null when closed. */
     private Sheet panel;
+    /** The window that holds the panel: it stays, blur included, when one panel replaces the other. */
+    private FrameLayout frame;
     private int kind;
     /** Panels built ahead: building one during the swipe would make the swipe stutter, or get lost. */
     private final Sheet[] spare = new Sheet[2];
@@ -85,6 +92,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     private boolean waiting;
     private int pictureId;
     private Bitmap picture;
+    private long lastPicture, attachedAt;
+    private Consumer<Boolean> blurWatch;
 
     static boolean running() { return instance != null; }
     /** Works without Shizuku: a service may always turn itself off. */
@@ -134,6 +143,10 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(events, f, RECEIVER_EXPORTED);
         else registerReceiver(events, f);
         Prefs.of(this).registerOnSharedPreferenceChangeListener(prefs);
+        if (Build.VERSION.SDK_INT >= 31) {
+            blurWatch = on -> { if (panel != null && panel.getParent() != null && picture == null) panel.setBackdrop(null, dim()); };
+            wm.addCrossWindowBlurEnabledListener(getMainExecutor(), blurWatch);
+        }
         placeStrip();
         prepare();
         Shizuku.addBinderReceivedListener(shizuku);
@@ -154,6 +167,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (strip != null) { wm.removeViewImmediate(strip); strip = null; }
         unregisterReceiver(events);
         Prefs.of(this).unregisterOnSharedPreferenceChangeListener(prefs);
+        if (Build.VERSION.SDK_INT >= 31) wm.removeCrossWindowBlurEnabledListener(blurWatch);
         controls.close();
         Shell.holdShade(this, false);
         Shizuku.removeBinderReceivedListener(shizuku);
@@ -279,7 +293,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
                     // When touches arrive in bursts the speed can come out backwards: check that the finger did go back.
                     if (cancelled || v < 0 && e.getRawY() > lowest - slop) v = 0;
                     settle(cancelled || opens(open, v / reach()) ? 1 : 0, v / reach());
-                    if (cancelled) closeSystemPanel();
+                    leaked |= cancelled;
+                    if (target > 0) closeSystemPanel();
                 }
                 else if (panel == null) forgetPicture();
                 break;
@@ -298,13 +313,18 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (pulling) setOpen(Math.max(0, down - slop) / reach());
     }
 
-    /** The status bar got the end of the swipe after all: its panel must not stay open behind Volet's. */
+    /**
+     * The phone's own panel would show through the blur, whether it was open before or got the end of
+     * the swipe. More than once, since it may still be opening.
+     */
     private void closeSystemPanel() {
-        if (Build.VERSION.SDK_INT < 31) return;
-        leaked = true;
-        for (int delay : new int[]{250, 700, 1500, 3000}) Shell.MAIN.postDelayed(() -> {
-            if (instance == this && panel != null) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
-        }, delay);
+        for (int delay : new int[]{0, 700, 1800}) Shell.MAIN.postDelayed(() -> { if (instance == this && panel != null) collapse(); }, delay);
+    }
+
+    private void collapse() {
+        // Some versions of Android refuse this to apps, whatever they say: the shell can always do it.
+        boolean done = Build.VERSION.SDK_INT >= 31 && performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+        if (!done && Shell.ready()) Shell.run(this, (ok, text) -> { }, new String[]{"cmd", "statusbar", "collapse"});
     }
 
     /** The strip is short, so speed is measured in screen coordinates. */
@@ -346,11 +366,21 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
 
     /** Goes from one panel to the other, over the same background. */
     private void swap(int to) {
-        Bitmap behind = picture;
-        dropPanel();
-        picture = behind;
-        addPanel(to);
-        setOpen(.6f);
+        if (frame == null || panel == null || kind == to) return;
+        Sheet old = panel, next = spare[to] != null ? spare[to] : build(to);
+        int from = kind;
+        spare[to] = null;
+        kind = to;
+        panel = next;
+        insets();
+        next.setBackdrop(systemBlur() ? null : picture, dim());
+        next.enter();
+        next.setOpen(open);
+        frame.addView(next);
+        frame.removeView(old);
+        old.rest();
+        if (!stale) spare[from] = old;
+        next.requestFocus();
         settle(1, 0);
     }
 
@@ -412,13 +442,15 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
 
     private void attach() {
         if (panel == null || panel.getParent() != null) return;
-        boolean system = systemBlur();
-        boolean blurred = system || picture != null;
-        panel.setBackdrop(system ? null : picture, blurred || Prefs.blur(this) == 0 ? DIM : DIM_ALONE);
-        if (!add(panel, panelParams)) { dropPanel(); return; }
+        panel.setBackdrop(systemBlur() ? null : picture, dim());
+        frame = new FrameLayout(this);
+        frame.setClipChildren(false);
+        frame.addView(panel);
+        if (!add(frame, panelParams)) { frame.removeAllViews(); frame = null; dropPanel(); return; }
+        attachedAt = SystemClock.uptimeMillis();
         // On a quick swipe from the top, Android hands the gesture over to its own status bar, which
         // opens the phone's panel too. It doesn't when the active window takes swipes for transient bars.
-        WindowInsetsController bars = panel.getWindowInsetsController();
+        WindowInsetsController bars = frame.getWindowInsetsController();
         if (bars != null) bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         panel.requestFocus();
         setOpen(open);
@@ -437,11 +469,15 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         afterClose = null;
         open = 0;
         if (panel == null) return;
-        if (panel.getParent() != null) wm.removeViewImmediate(panel);
-        panel.setBackdrop(null, DIM);
+        if (frame != null) {
+            wm.removeViewImmediate(frame);
+            frame.removeAllViews();
+            frame = null;
+        }
+        panel.rest();
         Sheet used = panel;
         panel = null;
-        if (leaked && Build.VERSION.SDK_INT >= 31) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+        if (leaked) collapse();
         leaked = false;
         // The language or the colors changed while it was open: don't reuse it.
         if (stale) { prepare(); return; }
@@ -455,7 +491,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         open = value > 1 ? 1 + (value - 1) * .12f : Math.max(0, value);
         if (panel == null) return;
         panel.setOpen(open);
-        if (panel.getParent() == null || !systemBlur()) return;
+        if (frame == null || !systemBlur()) return;
         int radius = Math.round(radius() * Math.min(1, open));
         // Each change goes through the window manager, so small ones are skipped.
         int old = panelParams.getBlurBehindRadius();
@@ -463,7 +499,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (radius > 0) panelParams.flags |= LayoutParams.FLAG_BLUR_BEHIND;
         else panelParams.flags &= ~LayoutParams.FLAG_BLUR_BEHIND;
         panelParams.setBlurBehindRadius(radius);
-        wm.updateViewLayout(panel, panelParams);
+        wm.updateViewLayout(frame, panelParams);
     }
 
     @Override public void pull(float up) {
@@ -530,11 +566,21 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         return Build.VERSION.SDK_INT >= 31 && Prefs.blur(this) > 0 && !Prefs.compatBlur(this) && wm.isCrossWindowBlurEnabled();
     }
 
+    /** Without any blur to soften what's behind, the background has to hide more of it. */
+    private float dim() { return systemBlur() || picture != null || Prefs.blur(this) == 0 ? DIM : DIM_ALONE; }
+
     private void takePicture() {
         if (Prefs.blur(this) == 0 || systemBlur()) { picture = null; waiting = false; return; }
         int id = ++pictureId, radius = radius();
         waiting = true;
-        Shell.MAIN.postDelayed(() -> pictureReady(id, null), PICTURE_WAIT);
+        long now = SystemClock.uptimeMillis(), wait = Math.max(0, lastPicture + PICTURE_GAP - now);
+        Shell.MAIN.postDelayed(() -> pictureReady(id, null), wait + PICTURE_WAIT);
+        if (wait == 0) shoot(id, radius);
+        else Shell.MAIN.postDelayed(() -> { if (id == pictureId && instance == this) shoot(id, radius); }, wait);
+    }
+
+    private void shoot(int id, int radius) {
+        lastPicture = SystemClock.uptimeMillis();
         takeScreenshot(Display.DEFAULT_DISPLAY, painter, new TakeScreenshotCallback() {
             @Override public void onSuccess(ScreenshotResult result) {
                 Bitmap small = null;
@@ -543,7 +589,9 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
                     if (shot != null) small = Blur.of(shot, radius);
                 } catch (RuntimeException ignored) { }
                 Bitmap ready = small;
-                Shell.MAIN.post(() -> pictureReady(id, ready));
+                long taken = result.getTimestamp();
+                // Taken too late, it would show Volet itself.
+                Shell.MAIN.post(() -> pictureReady(id, panel != null && frame != null && taken > attachedAt ? null : ready));
             }
             @Override public void onFailure(int error) { Shell.MAIN.post(() -> pictureReady(id, null)); }
         });
@@ -561,6 +609,6 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         if (waiting) {
             waiting = false;
             attach();
-        } else if (panel != null && ready != null) panel.setBackdrop(ready, DIM);
+        } else if (panel != null && ready != null) panel.fadeBackdrop(ready, DIM);
     }
 }
