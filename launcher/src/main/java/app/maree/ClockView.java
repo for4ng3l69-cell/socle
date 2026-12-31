@@ -19,11 +19,22 @@ final class ClockView extends View {
 
     ClockView(Context c) { super(c); }
 
-    static String[] names() { return new String[]{Ui.t("Fine", "Light"), Ui.t("Empilée", "Stacked"), Ui.t("Aiguilles", "Analog"), Ui.t("Capsule", "Pill")}; }
+    static String[] names() { return new String[]{Ui.t("Fine", "Light"), Ui.t("Empilée", "Stacked"), Ui.t("Aiguilles", "Analog"), Ui.t("Capsule", "Pill"), Ui.t("Eau", "Water")}; }
 
     @Override public boolean hasOverlappingRendering() { return false; }
 
-    @Override protected void onDraw(Canvas c) { paint(c, getWidth(), getHeight(), Calendar.getInstance()); }
+    private long lively;
+
+    /** L'eau bouge un moment, puis se repose. */
+    void stir() {
+        lively = android.os.SystemClock.uptimeMillis() + 5000;
+        invalidate();
+    }
+
+    @Override protected void onDraw(Canvas c) {
+        paint(c, getWidth(), getHeight(), Calendar.getInstance());
+        if (Prefs.i("clock") == 4 && Ui.motion() && android.os.SystemClock.uptimeMillis() < lively) postInvalidateOnAnimation();
+    }
 
     void paint(Canvas c, float w, float h, Calendar now) {
         boolean day = DateFormat.is24HourFormat(getContext());
@@ -90,6 +101,38 @@ final class ClockView extends View {
                 p.setTextSize(Math.min(ph * .24f, ph * .24f * room / Math.max(1, p.measureText(date))));
                 p.setTextAlign(Paint.Align.RIGHT);
                 c.drawText(date, cx + pw / 2 - ph * .38f, h / 2 + ph * .09f, p);
+                break;
+            case 4:
+                // Les chiffres se remplissent d'eau, au niveau de la batterie.
+                android.os.BatteryManager bm = getContext().getSystemService(android.os.BatteryManager.class);
+                int full = bm == null ? 0 : bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (full <= 0 || full > 100) full = 60;
+                p.setTypeface(BOLD);
+                p.setTextSize(u * .56f);
+                p.setTextSize(Math.min(p.getTextSize(), p.getTextSize() * (w - Ui.dp(40)) / p.measureText(hh + ":" + mm)));
+                android.graphics.Path digits = new android.graphics.Path();
+                float line = top + u * .56f, tall = p.getTextSize() * .72f;
+                p.getTextPath(hh + ":" + mm, 0, hh.length() + mm.length() + 1, cx, line, digits);
+                p.setColor(Ui.alpha(ink, .32f));
+                c.drawPath(digits, p);
+                p.clearShadowLayer();
+                c.save();
+                c.clipPath(digits);
+                float surface = line - tall * full / 100f, flow = (android.os.SystemClock.uptimeMillis() % 1000000) / 420f;
+                for (int k = 0; k < 2; k++) {
+                    android.graphics.Path wave = new android.graphics.Path();
+                    wave.moveTo(0, line + tall);
+                    for (int i = 0; i <= 40; i++) wave.lineTo(w * i / 40, surface + tall * .055f * (float) Math.sin(i * .5 + flow * (1 + k * .4f) + k * 2));
+                    wave.lineTo(w, line + tall);
+                    wave.close();
+                    p.setColor(k == 0 ? Ui.alpha(ink, .45f) : ink);
+                    c.drawPath(wave, p);
+                }
+                c.restore();
+                p.setColor(ink);
+                p.setTypeface(PLAIN);
+                p.setTextSize(u * .1f);
+                c.drawText(date + "  ·  " + full + " %", cx, top + u * .78f, p);
                 break;
             default:
                 p.setTypeface(THIN);

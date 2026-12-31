@@ -123,7 +123,7 @@ final class Drawer extends FrameLayout {
     void dress(int top, int bottom) {
         Context c = getContext();
         ink = Prefs.i("drawerAlpha") < 45 ? 0xFFFFFFFF : Ui.text(c);
-        setBackground(Ui.round(Ui.alpha(Ui.back(c), Prefs.i("drawerAlpha") / 100f), 0));
+        setBackground(Ui.round(Ui.alpha(Ui.back(c), Prefs.i("drawerAlpha") / 100f * (Ui.blurs(c) ? .72f : 1)), 0));
         box.setPadding(0, top, 0, 0);
         search.setTextColor(ink);
         search.setHintTextColor(Ui.alpha(ink, .5f));

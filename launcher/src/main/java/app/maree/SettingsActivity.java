@@ -46,7 +46,7 @@ public final class SettingsActivity extends Activity {
     private Preview preview;
     private ScrollView scroll;
     private FrameLayout head;
-    private String part = "home";
+    private String part = "moods";
     private LinearLayout tabs;
     private LinearLayout card;
 
@@ -120,10 +120,10 @@ public final class SettingsActivity extends Activity {
         setContentView(page);
     }
 
-    private static final String[] PARTS = {"home", "icons", "motion", "colors", "drawer", "gestures", "more"};
+    private static final String[] PARTS = {"moods", "home", "icons", "motion", "colors", "drawer", "gestures", "more"};
 
     private static String[] titles() {
-        return new String[]{Ui.t("Accueil", "Home"), Ui.t("Icônes", "Icons"), Ui.t("Animations", "Animations"), Ui.t("Couleurs", "Colours"),
+        return new String[]{Ui.t("Ambiances", "Moods"), Ui.t("Accueil", "Home"), Ui.t("Icônes", "Icons"), Ui.t("Animations", "Animations"), Ui.t("Couleurs", "Colours"),
                 Ui.t("Tiroir", "App drawer"), Ui.t("Gestes", "Gestures"), Ui.t("Plus", "More")};
     }
 
@@ -143,6 +143,7 @@ public final class SettingsActivity extends Activity {
         }
         body.removeAllViews();
         switch (part) {
+            case "moods": moods(); break;
             case "icons": icons(); break;
             case "motion": motion(); break;
             case "colors": colors(); break;
@@ -163,11 +164,52 @@ public final class SettingsActivity extends Activity {
 
     // --- Pages ---
 
-    private void home() {
-        if (!isDefault()) {
-            card(null);
-            button(Ui.t("Faire de Marée l'accueil de ton téléphone", "Make Marée your home screen"), this::becomeDefault);
+    private void invite() {
+        if (isDefault()) return;
+        card(null);
+        button(Ui.t("Faire de Marée l'accueil de ton téléphone", "Make Marée your home screen"), this::becomeDefault);
+    }
+
+    private void moods() {
+        invite();
+        card(Ui.t("Tout changer d'un geste", "Change everything at once"));
+        for (int r = 0; r < Moods.count(); r += 3) {
+            LinearLayout l = new LinearLayout(this);
+            l.setPadding(Ui.px(8), Ui.px(4), Ui.px(8), Ui.px(4));
+            for (int n = r; n < r + 3; n++) {
+                int which = n;
+                TextView t = text(Moods.name(n), 15, Color.WHITE);
+                t.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+                t.setShadowLayer(Ui.dp(3), 0, Ui.dp(1), 0x80000000);
+                t.setGravity(Gravity.CENTER);
+                t.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), Walls.bitmap(Ui.px(90), Ui.px(120), Moods.wall(n))));
+                t.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(20)); }
+                });
+                t.setClipToOutline(true);
+                t.setOnClickListener(v -> {
+                    Ui.tick(v, true);
+                    Moods.apply(this, which, ok -> { if (!ok) say(Ui.t("Ton téléphone a refusé ce fond d'écran", "Your phone refused this wallpaper")); });
+                    recreate();
+                });
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.px(120), 1);
+                p.setMargins(Ui.px(5), Ui.px(2), Ui.px(5), Ui.px(2));
+                l.addView(t, p);
+            }
+            card.addView(l);
         }
+        card(Ui.t("Vivant", "Alive"));
+        row(Ui.t("Fond d'écran « Marée vivante »", "“Living tide” wallpaper"), SeaWallpaper.active(this)
+                ? Ui.t("Actif. Il prend les couleurs de l'ambiance choisie.", "On. It takes the colours of your mood.")
+                : Ui.t("La mer penche avec le téléphone et répond au doigt", "The sea tilts with your phone and answers your touch"), () -> HomeActivity.living(this));
+        toggle(Ui.t("Ondes", "Ripples"), Build.VERSION.SDK_INT >= 33 ? Ui.t("Les icônes ondulent quand une appli se referme ou que tu touches l'écran", "Icons ripple when an app closes or you tap the screen")
+                : Ui.t("Demande Android 13 ou plus", "Needs Android 13 or later"), "ripple");
+        toggle(Ui.t("Flou", "Blur"), Build.VERSION.SDK_INT >= 31 ? Ui.t("Derrière le tiroir et les dossiers, si le téléphone le permet", "Behind the drawer and folders, if your phone allows it")
+                : Ui.t("Demande Android 12 ou plus", "Needs Android 12 or later"), "blur");
+    }
+
+    private void home() {
+        invite();
         card(Ui.t("Grille", "Grid"));
         slider(Ui.t("Colonnes", "Columns"), "cols", 3, 7, "");
         slider(Ui.t("Lignes", "Rows"), "rows", 4, 9, "");
@@ -289,6 +331,7 @@ public final class SettingsActivity extends Activity {
         gesture(Ui.t("Glisser vers le bas", "Swipe down"), "gDown");
         gesture(Ui.t("Toucher deux fois", "Double tap"), "gTap");
         gesture(Ui.t("Pincer", "Pinch"), "gPinch");
+        gesture(Ui.t("Écarter deux doigts", "Spread two fingers"), "gSpread");
     }
 
     private void gesture(String name, String key) {
@@ -314,7 +357,7 @@ public final class SettingsActivity extends Activity {
             Prefs.version++;
         }));
         card(Ui.t("À propos", "About"));
-        row("Marée 1.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
+        row("Marée 2.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
         if (isDefault()) row(Ui.t("Changer d'accueil", "Change home app"), null, () -> go(new Intent(Settings.ACTION_HOME_SETTINGS)));
     }
 
@@ -473,7 +516,7 @@ public final class SettingsActivity extends Activity {
                 }
                 for (int k = 0; k < l.getChildCount(); k++) {
                     TextView c = (TextView) l.getChildAt(k);
-                    boolean on = k == n;
+                    boolean on = c == v;
                     c.setTextColor(on ? Ui.on(Ui.accent(this)) : Ui.text(this));
                     c.setBackground(Ui.touch(this, on ? Ui.accent(this) : Ui.alpha(Ui.text(this), .07f), 19));
                     c.setSelected(on);
@@ -490,6 +533,12 @@ public final class SettingsActivity extends Activity {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, Ui.px(38));
             p.setMargins(Ui.px(4), 0, Ui.px(4), 0);
             l.addView(t, p);
+        }
+        // « Aucune » reste en dernier, même quand de nouvelles ouvertures s'ajoutent.
+        if (key.equals("open")) {
+            View none = l.getChildAt(Opening.NONE);
+            l.removeView(none);
+            l.addView(none);
         }
         HorizontalScrollView h = new HorizontalScrollView(this);
         h.setHorizontalScrollBarEnabled(false);

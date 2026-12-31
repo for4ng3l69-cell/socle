@@ -10,7 +10,7 @@ import android.graphics.RectF;
 
 /** Dessine l'ouverture d'une appli. t = 0 : l'icône à sa place ; t = 1 : l'écran plein, identique à celui que l'appli montre en démarrant. */
 final class Opening {
-    static final int GROW = 0, TIDE = 1, CIRCLE = 2, MOSAIC = 3, FLIP = 4, DOORS = 5, RISE = 6, NONE = 7;
+    static final int GROW = 0, TIDE = 1, CIRCLE = 2, MOSAIC = 3, FLIP = 4, DOORS = 5, RISE = 6, NONE = 7, INK = 8, PORTAL = 9, BLINDS = 10;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path path = new Path();
@@ -20,7 +20,8 @@ final class Opening {
 
     static String[] names() {
         return new String[]{Ui.t("Déploiement", "Expand"), Ui.t("Marée", "Tide"), Ui.t("Cercle", "Circle"), Ui.t("Mosaïque", "Mosaic"),
-                Ui.t("Volte", "Flip"), Ui.t("Portes", "Doors"), Ui.t("Envol", "Rise"), Ui.t("Aucune", "None")};
+                Ui.t("Volte", "Flip"), Ui.t("Portes", "Doors"), Ui.t("Envol", "Rise"), Ui.t("Aucune", "None"),
+                Ui.t("Encre", "Ink"), Ui.t("Portail", "Portal"), Ui.t("Stores", "Blinds")};
     }
 
     /** round : arrondi de l'icône ; big : taille de l'icône au centre à la fin ; breath : petite respiration pendant l'attente. */
@@ -68,6 +69,55 @@ final class Opening {
                 r.set(0, h * (1 - u), w, h * (1 - u) + h);
                 float soft = Ui.dp(48) * (1 - u) * 1.4f;
                 if (u > 0) c.drawRoundRect(r, soft, soft, p);
+                break;
+            case INK:
+                if (u == 0) break;
+                // Une goutte aux bords vivants, qui avale l'écran.
+                float all = (float) Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.32f;
+                path.reset();
+                for (int i = 0; i <= 72; i++) {
+                    double g = Math.PI * 2 * i / 72;
+                    float l = Ui.mix(from.width() * .35f, all, u) * (1 + (float) (.13 * Math.sin(3 * g + u * 7) + .07 * Math.sin(7 * g - u * 11) + .03 * Math.sin(13 * g + u * 5)));
+                    float px = cx + (float) Math.cos(g) * l, py = cy + (float) Math.sin(g) * l;
+                    if (i == 0) path.moveTo(px, py);
+                    else path.lineTo(px, py);
+                }
+                path.close();
+                c.drawPath(path, p);
+                // Quelques éclaboussures en avance sur la goutte.
+                for (int i = 0; i < 9; i++) {
+                    double g = i * 2.4;
+                    float l = all * Ui.span(u, 0, .8f) * (1.12f + i % 3 * .12f);
+                    c.drawCircle(cx + (float) Math.cos(g) * l, cy + (float) Math.sin(g) * l, Ui.dp(5 + i % 4 * 4) * Ui.span(u, 0, .2f), p);
+                }
+                break;
+            case PORTAL:
+                // Des anneaux arrivent des bords et se referment autour de l'icône.
+                float wide = (float) Math.hypot(w, h) / 2 + 2, ring = wide / 7;
+                if (u == 1) {
+                    c.drawRect(0, 0, w, h, p);
+                    break;
+                }
+                p.setStyle(Paint.Style.STROKE);
+                for (int i = 0; i < 7; i++) {
+                    float q = Ui.span(u, (6 - i) * .09f, (6 - i) * .09f + .44f);
+                    if (q <= 0) continue;
+                    p.setStrokeWidth(ring * q + q * 2);
+                    float l = ring * (i + .5f);
+                    r.set(w / 2 - l, h / 2 - l, w / 2 + l, h / 2 + l);
+                    c.drawArc(r, i * 50 + 240 * (1 - q), 360 * q, false, p);
+                }
+                p.setStyle(Paint.Style.FILL);
+                break;
+            case BLINDS:
+                float strip = w / 6;
+                for (int i = 0; i < 6; i++) {
+                    // Les bandes proches de l'icône partent d'abord ; une sur deux descend.
+                    float late = Math.abs((i + .5f) * strip - cx) / w * .45f, q = Ui.span(u, late, late + .55f);
+                    if (q <= 0) continue;
+                    if (i % 2 == 0) c.drawRect(i * strip - 1, h * (1 - q), (i + 1) * strip + 1, h, p);
+                    else c.drawRect(i * strip - 1, 0, (i + 1) * strip + 1, h * q, p);
+                }
                 break;
             default: // GROW et FLIP
                 // La largeur prend un peu d'avance sur la hauteur : le mouvement paraît souple.

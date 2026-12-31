@@ -296,7 +296,8 @@ public final class HomeTest {
         int w = 400, h = 860;
         RectF from = new RectF(40, 600, 100, 660);
         Bitmap icon = Apps.all.get(3).icon;
-        for (int s = 0; s < Opening.NONE; s++) {
+        for (int s = 0; s < Opening.names().length; s++) {
+            if (s == Opening.NONE) continue;
             Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Opening o = new Opening();
             o.draw(new Canvas(b), s, 1, from, w, h, icon, 0xFF3366AA, 20, 112, 1);
@@ -311,7 +312,7 @@ public final class HomeTest {
         }
         if (System.getProperty("shots", "").isEmpty()) return;
         open();
-        for (int s = 0; s < Opening.NONE; s++) for (int k = 1; k <= 3; k++) {
+        for (int s = 0; s < Opening.names().length; s++) if (s != Opening.NONE) for (int k = 1; k <= 3; k++) {
             Bitmap b = Bitmap.createBitmap(a.root.getWidth(), a.root.getHeight(), Bitmap.Config.ARGB_8888);
             Canvas x = new Canvas(b);
             Walls.draw(x, b.getWidth(), b.getHeight(), 0);
@@ -413,7 +414,7 @@ public final class HomeTest {
     }
 
     @Test public void settingsOpenOnEveryPage() throws Exception {
-        for (String dark : new String[]{"1", "2"}) for (String p : new String[]{"home", "icons", "motion", "colors", "drawer", "gestures", "more"}) {
+        for (String dark : new String[]{"1", "2"}) for (String p : new String[]{"moods", "home", "icons", "motion", "colors", "drawer", "gestures", "more"}) {
             Prefs.set("dark", Integer.parseInt(dark));
             SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class, new android.content.Intent().putExtra("part", p)).setup().get();
             settle(1200);
@@ -424,11 +425,11 @@ public final class HomeTest {
 
     /** Touche chaque choix de la page : aucun ne doit planter. */
     private static void press(View v) {
-        if (v instanceof TextView && v.isClickable() && v.isAttachedToWindow() && !((TextView) v).getText().toString().matches("Faire.*|Auto|Clair|Sombre")) v.performClick();
+        if (v instanceof TextView && v.isClickable() && v.isAttachedToWindow() && !((TextView) v).getText().toString().matches("Faire.*|Marée|Néon|Bonbon|Verre|Aurore|Encre|Auto|Clair|Sombre")) v.performClick();
         if (v instanceof ViewGroup && !(v instanceof Preview)) {
             List<View> l = new ArrayList<>();
             for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) l.add(((ViewGroup) v).getChildAt(i));
-            if (((ViewGroup) v).getChildCount() > 4 && l.get(0) instanceof TextView && ((TextView) l.get(0)).getText().toString().equals("Accueil")) return;
+            if (((ViewGroup) v).getChildCount() > 4 && l.get(0) instanceof TextView && ((TextView) l.get(0)).getText().toString().equals("Ambiances")) return;
             for (View x : l) press(x);
         }
     }
@@ -442,7 +443,7 @@ public final class HomeTest {
         assertEquals(6, Prefs.i("cols"));
         Prefs.restore(x, new org.json.JSONObject("{\"cols\":0,\"gUp\":99,\"other\":3}"));
         assertEquals(3, Prefs.i("cols"));
-        assertEquals(5, Prefs.i("gUp"));
+        assertEquals(6, Prefs.i("gUp"));
         assertEquals(6, Prefs.i("rows"));
     }
 
@@ -456,6 +457,66 @@ public final class HomeTest {
             while (!s.step(1 / 30f) && n < 200) n++;
             assertTrue(n < 60);
             assertEquals(1, s.value, 0);
+        }
+    }
+
+    /** Les icônes tombent, restent à l'écran sans se chevaucher, puis reviennent exactement à leur place. */
+    @Test public void gravityKeepsIconsOnScreenAndPutsThemBack() throws Exception {
+        open();
+        a.gravity();
+        Falling f = (Falling) a.root.getChildAt(a.root.getChildCount() - 1);
+        settle(500);
+        shot(a.root, "gravite-1");
+        settle(3500);
+        shot(a.root, "gravite-2");
+        assertTrue(f.balls.size() > 8);
+        float low = 0;
+        for (Falling.Ball b : f.balls) {
+            assertTrue(b.x >= 0 && b.x <= 800 && b.y >= 0 && b.y <= 1720);
+            low += b.y - b.y0;
+            for (Falling.Ball o : f.balls) if (o != b) assertTrue(Math.hypot(o.x - b.x, o.y - b.y) > (o.r + b.r) * .8);
+        }
+        assertTrue("elles sont tombées", low > 0);
+        a.onBackPressed();
+        settle(1800);
+        for (Falling.Ball b : f.balls) {
+            assertEquals(0, b.v.getTranslationX(), .01f);
+            assertEquals(0, b.v.getTranslationY(), .01f);
+            assertEquals(0, b.v.getRotation(), .01f);
+        }
+        assertNull(f.getParent());
+    }
+
+    @Test public void removedIconsTurnToDust() throws Exception {
+        open();
+        View v = a.home.view(app(0, 0));
+        int n = a.root.getChildCount();
+        Dust.blow(a.root, Root.picture(v), Ui.inside(v, a.root));
+        settle(380);
+        shot(a.root, "poussiere");
+        assertEquals(n + 1, a.root.getChildCount());
+        settle(1200);
+        assertEquals(n, a.root.getChildCount());
+    }
+
+    @Test public void moodsAndSea() throws Exception {
+        for (int m = 0; m < Moods.count(); m++) {
+            Moods.dress(m);
+            open();
+            Bitmap b = Bitmap.createBitmap(800, 1720, Bitmap.Config.ARGB_8888);
+            Canvas k = new Canvas(b);
+            Sea s = new Sea();
+            s.size(800, 1720, Prefs.i("sea"));
+            s.tilt = m == 0 ? .15f : 0;
+            if (m == 0) s.touch(300, 900);
+            for (int i = 0; i < 25; i++) s.step(1 / 60f, 1);
+            s.draw(k);
+            a.root.draw(k);
+            assertEquals(255, Color.alpha(b.getPixel(5, 1715)));
+            if (!System.getProperty("shots", "").isEmpty()) try (FileOutputStream o = new FileOutputStream(new File(System.getProperty("shots"), "ambiance-" + m + ".png"))) {
+                b.compress(Bitmap.CompressFormat.PNG, 100, o);
+            }
+            c.pause().stop().destroy();
         }
     }
 }

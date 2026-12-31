@@ -32,6 +32,7 @@ final class Workspace extends ViewGroup {
         void edit();
         boolean editing();
         void page(int page);
+        void splash(float x, float y, float power);
     }
 
     static final int NONE = 0, SIDE = 1, UP = 2, DOWN = 3, PINCH = 4;
@@ -69,6 +70,7 @@ final class Workspace extends ViewGroup {
 
             @Override public boolean onSingleTapUp(MotionEvent e) {
                 if (host.editing()) host.edit();
+                else host.splash(e.getX(), e.getY(), .45f);
                 return true;
             }
 
@@ -93,6 +95,11 @@ final class Workspace extends ViewGroup {
 
             @Override public boolean onScale(ScaleGestureDetector d) {
                 sum *= d.getScaleFactor();
+                if (sum > 1.25f && mode != PINCH) {
+                    mode = PINCH;
+                    scroll.to(target());
+                    host.gesture(Prefs.i("gSpread"));
+                }
                 if (sum < .82f && mode != PINCH) {
                     mode = PINCH;
                     scroll.to(target());

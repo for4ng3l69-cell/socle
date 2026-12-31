@@ -16,6 +16,7 @@ import android.widget.TextView;
 @SuppressLint("ViewConstructor")
 final class Root extends FrameLayout {
     interface Host {
+        void landed(float x, float y);
         /** Le doigt est parti avec l'élément : fermer menu, tiroir et dossier. */
         void lifted(Drag d);
         void dropped(Drag d);
@@ -135,7 +136,7 @@ final class Root extends FrameLayout {
         move();
     }
 
-    private static Bitmap picture(View v) {
+    static Bitmap picture(View v) {
         if (v instanceof TileView) return ((TileView) v).picture();
         Bitmap b = Bitmap.createBitmap(Math.max(1, v.getWidth()), Math.max(1, v.getHeight()), Bitmap.Config.ARGB_8888);
         v.draw(new android.graphics.Canvas(b));
@@ -244,7 +245,9 @@ final class Root extends FrameLayout {
         if (gone) {
             ImageView g = ghost;
             ghost = null;
-            g.animate().scaleX(0).scaleY(0).alpha(0).setDuration(Ui.time(200)).withEndAction(() -> removeView(g));
+            Bitmap b = ((android.graphics.drawable.BitmapDrawable) g.getDrawable()).getBitmap();
+            Dust.blow(this, b, new RectF(g.getTranslationX(), g.getTranslationY(), g.getTranslationX() + g.getWidth(), g.getTranslationY() + g.getHeight()));
+            removeView(g);
             host.removed(d);
         } else host.dropped(d);
     }
@@ -278,6 +281,7 @@ final class Root extends FrameLayout {
                     .setDuration(Ui.time(240)).setInterpolator(Ui.TIDE).withEndAction(() -> {
                         to.setVisibility(VISIBLE);
                         removeView(g);
+                        host.landed(r.centerX(), r.centerY());
                     });
         });
     }

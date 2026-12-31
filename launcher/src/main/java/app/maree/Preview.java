@@ -56,7 +56,7 @@ final class Preview extends FrameLayout {
 
     Preview(Context c) {
         super(c);
-        wall = Walls.bitmap(Ui.px(170), Ui.px(330), 0);
+        wall = Walls.bitmap(Ui.px(170), Ui.px(330), Prefs.i("sea"));
         one = new Page(0);
         two = new Page(5);
         addView(one, new LayoutParams(-1, -1));

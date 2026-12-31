@@ -65,6 +65,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     private LinearLayout bar;
     private Popup popup;
     private TileView gone;
+    private Falling gravity;
+    private int blurred;
     private Sheet sheet;
     private boolean editing, resumed, stopped, left, aside, ready;
     private int seen, top, bottom;
@@ -99,7 +101,11 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     };
 
     private final BroadcastReceiver unlock = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { if (resumed && !cover.shown() && !drawer.shown()) home.enter(); }
+        @Override public void onReceive(Context c, Intent i) { 
+            if (!resumed || cover.shown() || drawer.shown() || gravity != null) return;
+            home.enter();
+            splash(home.getWidth() / 2f, home.getHeight(), 1);
+        }
     };
 
     @Override protected void onCreate(Bundle b) {
@@ -183,6 +189,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         stopped = true;
         root.removeCallbacks(late);
         root.cancel();
+        if (gravity != null) gravity.finish(false);
+        Ripple.stop();
         if (popup != null) popup.close();
         // On ne voit plus l'accueil : tout se range sans animation.
         drawer.drop();
@@ -205,6 +213,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         if (left) back();
         else if (stopped && ready && !cover.shown()) home.enter();
         left = stopped = false;
+        stir();
     }
 
     @Override protected void onPause() {
@@ -240,7 +249,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
 
     /** Ferme ce qui est ouvert ; faux si rien ne l'était. */
     private boolean close() {
-        if (popup != null) popup.close();
+        if (gravity != null) gravity.finish(true);
+        else if (popup != null) popup.close();
         else if (sheet != null && sheet.getParent() != null) sheet.close();
         else if (folder.shown()) folder.close(true);
         else if (drawer.shown()) drawer.hide();
@@ -343,6 +353,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     /** Un réglage a changé : tout se remet en place. */
     private void renew() {
         seen = Prefs.version;
+        if (gravity != null) gravity.finish(false);
         board = read();
         home.clear();
         dress();
@@ -527,7 +538,39 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         }
         away(null, null);
         RectF to = cover.app == null ? null : find(cover.app);
-        cover.close(to, to == null ? 0 : round(to), () -> away(null, null));
+        cover.close(to, to == null ? 0 : round(to), () -> {
+            away(null, null);
+            // L'icône retombe dans l'eau.
+            if (to != null) splash(to.centerX(), to.centerY(), .8f);
+        });
+    }
+
+    /** Une onde sur l'accueil, et sur le fond d'écran s'il est vivant. */
+    @Override public void splash(float x, float y, float power) {
+        Ripple.go(home, x, y, power);
+        try {
+            if (root.getWindowToken() != null) WallpaperManager.getInstance(this).sendWallpaperCommand(root.getWindowToken(), WallpaperManager.COMMAND_TAP, Math.round(x), Math.round(y), 0, null);
+        } catch (RuntimeException e) {
+            // Fond d'écran qui ne répond pas aux gestes
+        }
+    }
+
+    @Override public void landed(float x, float y) { splash(x, y, .5f); }
+
+    void gravity() {
+        if (gravity != null || !ready || !Ui.motion() || editing || drawer.shown() || folder.shown()) return;
+        Ripple.stop();
+        gravity = new Falling(this, home, top, bottom, () -> {
+            Falling g = gravity;
+            gravity = null;
+            root.post(() -> root.removeView(g));
+        });
+        root.addView(gravity, new FrameLayout.LayoutParams(-1, -1));
+        say(Ui.t("Penche le téléphone, pousse les icônes, touche pour ranger", "Tilt the phone, push the icons, tap to tidy up"));
+    }
+
+    private void stir() {
+        if (board != null) for (Item i : board.items) if (i.type == Item.CLOCK && home.view(i) != null) ((ClockView) home.view(i)).stir();
     }
 
     private void away(TileView t, App a) {
@@ -583,6 +626,20 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         // Rien à dessiner sous un tiroir ou une couverture pleine.
         home.setVisibility(drawerAt > .98f || coverAt > .995f ? View.INVISIBLE : View.VISIBLE);
         bars();
+        blur(Math.max(drawerAt, folderAt));
+    }
+
+    /** Floute le fond d'écran derrière le tiroir et les dossiers. Par paliers : chaque changement coûte une mise en page. */
+    private void blur(float t) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        int step = Ui.blurs(this) ? Math.round(Ui.clamp(t) * 4) : 0;
+        if (step == blurred) return;
+        blurred = step;
+        WindowManager.LayoutParams l = getWindow().getAttributes();
+        l.setBlurBehindRadius(Ui.px(9) * step);
+        if (step > 0) l.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+        else l.flags &= ~WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+        getWindow().setAttributes(l);
     }
 
     @Override public void renamed() {
@@ -616,7 +673,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
 
     static String[] gestures() {
         return new String[]{Ui.t("Rien", "Nothing"), Ui.t("Tiroir", "App drawer"), Ui.t("Recherche", "Search"), Ui.t("Notifications", "Notifications"),
-                Ui.t("Organiser", "Edit home"), Ui.t("Réglages de Marée", "Marée settings")};
+                Ui.t("Organiser", "Edit home"), Ui.t("Réglages de Marée", "Marée settings"), Ui.t("Gravité", "Gravity")};
     }
 
     @Override public void gesture(int action) {
@@ -627,6 +684,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             case 3: shade(); break;
             case 4: if (!editing) edit(); break;
             case 5: settings(null); break;
+            case 6: gravity(); break;
             default:
         }
     }
@@ -696,10 +754,38 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         return sheet;
     }
 
+    /** Ouvre l'aperçu d'Android pour le fond vivant : lui seul peut le poser. */
+    static void living(Activity a) {
+        try {
+            a.startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    new android.content.ComponentName(a, SeaWallpaper.class)));
+        } catch (RuntimeException e) {
+            Toast.makeText(a, Ui.t("Ton téléphone n'accepte pas les fonds vivants", "Your phone doesn't support live wallpapers"), Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void walls() {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(Ui.px(16), 0, Ui.px(16), Ui.px(8));
         Sheet[] s = new Sheet[1];
+        TextView sea = new TextView(this);
+        sea.setText(Ui.t("Marée\nvivante", "Living\ntide"));
+        sea.setGravity(Gravity.CENTER);
+        sea.setTextColor(Color.WHITE);
+        sea.setTypeface(android.graphics.Typeface.create("sans-serif-black", 0));
+        sea.setTextSize(17);
+        sea.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), Walls.bitmap(Ui.px(120), Ui.px(208), Prefs.i("sea"))));
+        sea.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(22)); }
+        });
+        sea.setClipToOutline(true);
+        sea.setOnClickListener(v -> {
+            s[0].close();
+            living(this);
+        });
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(Ui.px(120), Ui.px(208));
+        q.setMargins(Ui.px(8), 0, Ui.px(8), 0);
+        l.addView(sea, q);
         for (int n = 0; n < Walls.SETS.length; n++) {
             int which = n;
             ImageView i = new ImageView(this);
@@ -709,6 +795,13 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             i.setClipToOutline(true);
             i.setOnClickListener(v -> {
                 s[0].close();
+                Prefs.set("sea", which);
+                if (SeaWallpaper.active(this)) {
+                    // La mer garde la main et change seulement de couleurs.
+                    SeaWallpaper.refresh();
+                    renew();
+                    return;
+                }
                 Walls.apply(this, which, ok -> {
                     if (!ok) say(Ui.t("Ton téléphone a refusé ce fond d'écran", "Your phone refused this wallpaper"));
                     Prefs.version++;
@@ -861,6 +954,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             size(p, i, Ui.t("Moins haut", "Shorter"), 0, -1);
         }
         if (onHome) p.add(icon(R.drawable.ic_close), Ui.t("Retirer de l'accueil", "Remove from home"), false, () -> {
+            Dust.blow(root, Root.picture(v), Ui.inside(v, root));
             drop(i);
             change();
         });

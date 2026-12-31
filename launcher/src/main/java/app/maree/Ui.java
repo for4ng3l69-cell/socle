@@ -67,6 +67,11 @@ final class Ui {
 
     static int alpha(int color, float a) { return (color & 0xFFFFFF) | Math.round(clamp(a) * 255) << 24; }
 
+    /** Vrai si le téléphone sait flouter ce qui est derrière l'accueil. */
+    static boolean blurs(Context c) {
+        return Build.VERSION.SDK_INT >= 31 && Prefs.on("blur") && c.getSystemService(android.view.WindowManager.class).isCrossWindowBlurEnabled();
+    }
+
     static int blend(int a, int b, float t) {
         return Color.argb(Math.round(mix(Color.alpha(a), Color.alpha(b), t)), Math.round(mix(Color.red(a), Color.red(b), t)),
                 Math.round(mix(Color.green(a), Color.green(b), t)), Math.round(mix(Color.blue(a), Color.blue(b), t)));

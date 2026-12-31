@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Marée</string>
+    <string name="sea_name">Marée vivante</string>
     <color name="icon_bg">#0B7A75</color>
     <style name="Home" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowShowWallpaper">true</item>
