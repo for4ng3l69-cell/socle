@@ -27,9 +27,10 @@ final class TileView extends View {
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF(), slot = new RectF();
     private final Spring press = new Spring(700, true, .002f, v -> {
-        setScaleX(1 - .13f * v);
-        setScaleY(1 - .13f * v);
+        scale();
     });
+    /** Taille voulue par la vue qui nous porte, à laquelle s'ajoute l'enfoncement sous le doigt. */
+    float base = 1;
     private final Spring hold = new Spring(500, true, .003f, v -> {
         hug = v;
         invalidate();
@@ -44,6 +45,18 @@ final class TileView extends View {
         setLongClickable(true);
         setHapticFeedbackEnabled(true);
         text.setTextAlign(Paint.Align.CENTER);
+    }
+
+    void base(float s) {
+        if (base == s) return;
+        base = s;
+        scale();
+    }
+
+    private void scale() {
+        float s = base * (1 - .13f * press.value);
+        setScaleX(s);
+        setScaleY(s);
     }
 
     App app() { return Apps.by.get(item.key); }

@@ -12,6 +12,7 @@ Un lanceur Android léger, très animé et très personnalisable, inspiré de Co
 - **Spirale** : un nouveau fond d'écran arrive en lames courbes derrière les icônes.
 - **Panneau du bord** : tire la languette, vise une appli, relâche. Elle s'ouvre en fenêtre flottante si le téléphone accepte les fenêtres libres, sinon en plein écran.
 - **Verre** : reflets et bords lumineux sur le dock, les dossiers et les cartes.
+- **Trois tiroirs** : *Galaxie* (un nid d'abeille qu'on pousse dans tous les sens, les applis préférées au centre), *Thèmes* (rangement automatique, cartes qui se déplient) et *Grille* (bords courbés, alphabet qui éclaire les applis d'une lettre).
 - **11 ouvertures** (Déploiement, Marée, Cercle, Mosaïque, Volte, Portes, Envol, Encre, Portail, Stores, Spirale), **8 passages de page** (Glisse, Vague, Cube, Carrousel, Pile, Zoom, Volte, Éventail) et **3 arrivées d'icônes**, avec vitesse et rebond réglables.
 - **Grands dossiers** 2 × 2 dont les applis s'ouvrent directement, tiroir qui suit le doigt, recherche sans accents, alphabet en vague.
 - **Icônes** : 7 formes, arrondi et taille au choix, 4 styles, packs d'icônes, pastilles de notification.
@@ -29,6 +30,7 @@ Un lanceur Android léger, très animé et très personnalisable, inspiré de Co
 | `Sea`, `SeaWallpaper` | Le fond d'écran vivant |
 | `Ripple`, `Dust`, `Falling` | Ondes, poussière, gravité |
 | `Swirl`, `Glass`, `SidePanel` | Spirale, verre, panneau du bord |
+| `Drawer`, `Galaxy`, `Themes`, `Tabs` | Le tiroir et ses vues |
 | `Moods` | Les ambiances |
 | `Spring` | Les ressorts : un mouvement s'interrompt et repart sans à-coup |
 | `Icons`, `Apps` | Tout ce qui est lent, hors du fil principal |

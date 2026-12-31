@@ -46,6 +46,7 @@ final class Letters extends View {
             bulge.to(1);
         } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
             now = -1;
+            pick.accept((char) 0);
             bulge.to(0);
             return true;
         }

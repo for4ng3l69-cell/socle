@@ -33,7 +33,7 @@ final class Prefs {
             // Couleurs
             "accent 0", "dark 0 0 2", "dockStyle 1 0 3", "dockAlpha 22 5 100", "folderAlpha 28 5 100", "indicator 0 0 2",
             // Tiroir
-            "drawerCols 4 3 7", "drawerAlpha 88 0 100", "drawerSort 0 0 2", "suggest 1 0 1", "keyboard 0 0 1", "letters 1 0 1",
+            "drawerView 0 0 2", "drawerCols 4 3 7", "drawerAlpha 40 0 100", "drawerSort 0 0 2", "suggest 1 0 1", "keyboard 0 0 1", "letters 1 0 1",
             // Gestes
             "gUp 1 0 6", "gDown 2 0 6", "gTap 5 0 6", "gPinch 4 0 6", "gSpread 6 0 6",
             // Horloge

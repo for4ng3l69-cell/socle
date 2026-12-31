@@ -447,6 +447,9 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         t.refresh();
     }
 
+    /** Le tiroir a noté un choix lui-même : rien à remettre en place. */
+    @Override public void noted() { seen = Prefs.version; }
+
     /** Tuiles du tiroir et des dossiers. */
     @Override public void bind(TileView v) { bind(v, null); }
 

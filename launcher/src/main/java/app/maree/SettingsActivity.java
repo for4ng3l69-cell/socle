@@ -322,7 +322,9 @@ public final class SettingsActivity extends Activity {
     }
 
     private void drawer() {
-        card(null);
+        card(Ui.t("Vue", "View"));
+        choice(null, "drawerView", Drawer.views());
+        card(Ui.t("Contenu", "Content"));
         slider(Ui.t("Colonnes", "Columns"), "drawerCols", 3, 7, "");
         choice(Ui.t("Ordre", "Order"), "drawerSort", "A–Z", Ui.t("Les plus ouvertes", "Most opened"), Ui.t("Les plus récentes", "Newest"));
         toggle(Ui.t("Applis favorites en haut", "Favourite apps on top"), Ui.t("Celles que tu ouvres le plus. Ce compte reste sur ton téléphone.", "The ones you open most. This stays on your phone."), "suggest");
@@ -370,7 +372,7 @@ public final class SettingsActivity extends Activity {
             Prefs.version++;
         }));
         card(Ui.t("À propos", "About"));
-        row("Marée 2.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
+        row("Marée 3.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
         if (isDefault()) row(Ui.t("Changer d'accueil", "Change home app"), null, () -> go(new Intent(Settings.ACTION_HOME_SETTINGS)));
     }
 

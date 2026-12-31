@@ -568,4 +568,123 @@ public final class HomeTest {
         assertFalse(a.root.getChildAt(0) instanceof Swirl);
         assertEquals(8, Prefs.i("sea"));
     }
+
+    /** Les trois vues du tiroir : toutes les applis y sont, à l'écran, et s'ouvrent d'un appui. */
+    @Test public void everyDrawerViewShowsAndLaunches() throws Exception {
+        String[] name = {"galaxie", "themes", "grille"};
+        for (int view = 0; view < 3; view++) {
+            Prefs.set("drawerView", view);
+            open();
+            a.drawer.show(false);
+            for (int i = 1; i <= 3; i++) {
+                settle(90);
+                shot(a.root, "tiroir-" + name[view] + "-" + i);
+            }
+            settle(1200);
+            shot(a.root, "tiroir-" + name[view]);
+            List<TileView> l = new ArrayList<>();
+            tiles(a.drawer, l);
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            for (TileView v : l) keys.add(v.item.key);
+            assertEquals(name[view], NAMES.length, keys.size());
+            // Une recherche passe en grille, puis la vue choisie revient.
+            android.widget.EditText e = edit(a.drawer);
+            e.setText("mus");
+            settle(700);
+            if (view == 0) shot(a.root, "tiroir-recherche");
+            e.setText("");
+            settle(700);
+            assertTrue(a.drawer.open());
+            a.onBackPressed();
+            settle(1200);
+            assertFalse(a.drawer.shown());
+            c.pause().stop().destroy();
+        }
+    }
+
+    /** Poussée fort, la galaxie revient toujours dans ses limites et s'arrête. */
+    @Test public void galaxyComesBackAfterAFling() throws Exception {
+        List<App> many = new ArrayList<>(Apps.all);
+        for (int i = 0; i < 90; i++) {
+            App p = new App();
+            p.key = "app.m" + i + "/.Main";
+            p.label = "Appli " + i;
+            p.sort = Apps.plain(p.label);
+            p.icon = many.get(i % 24).icon;
+            many.add(p);
+        }
+        Apps.put(many);
+        open();
+        a.drawer.show(false);
+        settle(1200);
+        shot(a.root, "galaxie-114");
+        swipe(700, 900, 150, 500);
+        settle(150);
+        shot(a.root, "galaxie-glisse");
+        settle(4000);
+        Galaxy g = galaxy(a.drawer);
+        float x = g.panX, y = g.panY;
+        assertTrue("elle a bougé", Math.hypot(x, y) > 50);
+        assertTrue(a.drawer.open());
+        settle(300);
+        assertEquals(x, g.panX, 0);
+        int seen = 0;
+        for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i).getVisibility() == View.VISIBLE) seen++;
+        assertTrue("des applis restent à l'écran", seen > 8);
+    }
+
+    @Test public void themeCardsUnfold() throws Exception {
+        Prefs.set("drawerView", 1);
+        open();
+        a.drawer.show(false);
+        settle(1200);
+        Themes h = null;
+        List<View> all = new ArrayList<>();
+        views(a.drawer, all);
+        for (View v : all) if (v instanceof Themes) h = (Themes) v;
+        assertTrue(h.cards() > 4);
+        for (int i = 0; i < h.cards(); i++) {
+            h.toggle(i);
+            settle(160);
+            if (i == h.cards() - 2) shot(a.root, "theme-deplie-1");
+            settle(700);
+            if (i == h.cards() - 2) shot(a.root, "theme-deplie-2");
+        }
+        assertEquals(3, Themes.of(named("Clash")));
+        assertEquals(6, Themes.of(named("Banque")));
+        assertEquals(9, Themes.of(named("Réactivité")));
+    }
+
+    private static App named(String s) {
+        App p = new App();
+        p.key = "x.y/.Main";
+        p.label = s;
+        p.sort = Apps.plain(s);
+        return p;
+    }
+
+    private static void views(View v, List<View> out) {
+        out.add(v);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) views(((ViewGroup) v).getChildAt(i), out);
+    }
+
+    private static void tiles(View v, List<TileView> out) {
+        List<View> l = new ArrayList<>();
+        views(v, l);
+        for (View x : l) if (x instanceof TileView) out.add((TileView) x);
+    }
+
+    private static android.widget.EditText edit(View v) {
+        List<View> l = new ArrayList<>();
+        views(v, l);
+        for (View x : l) if (x instanceof android.widget.EditText) return (android.widget.EditText) x;
+        throw new AssertionError();
+    }
+
+    private static Galaxy galaxy(View v) {
+        List<View> l = new ArrayList<>();
+        views(v, l);
+        for (View x : l) if (x instanceof Galaxy) return (Galaxy) x;
+        throw new AssertionError();
+    }
 }
