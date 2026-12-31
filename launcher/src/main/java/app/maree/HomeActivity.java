@@ -66,7 +66,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     private Popup popup;
     private TileView gone;
     private Sheet sheet;
-    private boolean editing, resumed, stopped, left, ready;
+    private boolean editing, resumed, stopped, left, aside, ready;
     private int seen, top, bottom;
     private float drawerAt, folderAt, coverAt;
     private AppWidgetHost widgets;
@@ -105,6 +105,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Apps.open(this);
+        WidgetBox.frozen = false;
         launcher = getSystemService(LauncherApps.class);
         manager = AppWidgetManager.getInstance(this);
         widgets = new AppWidgetHost(getApplicationContext(), HOST);
@@ -196,6 +197,11 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        if (aside && stopped) {
+            cover.step(false);
+            left = true;
+        } else if (aside) cover.drop();
+        aside = false;
         if (left) back();
         else if (stopped && ready && !cover.shown()) home.enter();
         left = stopped = false;
@@ -204,7 +210,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     @Override protected void onPause() {
         super.onPause();
         resumed = false;
-        left = cover.shown();
+        left = cover.shown() && !aside;
         cover.rest();
     }
 
@@ -220,6 +226,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        // Jour ou nuit : les applis changent aussi de couleur de démarrage.
+        for (App a : Apps.all) a.splash = 0;
         Prefs.version++;
         if (!stopped) renew();
     }
@@ -465,13 +473,15 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             starter.post(() -> start(a, bounds));
             root.postDelayed(late, PATIENCE);
         });
+        // Sur le fil des ouvertures : prioritaire, et terminé avant que l'appli ne démarre.
+        if (want == 0 && a.splash == 0) starter.post(() -> {
+            int c = Apps.splash(this, a);
+            Apps.main.post(() -> { if (cover.app == a) cover.color(c); });
+        });
         Apps.work.execute(() -> {
-            if (a.splash == 0) a.splash = Icons.splash(this, a);
             Bitmap big = Icons.large(this, a, Math.round(CoverView.big()));
             Apps.main.post(() -> {
-                if (cover.app != a) return;
-                if (want == 0) cover.color(a.splash);
-                cover.icon(big);
+                if (cover.app == a) cover.icon(big);
             });
         });
     }
@@ -494,8 +504,15 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     /** L'appli n'est jamais apparue : on rend la main au lieu de laisser l'écran couvert. */
     private void late() {
         if (stopped || !cover.shown()) return;
+        if (!resumed) {
+            // Quelque chose est devant : une petite fenêtre, ou une appli très lente qui se fermera ici plus tard.
+            away(null, null);
+            cover.step(true);
+            aside = true;
+            return;
+        }
         String name = cover.app == null ? "" : cover.app.label;
-        if (resumed) say(Ui.t(name + " ne répond pas", name + " isn't responding"));
+        say(Ui.t(name + " ne répond pas", name + " isn't responding"));
         back();
     }
 
@@ -609,7 +626,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             case 2: drawer.show(true); break;
             case 3: shade(); break;
             case 4: if (!editing) edit(); break;
-            case 5: startActivity(new Intent(this, SettingsActivity.class)); break;
+            case 5: settings(null); break;
             default:
         }
     }
@@ -651,7 +668,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
     }
 
-    private void settings(String part) { startActivity(new Intent(this, SettingsActivity.class).putExtra("part", part)); }
+    private void settings(String part) { startActivity(new Intent(this, SettingsActivity.class).putExtra("part", part).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
 
     /** Entre ou sort du mode organisation. */
     @Override public void edit() {

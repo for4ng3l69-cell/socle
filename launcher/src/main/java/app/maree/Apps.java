@@ -124,6 +124,27 @@ final class Apps {
                 }, 32);
             });
         });
+        // Une fois les icônes prêtes : toutes les ouvertures connaîtront leur couleur d'avance.
+        for (App a : all) work.execute(() -> { if (mine == look) splash(c, a); });
+    }
+
+    /** Couleur de démarrage de l'appli, gardée d'une fois sur l'autre tant qu'elle n'est pas mise à jour. */
+    static int splash(Context c, App a) {
+        if (a.splash != 0 || a.info == null) return a.splash;
+        SharedPreferences p = c.getSharedPreferences("splash", Context.MODE_PRIVATE);
+        long made;
+        try {
+            made = c.getPackageManager().getPackageInfo(a.pkg(), 0).lastUpdateTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            made = 0;
+        }
+        String now = made + (Ui.dark(c) ? "n" : "j"), was = p.getString(a.key, "");
+        if (was.startsWith(now + ":")) a.splash = Integer.parseInt(was.substring(now.length() + 1));
+        else {
+            a.splash = Icons.splash(c, a);
+            p.edit().putString(a.key, now + ":" + a.splash).apply();
+        }
+        return a.splash;
     }
 
     static String plain(String s) {

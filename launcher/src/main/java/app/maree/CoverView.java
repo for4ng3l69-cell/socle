@@ -41,7 +41,8 @@ final class CoverView extends View {
 
     boolean shown() { return getVisibility() == VISIBLE; }
 
-    static float big() { return Ui.dp(112); }
+    /** Taille de l'icône sur l'écran de démarrage d'Android. */
+    static float big() { return Ui.dp(160); }
 
     /** Vrai tant que l'écran est couvert : rien ne se touche dessous. */
     @SuppressLint("ClickableViewAccessibility")
@@ -96,6 +97,13 @@ final class CoverView extends View {
         }
         if (style == Opening.NONE) style = Opening.GROW;
         play(0, Ui.time(style == Opening.GROW ? 440 : 480), 2);
+    }
+
+    /** Se retire sans rien oublier : l'écran d'une appli lente est peut-être déjà devant. */
+    void step(boolean aside) {
+        if (app == null) return;
+        setVisibility(aside ? GONE : VISIBLE);
+        watcher.depth(aside ? 0 : t);
     }
 
     /** Tout de suite, sans animation. */

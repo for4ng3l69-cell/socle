@@ -213,7 +213,7 @@ final class TileView extends View {
         text.setTextSize(Ui.dp(Prefs.i("labelSize")));
         text.setColor(ink);
         // Ombre légère : le nom reste lisible sur n'importe quel fond d'écran.
-        if (ink == 0xFFFFFFFF) text.setShadowLayer(Ui.dp(2), 0, Ui.dp(.7f), 0x66000000);
+        if (ink == 0xFFFFFFFF) text.setShadowLayer(Ui.dp(3), 0, Ui.dp(.8f), 0xA6000000);
         else text.clearShadowLayer();
         String now = name();
         int room = getWidth() - Ui.px(6);

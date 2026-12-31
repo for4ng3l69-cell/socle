@@ -349,6 +349,31 @@ public final class HomeTest {
         assertEquals(1, n[0]);
     }
 
+    /** Une appli plus lente que le délai de sécurité se referme quand même dans son icône. */
+    @Test public void slowAppsStillFoldBack() throws Exception {
+        for (boolean dialog : new boolean[]{false, true}) {
+            open();
+            TileView v = (TileView) a.home.view(app(0, 0));
+            App slow = v.app();
+            java.lang.reflect.Method late = HomeActivity.class.getDeclaredMethod("late");
+            late.setAccessible(true);
+            a.cover.open(slow, Ui.inside(v, v.iconBox(), a.root), 20, 0xFF112233, slow.icon, () -> { });
+            settle(900);
+            c.pause();
+            late.invoke(a);
+            assertFalse(a.cover.shown());
+            assertEquals(View.VISIBLE, a.home.getVisibility());
+            if (!dialog) c.stop().restart().start();
+            c.resume();
+            assertEquals("fermeture seulement si l'appli a vraiment pris l'écran", !dialog, a.cover.shown());
+            settle(1200);
+            assertFalse(a.cover.shown());
+            assertNull(a.cover.app);
+            assertEquals(1, a.home.getScaleX(), .001f);
+            c.pause().stop().destroy();
+        }
+    }
+
     @Test public void searchForgivesAccentsAndHidesHiddenApps() throws Exception {
         open();
         assertEquals("Météo", Apps.find("mete").get(0).label);

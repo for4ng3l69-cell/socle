@@ -268,7 +268,16 @@ final class Icons {
             if (d == null) return fallback;
             int color;
             if (d instanceof ColorDrawable) color = ((ColorDrawable) d).getColor();
-            else color = plain(d, 8).getPixel(4, 1);
+            else {
+                // Fond composé, souvent un logo centré : à sa vraie taille, la couleur se lit loin du centre.
+                android.util.DisplayMetrics m = c.getResources().getDisplayMetrics();
+                Bitmap b = Bitmap.createBitmap(45, 90, Bitmap.Config.ARGB_8888);
+                Canvas k = new Canvas(b);
+                k.scale(45f / m.widthPixels, 90f / m.heightPixels);
+                d.setBounds(0, 0, m.widthPixels, m.heightPixels);
+                d.draw(k);
+                color = b.getPixel(10, 16);
+            }
             return Color.alpha(color) == 255 ? color : fallback;
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             return a.color;
