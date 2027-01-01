@@ -1,0 +1,26 @@
+# Multiboot
+
+An Android home screen that looks and works like a Linux desktop, with several to choose from. You switch between them from a boot menu.
+
+<p align="center"><img src="../docs/multiboot.png" alt="The boot menu, then the Ubuntu, Arch, Kali, Debian, Fedora and Mint desktops" width="100%"></p>
+<p align="center"><sub>Screenshots use sample apps.</sub></p>
+
+| System | Desktop |
+| --- | --- |
+| Ubuntu | GNOME, dock on the left |
+| Arch Linux | Tiled windows: a terminal and an app finder |
+| Kali Linux | Xfce: top panel, menu with categories, desktop icons |
+| Debian | Plasma: floating panel, large clock |
+| Fedora | GNOME, dock at the bottom |
+| Linux Mint | Cinnamon: bottom panel, menu with categories |
+
+- **Switch system**: long-press the desktop, or type `reboot` in the terminal.
+- **Favorites**: long-press an app. They are shared by all the desktops.
+- **Terminal**: opens apps by name, and runs everything else in Android's own shell. Each system has its prompt and its package commands: `pacman -S firefox` searches your app store.
+- **No Internet permission**: the app sees what is installed, and can't send it anywhere.
+
+Multiboot changes the home screen, not the phone: Android is still underneath, and no Linux distribution is installed. Android widgets are not supported.
+
+Android 8 or later. Build with `gradle :launcher:assembleRelease`; the signing files are the same as Socle's.
+
+Fonts: [Ubuntu](https://design.ubuntu.com/font) (UFL), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Cantarell](https://gitlab.gnome.org/GNOME/cantarell-fonts) (OFL). Independent project, not affiliated with these distributions. Their names belong to their owners.

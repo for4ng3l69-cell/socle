@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="d_ubuntu">GNOME, dock à gauche</string>
+    <string name="d_arch">fenêtres en mosaïque et terminal</string>
+    <string name="d_kali">Xfce, icônes sur le bureau</string>
+    <string name="d_debian">Plasma, barre flottante</string>
+    <string name="d_fedora">GNOME, dock en bas</string>
+    <string name="d_mint">Cinnamon, menu en bas</string>
+    <string name="grub_title">Multiboot  version %s</string>
+    <string name="grub_help">Touche un système pour le démarrer. Pour revenir ici, fais un appui long sur le bureau, ou touche le logo sous Arch.</string>
+    <string name="grub_default">Définir comme écran d\'accueil</string>
+    <string name="grub_android">Réglages Android</string>
+    <string name="activities">Activités</string>
+    <string name="search">Rechercher</string>
+    <string name="no_app">Aucune appli ne correspond</string>
+    <string name="terminal">Terminal</string>
+    <string name="all_apps">Afficher les applis</string>
+    <string name="menu">Menu</string>
+    <string name="close">Fermer</string>
+    <string name="change">Changer de système</string>
+    <string name="pin">Ajouter aux favoris</string>
+    <string name="unpin">Retirer des favoris</string>
+    <string name="info">Infos de l\'appli</string>
+    <string name="uninstall">Désinstaller</string>
+    <string name="cant_open">Impossible d\'ouvrir cette appli</string>
+    <string name="c_fav">Favoris</string>
+    <string name="c_all">Toutes</string>
+    <string name="c_net">Internet</string>
+    <string name="c_media">Multimédia</string>
+    <string name="c_games">Jeux</string>
+    <string name="c_office">Bureau</string>
+    <string name="c_system">Système</string>
+    <string name="c_other">Autres</string>
+    <string name="workspace">Espace %d</string>
+    <string name="battery">Batterie %d %%. Ouvrir les notifications</string>
+    <string name="percent">%1$d %%</string>
+    <string name="t_hint">Tape help pour voir les commandes.</string>
+    <string name="t_help">"open APPLI    ouvrir une appli (son nom seul marche aussi)\napps [TEXTE]  lister tes applis\n%1$s   chercher une appli dans le store\n%2$s   désinstaller une appli\nfastfetch     infos sur ce téléphone\nreboot        changer de système\nclear, exit\n\nLe reste passe par le shell d\'Android : ls, cd, cat, ps, df, getprop…\nIl n\'y a ni accès root ni vrai %3$s derrière."</string>
+    <string name="t_no_app">%s : aucune appli de ce nom</string>
+    <string name="t_missing">%s : commande introuvable</string>
+    <string name="t_no_dir">cd : %s : dossier introuvable ou accès refusé</string>
+    <string name="t_no_root">sudo : pas d\'accès root sur ce téléphone, lancé sans</string>
+    <string name="t_usage">utilisation : %s</string>
+    <string name="t_stopped">arrêté</string>
+</resources>

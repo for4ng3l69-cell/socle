@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Multiboot</string>
+    <string name="d_ubuntu">GNOME, dock on the left</string>
+    <string name="d_arch">tiled windows and terminal</string>
+    <string name="d_kali">Xfce, desktop icons</string>
+    <string name="d_debian">Plasma, floating panel</string>
+    <string name="d_fedora">GNOME, dock at the bottom</string>
+    <string name="d_mint">Cinnamon, menu at the bottom</string>
+    <string name="grub_title">Multiboot  version %s</string>
+    <string name="grub_help">Tap a system to start it. Come back here any time by long-pressing the desktop, or from the logo on Arch.</string>
+    <string name="grub_default">Set as home screen</string>
+    <string name="grub_android">Android settings</string>
+    <string name="activities">Activities</string>
+    <string name="search">Type to search</string>
+    <string name="no_app">No app matches</string>
+    <string name="terminal">Terminal</string>
+    <string name="all_apps">Show apps</string>
+    <string name="menu">Menu</string>
+    <string name="close">Close</string>
+    <string name="change">Change system</string>
+    <string name="pin">Pin to favorites</string>
+    <string name="unpin">Remove from favorites</string>
+    <string name="info">App info</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="cant_open">Couldn\'t open this app</string>
+    <string name="c_fav">Favorites</string>
+    <string name="c_all">All</string>
+    <string name="c_net">Internet</string>
+    <string name="c_media">Multimedia</string>
+    <string name="c_games">Games</string>
+    <string name="c_office">Office</string>
+    <string name="c_system">System</string>
+    <string name="c_other">Other</string>
+    <string name="workspace">Workspace %d</string>
+    <string name="battery">Battery %d%%. Open notifications</string>
+    <string name="percent">%d%%</string>
+    <string name="t_hint">Type help to see the commands.</string>
+    <string name="t_help">"open APP      open an app (its name alone works too)\napps [TEXT]   list your apps\n%1$s   find an app in the store\n%2$s   uninstall an app\nfastfetch     about this phone\nreboot        change system\nclear, exit\n\nEverything else runs in Android\'s own shell: ls, cd, cat, ps, df, getprop…\nThere is no root access and no real %3$s underneath."</string>
+    <string name="t_no_app">%s: no app with that name</string>
+    <string name="t_missing">%s: command not found</string>
+    <string name="t_no_dir">cd: %s: no such directory, or access denied</string>
+    <string name="t_no_root">sudo: no root access on this phone, running without it</string>
+    <string name="t_usage">usage: %s</string>
+    <string name="t_stopped">stopped</string>
+</resources>
