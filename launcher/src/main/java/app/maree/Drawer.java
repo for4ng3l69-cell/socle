@@ -328,13 +328,14 @@ final class Drawer extends FrameLayout {
     void hide() { hide(p.speed); }
 
     private void hide(float v) {
-        if (!shown()) return;
+        // La vue compte, pas la position : ramené tout en bas par le doigt, le tiroir est invisible mais encore posé sur l'accueil.
+        if (getVisibility() != VISIBLE) return;
         quiet();
         p.to(0, v, this::gone);
     }
 
     void drop() {
-        if (!shown()) return;
+        if (getVisibility() != VISIBLE) return;
         quiet();
         p.set(0);
         gone();

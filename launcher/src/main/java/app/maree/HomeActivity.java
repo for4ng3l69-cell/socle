@@ -245,6 +245,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             return;
         }
         if (!Intent.ACTION_MAIN.equals(i.getAction())) return;
+        // Sécurité : rien d'invisible ne reste devant l'accueil.
+        if (!drawer.shown()) drawer.drop();
         // Bouton accueil alors qu'on y est déjà : retour à la première page.
         if (!stopped && !cover.shown()) {
             boolean busy = close();

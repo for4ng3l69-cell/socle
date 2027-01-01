@@ -570,6 +570,46 @@ public final class HomeTest {
         }
     }
 
+    /** Un tiroir ramené tout en bas avec le doigt ne doit pas rester, invisible, à avaler les touches. */
+    @Test public void drawerNeverStaysInvisibleOnTop() throws Exception {
+        for (int view = 0; view < 3; view++) {
+            Prefs.set("drawerView", view);
+            open();
+            int h = a.root.getHeight(), x = a.root.getWidth() / 2;
+            // À peine ouvert, puis ramené sous le point de départ.
+            touch(MotionEvent.ACTION_DOWN, x, h * .5f);
+            for (float y : new float[]{.45f, .4f, .45f, .5f, .55f, .6f}) {
+                settle(16);
+                touch(MotionEvent.ACTION_MOVE, x, h * y);
+            }
+            settle(200);
+            touch(MotionEvent.ACTION_MOVE, x, h * .6f);
+            touch(MotionEvent.ACTION_UP, x, h * .6f);
+            settle(1500);
+            assertEquals("commencé, vue " + view, View.GONE, a.drawer.getVisibility());
+            // Grand ouvert, puis tiré jusqu'en bas et relâché sans élan.
+            a.drawer.show(false);
+            settle(1500);
+            touch(MotionEvent.ACTION_DOWN, x, 60);
+            for (int i = 1; i <= 10; i++) {
+                settle(16);
+                touch(MotionEvent.ACTION_MOVE, x, 60 + h * .08f * i);
+            }
+            settle(200);
+            touch(MotionEvent.ACTION_MOVE, x, 60 + h * .8f);
+            touch(MotionEvent.ACTION_UP, x, 60 + h * .8f);
+            settle(1500);
+            assertEquals("tiré, vue " + view, View.GONE, a.drawer.getVisibility());
+            // Et l'accueil répond : une appli s'ouvre.
+            RectF r = tile(app(0, 0));
+            touch(MotionEvent.ACTION_DOWN, r.centerX(), r.centerY());
+            touch(MotionEvent.ACTION_UP, r.centerX(), r.centerY());
+            settle(100);
+            assertFalse(a.drawer.shown());
+            c.pause().stop().destroy();
+        }
+    }
+
     /** Toucher la pastille ouvre la recherche. */
     @Test public void searchPillOpensTheDrawer() throws Exception {
         Prefs.set("indicator", 3);
