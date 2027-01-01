@@ -557,6 +557,19 @@ public final class HomeTest {
         }
     }
 
+    /** Dès que l'appli peut apparaître, il ne reste plus rien du logo : l'écran est d'une seule couleur. */
+    @Test public void noLogoIsLeftWhenTheAppStarts() throws Exception {
+        open();
+        for (int s = 0; s < Opening.names().length; s++) if (s != Opening.NONE) for (int keep = 0; keep < 2; keep++) {
+            Prefs.set("logo", keep);
+            Bitmap b = Bitmap.createBitmap(400, 800, Bitmap.Config.ARGB_8888);
+            new Opening().draw(new Canvas(b), s, 1, new RectF(40, 40, 96, 96), 400, 800, icon(a, 1), 0xFF112233, 12, CoverView.big(), 1);
+            boolean plain = true;
+            for (int y = 0; y < 800; y += 20) for (int x = 0; x < 400; x += 20) plain &= b.getPixel(x, y) == 0xFF112233;
+            assertEquals("style " + s, keep == 0, plain);
+        }
+    }
+
     /** Toucher la pastille ouvre la recherche. */
     @Test public void searchPillOpensTheDrawer() throws Exception {
         Prefs.set("indicator", 3);

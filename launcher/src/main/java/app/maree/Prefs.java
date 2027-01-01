@@ -29,7 +29,7 @@ final class Prefs {
             // Icônes
             "iconSize 100 70 135", "shape 0 0 6", "radius 58 0 100", "iconStyle 0 0 4", "badges 1 0 2",
             // Animations
-            "open 11 0 11", "speed 100 50 200", "cover 0 0 2", "launch 0 0 1", "closing 1 0 1", "effect 0 0 7", "enter 1 0 3", "bounce 50 0 100", "haptic 1 0 1", "ripple 1 0 1", "blur 1 0 1", "glass 1 0 1",
+            "open 11 0 11", "speed 100 50 200", "cover 0 0 2", "launch 0 0 1", "logo 0 0 1", "closing 1 0 1", "effect 0 0 7", "enter 1 0 3", "bounce 50 0 100", "haptic 1 0 1", "ripple 1 0 1", "blur 1 0 1", "glass 1 0 1",
             // Couleurs
             "accent 0", "dark 0 0 2", "dockStyle 1 0 4", "dockAlpha 22 5 100", "folderAlpha 28 5 100", "indicator 0 0 3",
             // Tiroir

@@ -272,6 +272,7 @@ public final class SettingsActivity extends Activity {
         choice(null, "open", Opening.names());
         choice(Ui.t("Couleur", "Colour"), "cover", Ui.t("Celle de l'appli", "The app's own"), Ui.t("Celle de l'icône", "The icon's"), Ui.t("Thème", "Theme"));
         choice(Ui.t("Démarrage", "Start"), "launch", Ui.t("Plus fluide", "Smoothest"), Ui.t("Plus rapide", "Fastest"));
+        toggle(Ui.t("Garder le logo à l'écran", "Keep the logo on screen"), Ui.t("Certains téléphones et certaines applis montrent aussi le leur : tu le verrais deux fois", "Some phones and apps show their own too: you would see it twice"), "logo");
         toggle(Ui.t("Animation au retour", "Animation on return"), Ui.t("L'appli se referme dans son icône", "The app closes into its icon"), "closing");
         card(Ui.t("Changement de page", "Page turns"));
         choice(null, "effect", Effects.names());
@@ -372,7 +373,7 @@ public final class SettingsActivity extends Activity {
             Prefs.version++;
         }));
         card(Ui.t("À propos", "About"));
-        row("Marée 4.1", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
+        row("Marée 4.2", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
         if (isDefault()) row(Ui.t("Changer d'accueil", "Change home app"), null, () -> go(new Intent(Settings.ACTION_HOME_SETTINGS)));
     }
 

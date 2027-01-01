@@ -18,6 +18,9 @@ final class Opening {
     private final Camera camera = new Camera();
     private final Matrix matrix = new Matrix();
 
+    /** L'icône fond dans la couleur en route : le seul logo visible ensuite est celui du téléphone ou de l'appli. */
+    private float ghost = 1;
+
     static String[] names() {
         return new String[]{Ui.t("Déploiement", "Expand"), Ui.t("Marée", "Tide"), Ui.t("Cercle", "Circle"), Ui.t("Mosaïque", "Mosaic"),
                 Ui.t("Volte", "Flip"), Ui.t("Portes", "Doors"), Ui.t("Envol", "Rise"), Ui.t("Aucune", "None"),
@@ -28,6 +31,7 @@ final class Opening {
     void draw(Canvas c, int style, float t, RectF from, float w, float h, Bitmap icon, int color, float round, float big, float breath) {
         float cx = from.centerX(), cy = from.centerY(), u = Ui.clamp(t);
         int solid = color | 0xFF000000;
+        ghost = Prefs.on("logo") ? 1 : 1 - Ui.span(u, .1f, .5f);
         p.setColor(solid);
         switch (style) {
             case TIDE:
@@ -163,8 +167,8 @@ final class Opening {
     }
 
     private void icon(Canvas c, Bitmap b, RectF where) {
-        if (b == null) return;
-        p.setAlpha(255);
+        if (b == null || ghost <= 0) return;
+        p.setAlpha(Math.round(255 * ghost));
         c.drawBitmap(b, null, where, p);
     }
 

@@ -12,6 +12,7 @@ Un lanceur Android léger, très animé et très personnalisable, inspiré de Co
 - **Ondes** (Android 13) : l'accueil ondule quand une appli se referme. **Flou** (Android 12) derrière le tiroir et les dossiers.
 - **Gravité** : écarte deux doigts et les icônes tombent, rebondissent et suivent l'inclinaison. Une icône retirée s'envole en **poussière**.
 - **Spirale** : un nouveau fond d'écran arrive en lames courbes derrière les icônes.
+- **Un seul logo** : l’icône se fond dans la couleur avant que l’appli apparaisse, et Android reçoit la consigne de ne pas remettre la sienne. Un réglage permet de la garder.
 - **Panneau du bord** : tire la languette, vise une appli, relâche. Elle s'ouvre en fenêtre flottante si le téléphone accepte les fenêtres libres, sinon en plein écran.
 - **Verre** : reflets et bords lumineux sur le dock, les dossiers et les cartes.
 - **Trois tiroirs** : *Galaxie* (un nid d'abeille qu'on pousse dans tous les sens, les applis préférées au centre), *Thèmes* (rangement automatique, cartes qui se déplient) et *Grille* (bords courbés, alphabet qui éclaire les applis d'une lettre).

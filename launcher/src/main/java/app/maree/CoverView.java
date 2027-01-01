@@ -14,7 +14,7 @@ import android.view.View;
  * Couvre l'écran pendant que l'appli démarre.
  *
  * Une appli met de 100 ms à plusieurs secondes avant sa première image. Pendant ce temps, l'icône s'ouvre
- * jusqu'à devenir l'écran de démarrage de l'appli, puis attend en respirant. L'appli apparaît par-dessus,
+ * jusqu'à devenir l'écran de démarrage de l'appli, et son dessin se fond dans la couleur pour ne pas faire doublon. L'appli apparaît par-dessus,
  * sur la même couleur : ni saut, ni écran vide. Au retour, le même chemin se fait à l'envers.
  */
 @SuppressLint("ViewConstructor")
@@ -155,6 +155,19 @@ final class CoverView extends View {
         if (r != null) r.run();
     }
 
+    private final android.graphics.Paint ink = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+    /** L'appli tarde vraiment : trois points battent doucement au milieu. */
+    private void dots(Canvas c, float wait) {
+        if (wait <= 0) return;
+        int base = android.graphics.Color.luminance(color | 0xFF000000) > .5f ? 0x000000 : 0xFFFFFF;
+        for (int i = 0; i < 3; i++) {
+            float k = .5f + .5f * (float) Math.sin(wait * 6 - i * .9f);
+            ink.setColor(Ui.alpha(base, Ui.clamp(wait * 2.5f) * (.25f + .45f * k)));
+            c.drawCircle(getWidth() / 2f + (i - 1) * Ui.dp(18), getHeight() / 2f, Ui.dp(3.6f + 1.4f * k), ink);
+        }
+    }
+
     @Override protected void onDraw(Canvas c) {
         float breath = 1;
         if (full != 0 && run == null) {
@@ -164,5 +177,6 @@ final class CoverView extends View {
             postInvalidateOnAnimation();
         }
         opening.draw(c, style, t, from, getWidth(), getHeight(), icon, color, round, big(), breath);
+        if (full != 0 && run == null && !Prefs.on("logo")) dots(c, (SystemClock.uptimeMillis() - full - 700) / 1000f);
     }
 }
