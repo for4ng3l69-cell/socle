@@ -56,11 +56,13 @@
     <string name="l_error">Termux n\'a pas pu lancer la commande. Ouvre Termux une fois pour qu\'il finisse de s\'installer, puis réessaie.</string>
     <string name="l_mint">Linux Mint n\'existe que pour PC. C\'est Ubuntu, sa base, qui démarre.</string>
     <string name="l_arch">Arch Linux n\'est officiel que sur PC. Multiboot utilise menci/archlinuxarm, une image d\'Arch Linux ARM faite par la communauté.</string>
-    <string name="l_kali">Kali démarre presque vide. Pour ajouter ses outils : apt update, puis apt install kali-linux-headless (plusieurs Go).</string>
+    <string name="l_kali">Kali est livré avec sa sélection complète d\'outils en ligne de commande : 2,1 Go à télécharger, 9 Go une fois installé. Prévois le Wi-Fi et le chargeur. En cas de coupure, relance : ça reprend où ça s\'est arrêté.</string>
     <string name="l_first">%1$s n\'est pas encore installé. Téléchargement : environ %2$d Mo, plus une fois décompressé. Entrée pour installer, Ctrl+C pour annuler.</string>
     <string name="l_failed">%s n\'a pas pu être installé. Vérifie ta connexion et la place libre, puis réessaie depuis Multiboot.</string>
     <string name="l_play">Ce Termux ne propose pas cette autorisation : c\'est le cas de la version du Play Store. Utilise la méthode directe ci-dessous, ou remplace-le par la version F-Droid (cela efface le contenu de Termux).</string>
     <string name="l_silent">Android n\'a pas affiché la question. Réinstalle l\'APK de Multiboot par-dessus, sans désinstaller, ou cherche Termux dans les autorisations de l\'appli.</string>
     <string name="l_app_settings">Ouvrir les réglages de l\'appli</string>
     <string name="l_manual">Sans autorisation : colle une seule commande dans Termux pour démarrer %s.</string>
+    <string name="l_tools">Kali avec tous ses outils : 2,1 Go à télécharger, et 11 Go de place libre nécessaires (tu en as {free}). Compte une heure ou plus. Entrée pour tout installer, m puis Entrée pour la version minimale (50 Mo), ou Ctrl+C pour annuler.</string>
+    <string name="l_broken">Les outils ne sont pas tous installés. Vérifie ta connexion et la place libre, puis relance Kali depuis Multiboot : ça continuera.</string>
 </resources>

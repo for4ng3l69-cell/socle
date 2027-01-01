@@ -93,7 +93,9 @@ public class LinuxTest extends Screens {
         assertTrue(args[1].contains("proot-distro install"));
         assertEquals("kali", args[3]);
         assertEquals("kalilinux/kali-rolling:latest", args[4]);
-        assertEquals(9, args.length);
+        assertEquals(12, args.length);
+        assertEquals("kali-linux-headless", args[9]);
+        assertTrue(args[10].contains("{free}"));
         assertNotNull(i.getParcelableExtra("com.termux.RUN_COMMAND_PENDING_INTENT"));
         assertEquals("Termux passe devant", Linux.TERMUX, Shadows.shadowOf(a).getNextStartedActivity().getComponent().getPackageName());
 

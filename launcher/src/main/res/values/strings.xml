@@ -57,11 +57,13 @@
     <string name="l_error">Termux couldn\'t start the command. Open Termux once so it finishes installing, then try again.</string>
     <string name="l_mint">Linux Mint only exists for PCs. This starts Ubuntu, which Mint is based on.</string>
     <string name="l_arch">Arch Linux is only official on PCs. This uses menci/archlinuxarm, a community image of Arch Linux ARM.</string>
-    <string name="l_kali">Kali starts almost empty. To add its tools: apt update, then apt install kali-linux-headless (several GB).</string>
+    <string name="l_kali">Kali comes with its full set of command-line tools: 2.1 GB to download, 9 GB once installed. Use Wi-Fi and a charger. If it gets cut off, start again: it picks up where it stopped.</string>
     <string name="l_first">%1$s isn\'t installed yet. Download: about %2$d MB, more once unpacked. Press Enter to install, Ctrl+C to cancel.</string>
     <string name="l_failed">%s couldn\'t be installed. Check your connection and free space, then try again from Multiboot.</string>
     <string name="l_play">This Termux doesn\'t offer that permission, which is the case of the Play Store version. Use the direct way below, or replace it with the F-Droid version (this erases what Termux contains).</string>
     <string name="l_silent">Android didn\'t show the question. Install the Multiboot APK again over this one, without uninstalling, or look for Termux in the app\'s permissions.</string>
     <string name="l_app_settings">Open app settings</string>
     <string name="l_manual">Without permission: paste one command in Termux to start %s.</string>
+    <string name="l_tools">Kali with all its tools: 2.1 GB to download, and 11 GB of free space needed (you have {free} GB). It can take an hour or more. Press Enter to install everything, type m then Enter for the minimal version (50 MB), or Ctrl+C to cancel.</string>
+    <string name="l_broken">The tools aren\'t all installed. Check your connection and free space, then start Kali again from Multiboot: it will continue.</string>
 </resources>

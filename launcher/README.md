@@ -24,12 +24,12 @@ Multiboot changes the home screen, not the phone: Android is still underneath. A
 
 ## Starting the real system
 
-Tap the penguin and follow the three steps, needed only once: install Termux from F-Droid, allow Multiboot to run commands in it, and paste one line in Termux to accept commands from other apps. If Android doesn't offer the permission (the Play Store version of Termux doesn't have it), the same screen gives a single command to paste instead. The first start downloads the system (40 to 200 MB) after asking; later ones open it directly.
+Tap the penguin and follow the three steps, needed only once: install Termux from F-Droid, allow Multiboot to run commands in it, and paste one line in Termux to accept commands from other apps. If Android doesn't offer the permission (the Play Store version of Termux doesn't have it), the same screen gives a single command to paste instead. The first start downloads the system (40 to 200 MB, more for Kali) after asking; later ones open it directly.
 
 | Button | What runs |
 | --- | --- |
 | Ubuntu, Debian, Fedora | The official Docker images |
-| Kali Linux | `kalilinux/kali-rolling`, almost empty: `apt install kali-linux-headless` adds the tools |
+| Kali Linux | `kalilinux/kali-rolling` with `kali-linux-headless`, its full set of command-line tools (2.1 GB to download, 9 GB installed), or without them if you choose the minimal version |
 | Arch Linux | `menci/archlinuxarm`, a community image, because the official one is for PCs only |
 | Linux Mint | Ubuntu, its base: Mint is not published for ARM |
 

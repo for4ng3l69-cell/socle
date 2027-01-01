@@ -90,6 +90,9 @@ final class Linux {
         }
     }
 
+    /** Le paquet qui réunit les outils d'un système, ou rien. */
+    static String tools(Distro d) { return d == Distro.KALI ? "kali-linux-headless" : ""; }
+
     static boolean arm() { return Build.SUPPORTED_ABIS.length == 0 || Build.SUPPORTED_ABIS[0].startsWith("arm"); }
 
     String note(Distro d) {
@@ -122,8 +125,10 @@ final class Linux {
     /** La même chose à coller soi-même, quand l'autorisation ne peut pas être donnée. */
     static String manual(Distro d, boolean arm) {
         String n = container(d);
+        String t = tools(d).isEmpty() ? "" : " && { proot-distro login " + n + " -- sh -c 'dpkg -s " + tools(d)
+                + " >/dev/null 2>&1 || { dpkg --configure -a; apt update && DEBIAN_FRONTEND=noninteractive apt install -y " + tools(d) + "; }'; true; }";
         return "pkg install -y proot-distro && { proot-distro list -q | grep -qx " + n + " || proot-distro install --name " + n + " "
-                + image(d, arm) + "; } && proot-distro login " + n;
+                + image(d, arm) + "; }" + t + " && proot-distro login " + n;
     }
 
     private boolean ready() { return h.getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("termux", false); }
@@ -153,7 +158,8 @@ final class Linux {
         Intent i = new Intent("com.termux.RUN_COMMAND").setClassName(TERMUX, "com.termux.app.RunCommandService")
                 .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
                 .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[]{"-c", script, "multiboot", container(d), image(d, arm()), real(d).id,
-                        note(d), h.getString(R.string.l_first, real(d).label, megabytes(d)), h.getString(R.string.l_failed, real(d).label)})
+                        d == Distro.KALI ? "" : note(d), h.getString(R.string.l_first, real(d).label, megabytes(d)), h.getString(R.string.l_failed, real(d).label),
+                        tools(d), tools(d).isEmpty() ? "" : h.getString(R.string.l_tools), h.getString(R.string.l_broken)})
                 .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
                 .putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", real(d).label)
                 .putExtra("com.termux.RUN_COMMAND_PENDING_INTENT", back);
