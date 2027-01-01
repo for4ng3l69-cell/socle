@@ -37,6 +37,7 @@ final class Linux {
     private final Home h;
     private long asked;
     private String error;
+    private boolean silent;
     private final Runnable follow = this::openTermux;
 
     /** Termux répond ici s'il refuse la commande, ou quand la session se termine. */
@@ -108,12 +109,30 @@ final class Linux {
 
     boolean allowed() { return h.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED; }
 
+    /** Le Termux du Play Store ne déclare pas cette permission : Android n'a alors rien à demander. */
+    boolean supported() {
+        try {
+            h.getPackageManager().getPermissionInfo(PERMISSION, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** La même chose à coller soi-même, quand l'autorisation ne peut pas être donnée. */
+    static String manual(Distro d, boolean arm) {
+        String n = container(d);
+        return "pkg install -y proot-distro && { proot-distro list -q | grep -qx " + n + " || proot-distro install --name " + n + " "
+                + image(d, arm) + "; } && proot-distro login " + n;
+    }
+
     private boolean ready() { return h.getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("termux", false); }
 
     private void ready(boolean on) { h.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putBoolean("termux", on).apply(); }
 
     void tap() {
         error = null;
+        silent = false;
         if (installed() && allowed() && ready()) start(); else h.linuxGuide();
     }
 
@@ -164,17 +183,18 @@ final class Linux {
         h.requestPermissions(new String[]{PERMISSION}, REQUEST);
     }
 
-    /** Un refus immédiat veut dire qu'Android n'a rien montré : il reste ses réglages. */
+    /** Un refus immédiat veut dire qu'Android n'a rien montré. */
     void answered() {
-        if (!allowed() && SystemClock.elapsedRealtime() - asked < 400) {
-            Toast.makeText(h, R.string.l_settings, Toast.LENGTH_LONG).show();
-            h.start(() -> h.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + h.getPackageName()))));
-        }
+        silent = !allowed() && SystemClock.elapsedRealtime() - asked < 1500;
         h.linuxGuide();
     }
 
-    private void copy() {
-        h.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Termux", ALLOW));
+    private void settings() {
+        h.start(() -> h.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + h.getPackageName()))));
+    }
+
+    private void copy(String command) {
+        h.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Termux", command));
         Toast.makeText(h, R.string.l_copied, Toast.LENGTH_LONG).show();
         openTermux();
     }
@@ -194,8 +214,16 @@ final class Linux {
         if (error != null) gap(l, Ui.text(h, error, 15, 0xFFFFA9A3, d.font), 12);
         step(l, 1, one, R.string.l_install, R.string.l_install_do, !one,
                 v -> h.start(() -> h.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://f-droid.org/packages/com.termux/")))));
-        step(l, 2, two, R.string.l_permission, R.string.l_permission_do, one && !two, v -> ask());
-        step(l, 3, false, R.string.l_allow, R.string.l_allow_do, two, v -> copy());
+        boolean can = supported();
+        step(l, 2, two, R.string.l_permission, R.string.l_permission_do, one && !two && can, v -> ask());
+        if (one && !two) {
+            if (!can) gap(l, Ui.text(h, h.getString(R.string.l_play), 15, 0xFFFFD48A, d.font), 10);
+            else if (silent) {
+                gap(l, Ui.text(h, h.getString(R.string.l_silent), 15, 0xFFFFD48A, d.font), 10);
+                gap(l, button(h.getString(R.string.l_app_settings), false, v -> settings()), 10);
+            }
+        }
+        step(l, 3, false, R.string.l_allow, R.string.l_allow_do, two, v -> copy(ALLOW));
         if (two) {
             TextView code = Ui.text(h, ALLOW, 12, 0xFFD5D9E0, R.font.mono);
             code.setTextIsSelectable(true);
@@ -205,6 +233,10 @@ final class Linux {
             String n = note(d);
             if (!n.isEmpty()) gap(l, Ui.text(h, n, 14, 0xD9FFFFFF, d.font), 18);
             gap(l, button(h.getString(R.string.l_start, real(d).label), true, v -> start()), 18);
+        }
+        if (one && !two) {
+            gap(l, Ui.text(h, h.getString(R.string.l_manual, real(d).label), 15, Color.WHITE, d.font), 22);
+            gap(l, button(h.getString(R.string.l_allow_do), !can || silent, v -> copy(manual(d, arm()))), 10);
         }
         gap(l, button(h.getString(R.string.close), false, v -> h.closeGuide()), 10);
         ScrollView s = new ScrollView(h);

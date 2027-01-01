@@ -24,7 +24,7 @@ Multiboot changes the home screen, not the phone: Android is still underneath. A
 
 ## Starting the real system
 
-Tap the penguin and follow the three steps, needed only once: install Termux from F-Droid, allow Multiboot to run commands in it, and paste one line in Termux to accept commands from other apps. The first start downloads the system (40 to 200 MB) after asking; later ones open it directly.
+Tap the penguin and follow the three steps, needed only once: install Termux from F-Droid, allow Multiboot to run commands in it, and paste one line in Termux to accept commands from other apps. If Android doesn't offer the permission (the Play Store version of Termux doesn't have it), the same screen gives a single command to paste instead. The first start downloads the system (40 to 200 MB) after asking; later ones open it directly.
 
 | Button | What runs |
 | --- | --- |

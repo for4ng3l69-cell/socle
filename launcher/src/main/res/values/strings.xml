@@ -53,7 +53,6 @@
     <string name="l_allow_do">Copy and open Termux</string>
     <string name="l_start">Start %s</string>
     <string name="l_copied">Copied. Long-press in Termux to paste, then press Enter.</string>
-    <string name="l_settings">Open Permissions, then Additional permissions, and allow Termux commands</string>
     <string name="l_refused">Termux refused the command: do step 3, then try again.</string>
     <string name="l_error">Termux couldn\'t start the command. Open Termux once so it finishes installing, then try again.</string>
     <string name="l_mint">Linux Mint only exists for PCs. This starts Ubuntu, which Mint is based on.</string>
@@ -61,4 +60,8 @@
     <string name="l_kali">Kali starts almost empty. To add its tools: apt update, then apt install kali-linux-headless (several GB).</string>
     <string name="l_first">%1$s isn\'t installed yet. Download: about %2$d MB, more once unpacked. Press Enter to install, Ctrl+C to cancel.</string>
     <string name="l_failed">%s couldn\'t be installed. Check your connection and free space, then try again from Multiboot.</string>
+    <string name="l_play">This Termux doesn\'t offer that permission, which is the case of the Play Store version. Use the direct way below, or replace it with the F-Droid version (this erases what Termux contains).</string>
+    <string name="l_silent">Android didn\'t show the question. Install the Multiboot APK again over this one, without uninstalling, or look for Termux in the app\'s permissions.</string>
+    <string name="l_app_settings">Open app settings</string>
+    <string name="l_manual">Without permission: paste one command in Termux to start %s.</string>
 </resources>

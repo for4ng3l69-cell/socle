@@ -56,7 +56,26 @@ public class LinuxTest extends Screens {
         termux();
         c.pause().resume();
         idle();
+        // Termux du Play Store : pas de permission à demander, une commande à coller
+        assertNotNull(find(root(), "This Termux doesn't offer"));
+        assertNull(find(root(), "Allow"));
+        shot("linux-play");
+        tap("Copy and open Termux");
+        assertEquals(Linux.manual(Distro.KALI, true), app.getSystemService(ClipboardManager.class).getPrimaryClip().getItemAt(0).getText().toString());
+        Shadows.shadowOf(a).getNextStartedActivity();
+        // Celui de F-Droid la déclare
+        android.content.pm.PermissionInfo q = new android.content.pm.PermissionInfo();
+        q.name = Linux.PERMISSION;
+        q.packageName = Linux.TERMUX;
+        Shadows.shadowOf(app.getPackageManager()).addPermissionInfo(q);
+        c.pause().resume();
+        idle();
         assertNotNull("l'étape suivante apparaît au retour", find(root(), "Allow"));
+        find(root(), "Allow").performClick();
+        a.onRequestPermissionsResult(Linux.REQUEST, new String[]{Linux.PERMISSION}, new int[]{-1});
+        idle();
+        assertNotNull(find(root(), "Android didn't show the question"));
+        shot("linux-silence");
         assertNull(find(root(), "Open F-Droid"));
         grant();
         c.pause().resume();
