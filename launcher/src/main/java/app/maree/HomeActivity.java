@@ -506,14 +506,14 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         Rect bounds = new Rect(Math.round(from.left), Math.round(from.top), Math.round(from.right), Math.round(from.bottom));
         root.removeCallbacks(late);
         if (Prefs.i("open") == Opening.NONE || !Ui.motion()) {
-            starter.post(() -> start(a, bounds));
+            starter.post(() -> start(a, bounds, false));
             return;
         }
         int want = Prefs.i("cover");
         int color = want == 1 ? a.color : want == 2 ? Ui.accent(this) : a.splash != 0 ? a.splash : a.color;
         away(tile, a);
         cover.open(a, from, round(from), color, a.icon, () -> {
-            starter.post(() -> start(a, bounds));
+            starter.post(() -> start(a, bounds, true));
             root.postDelayed(late, PATIENCE);
         });
         // Sur le fil des ouvertures : prioritaire, et terminé avant que l'appli ne démarre.
@@ -556,11 +556,13 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
 
     private static float round(RectF r) { return r.width() * (Prefs.i("shape") == 0 ? .5f * Prefs.i("radius") / 100f : .5f); }
 
-    private void start(App a, Rect from) {
+    private void start(App a, Rect from, boolean covered) {
         try {
             ActivityOptions o = ActivityOptions.makeCustomAnimation(this, R.anim.app_in, R.anim.hold);
-            if (Build.VERSION.SDK_INT >= 33) o.setSplashScreenStyle(android.window.SplashScreen.SPLASH_SCREEN_STYLE_ICON);
-            launcher.startMainActivity(a.info.getComponentName(), a.info.getUser(), from, o.toBundle());
+            Bundle b = o.toBundle();
+            // Le logo est déjà à l'écran : Android ne montre que la couleur, sinon on le verrait deux fois. 0 : sans logo, 1 : avec.
+            if (Build.VERSION.SDK_INT >= 31) b.putInt("android.activity.splashScreenStyle", covered ? 0 : 1);
+            launcher.startMainActivity(a.info.getComponentName(), a.info.getUser(), from, b);
         } catch (RuntimeException e) {
             Apps.main.post(() -> {
                 say(Ui.t("Impossible d'ouvrir " + a.label, "Can't open " + a.label));
@@ -878,8 +880,6 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     /** Une seule fois : propose l'ambiance de la vidéo. */
     private void offer() {
         if (Prefs.on("offered") || stopped || isDestroyed() || editing || drawer.shown() || folder.shown()) return;
-        Prefs.set("offered", 1);
-        seen = Prefs.version;
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -911,6 +911,16 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         });
         l.addView(go, new LinearLayout.LayoutParams(-1, Ui.px(52)));
         s[0] = sheet(Ui.t("Nouveau : Crépuscule", "New: Dusk"), l, 0);
+        // Noté une fois refermé par la personne, pas si Android relance l'accueil au même moment.
+        s[0].addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) {
+                if (isChangingConfigurations() || isDestroyed() || Prefs.on("offered")) return;
+                boolean same = seen == Prefs.version;
+                Prefs.set("offered", 1);
+                if (same) noted();
+            }
+        });
     }
 
     /** Change le fond d'écran : la spirale d'abord, la vraie pose ensuite, pour que l'animation reste fluide. */

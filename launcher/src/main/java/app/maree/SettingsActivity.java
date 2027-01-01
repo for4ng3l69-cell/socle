@@ -372,7 +372,7 @@ public final class SettingsActivity extends Activity {
             Prefs.version++;
         }));
         card(Ui.t("À propos", "About"));
-        row("Marée 4.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
+        row("Marée 4.1", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
         if (isDefault()) row(Ui.t("Changer d'accueil", "Change home app"), null, () -> go(new Intent(Settings.ACTION_HOME_SETTINGS)));
     }
 
