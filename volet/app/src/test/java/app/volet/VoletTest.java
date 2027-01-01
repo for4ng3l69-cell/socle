@@ -82,6 +82,26 @@ public class VoletTest {
         assertNull(Lock.kind("nothing"));
     }
 
+    @Test public void patternCrossesTheDotBetween() {
+        assertEquals(1, PatternPad.between(0, 2));
+        assertEquals(4, PatternPad.between(8, 0));
+        assertEquals(4, PatternPad.between(1, 7));
+        assertEquals(-1, PatternPad.between(0, 1));
+        assertEquals(-1, PatternPad.between(0, 5));
+        assertEquals(-1, PatternPad.between(3, 3));
+    }
+
+    @Test public void patternIsDrawnAtTheMiddleOfItsDots() {
+        assertArrayEquals(new float[]{150, 250, 250, 450}, PatternFinder.dots(new int[]{0, 7}, 100, 200, 300, 300), .01f);
+        assertTrue(PatternFinder.named("com.android.systemui:id/lockPatternView", null));
+        assertFalse(PatternFinder.named("com.android.systemui:id/pinEntry", "android.view.View"));
+    }
+
+    @Test public void onlyACoveredLockMakesVoletStepAside() {
+        assertTrue(Lock.covered("    mKeyguardOccluded=true mKeyguardOccludedChanged=false"));
+        assertFalse(Lock.covered("    mKeyguardOccluded=false mKeyguardOccludedChanged=true"));
+    }
+
     @Test public void springStartsAndEndsInPlace() {
         assertEquals(0, LockView.spring(0), 0);
         assertEquals(1, LockView.spring(1), 0);

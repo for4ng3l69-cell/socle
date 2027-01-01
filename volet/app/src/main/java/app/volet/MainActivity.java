@@ -1,34 +1,24 @@
 package app.volet;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
-
-import java.io.IOException;
 
 import rikka.shizuku.Shizuku;
 
 /** Setup and settings. */
-public class MainActivity extends Activity {
+public class MainActivity extends Page {
     private static final String SHIZUKU = "moe.shizuku.privileged.api";
-    private static final int ASK = 1, PHOTO = 2;
+    private static final int ASK = 1;
 
     private final Shizuku.OnBinderReceivedListener received = this::update;
     private final Shizuku.OnBinderDeadListener dead = this::update;
@@ -47,23 +37,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(24);
-        page.setPadding(pad, pad, pad, pad);
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v, i) -> {
-            android.graphics.Insets bars = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return WindowInsets.CONSUMED;
-        });
-        setContentView(scroll);
-        boolean night = (getResources().getConfiguration().uiMode & 0x30) == 0x20;
-        int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-        getWindow().getInsetsController().setSystemBarsAppearance(night ? 0 : light, light);
-        getWindow().setStatusBarColor(0);
-        getWindow().setNavigationBarColor(0);
+        LinearLayout page = page();
 
         text(page, getString(R.string.app), 34, true, 0);
         text(page, getString(R.string.intro), 16, false, 4);
@@ -127,56 +101,19 @@ public class MainActivity extends Activity {
         text(page, getString(R.string.h_lock), 18, true, 28);
         toggle(page, R.string.lock_on, Prefs.lock(this), on -> Prefs.of(this).edit().putBoolean("lock", on).apply());
         text(page, getString(R.string.lock_about), 13, false, 0).setAlpha(.75f);
-        Button preview = new Button(this);
-        preview.setAllCaps(false);
-        preview.setText(R.string.lock_preview);
-        preview.setOnClickListener(v -> {
-            if (PanelService.running()) PanelService.previewLock();
-            else Toast.makeText(this, R.string.s_first, Toast.LENGTH_LONG).show();
-        });
-        LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(-1, dp(52));
-        row.topMargin = dp(10);
-        page.addView(preview, row);
-        toggle(page, R.string.lock_details, Prefs.lockDetails(this), on -> Prefs.of(this).edit().putBoolean("lockDetails", on).apply());
-        text(page, getString(R.string.lock_background), 15, true, 10);
-        choices(page, Prefs.lockStyle(this), i -> {
-            if (i == LockLook.PHOTO) pickPhoto(); else Prefs.of(this).edit().putInt("lockStyle", i).apply();
-        }, R.string.aurora, R.string.ember, R.string.ocean, R.string.forest, R.string.photo);
-        text(page, getString(R.string.lock_clock), 15, true, 10);
-        choices(page, Prefs.lockClock(this), i -> Prefs.of(this).edit().putInt("lockClock", i).apply(), R.string.clock_line, R.string.clock_stack);
+        Button change = button(page, R.string.lock_change, 10);
+        change.setOnClickListener(v -> startActivity(new Intent(this, LockActivity.class)));
 
         text(page, getString(R.string.h_color), 18, true, 24);
         choices(page, Prefs.color(this), i -> {
             Prefs.of(this).edit().putInt("color", i).apply();
             main.setBackgroundTintList(ColorStateList.valueOf(Prefs.COLORS[i]));
-        }, R.string.blue, R.string.green, R.string.orange, R.string.violet);
+        }, R.string.blue, R.string.green, R.string.orange, R.string.violet,
+                R.string.pink, R.string.red, R.string.teal, R.string.graphite);
 
         Shizuku.addBinderReceivedListenerSticky(received);
         Shizuku.addBinderDeadListener(dead);
         Shizuku.addRequestPermissionResultListener(answered);
-    }
-
-    private void pickPhoto() {
-        try {
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PHOTO);
-        } catch (RuntimeException e) { photoDone(false); }
-    }
-
-    @Override protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request, result, data);
-        if (request != PHOTO || result != RESULT_OK || data == null || data.getData() == null) return;
-        Uri from = data.getData();
-        new Thread(() -> {
-            boolean ok;
-            try { LockLook.keepPhoto(getApplicationContext(), from); ok = true; } catch (IOException | RuntimeException e) { ok = false; }
-            boolean kept = ok;
-            Shell.MAIN.post(() -> photoDone(kept));
-        }).start();
-    }
-
-    private void photoDone(boolean ok) {
-        if (ok) Prefs.of(this).edit().putInt("lockStyle", LockLook.PHOTO).apply();
-        else Toast.makeText(this, R.string.photo_failed, Toast.LENGTH_LONG).show();
     }
 
     @Override protected void onDestroy() {
@@ -252,53 +189,4 @@ public class MainActivity extends Activity {
     }
 
     private String blurLabel(int v) { return getString(R.string.h_blur) + "  ·  " + v * 100 / Prefs.MAX_BLUR + " %"; }
-
-    private interface Switched { void switched(boolean on); }
-
-    private Switch toggle(LinearLayout page, int label, boolean value, Switched switched) {
-        Switch s = new Switch(this);
-        s.setText(label);
-        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        s.setChecked(value);
-        s.setOnCheckedChangeListener((b, on) -> switched.switched(on));
-        page.addView(s, new LinearLayout.LayoutParams(-1, dp(48)));
-        return s;
-    }
-
-    private interface Chosen { void chosen(int i); }
-
-    private void choices(LinearLayout page, int selected, Chosen chosen, int... labels) {
-        RadioGroup g = new RadioGroup(this);
-        for (int i = 0; i < labels.length; i++) {
-            int index = i;
-            RadioButton b = new RadioButton(this);
-            b.setId(View.generateViewId());
-            b.setText(labels[i]);
-            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            g.addView(b, new RadioGroup.LayoutParams(-1, dp(48)));
-            if (i == selected) g.check(b.getId());
-            b.setOnClickListener(v -> chosen.chosen(index));
-        }
-        page.addView(g);
-    }
-
-    private TextView text(LinearLayout to, String s, int size, boolean strong, int top) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
-        t.setTextColor(getResources().getColorStateList(resolve(android.R.attr.textColorPrimary), getTheme()));
-        if (strong) t.setTypeface(Parts.MEDIUM);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = dp(top);
-        to.addView(t, p);
-        return t;
-    }
-
-    private int resolve(int attr) {
-        TypedValue v = new TypedValue();
-        getTheme().resolveAttribute(attr, v, true);
-        return v.resourceId;
-    }
-
-    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 }

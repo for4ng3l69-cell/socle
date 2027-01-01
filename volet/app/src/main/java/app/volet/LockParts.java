@@ -20,24 +20,33 @@ final class LockParts {
 
     /** A round key: it sinks under the finger, lights up, and lets a ring go. */
     static final class Key extends Parts.Piece {
-        final String text;
+        private String text;
+        private final Skin skin;
         private final Drawable icon;
         private final int accent;
-        private final Runnable pressed;
+        private Runnable pressed;
         private float glow, ring = 1;
         private ValueAnimator lighting, ringing;
         private boolean lit;
 
-        Key(Context c, String text, int icon, int label, int accent, Runnable pressed) {
+        Key(Context c, Skin skin, String text, int icon, int label, int accent, Runnable pressed) {
             super(c);
             this.text = text;
+            this.skin = skin;
             this.accent = accent;
             this.pressed = pressed;
             this.icon = icon == 0 ? null : c.getDrawable(icon).mutate();
             setFocusable(true);
             setClickable(true);
             setContentDescription(label == 0 ? text : c.getString(label));
-            setOnClickListener(v -> pressed.run());
+            setOnClickListener(v -> this.pressed.run());
+        }
+
+        void means(String text, Runnable pressed) {
+            this.text = text;
+            this.pressed = pressed;
+            setContentDescription(text);
+            invalidate();
         }
 
         void lit(boolean on) { if (lit != on) { lit = on; invalidate(); } }
@@ -61,21 +70,26 @@ final class LockParts {
         }
 
         private void press() {
+            if (skin.press == Skin.STILL) { glow = .5f; invalidate(); return; }
+            float deep = skin.press == Skin.JUMP ? 1.22f : .86f;
             animate().cancel();
-            animate().scaleX(.86f).scaleY(.86f).setDuration(70).setInterpolator(new DecelerateInterpolator());
+            animate().scaleX(deep).scaleY(deep).setDuration(70).setInterpolator(new DecelerateInterpolator());
             if (lighting != null) lighting.cancel();
             glow = 1;
+            invalidate();
+            if (skin.press != Skin.WAVE) return;
             if (ringing != null) ringing.cancel();
-            ringing = ValueAnimator.ofFloat(0, 1).setDuration(480);
+            ringing = ValueAnimator.ofFloat(0, 1).setDuration(Math.round(480 * skin.speed));
             ringing.setInterpolator(new DecelerateInterpolator());
             ringing.addUpdateListener(a -> { ring = (float) a.getAnimatedValue(); invalidate(); });
             ringing.start();
-            invalidate();
         }
 
         private void lift() {
-            animate().scaleX(1).scaleY(1).setDuration(380).setInterpolator(new OvershootInterpolator(3.2f));
-            lighting = ValueAnimator.ofFloat(glow, 0).setDuration(380);
+            if (skin.press == Skin.STILL) { glow = 0; invalidate(); return; }
+            int ms = Math.round(380 * skin.speed);
+            animate().scaleX(1).scaleY(1).setDuration(ms).setInterpolator(new OvershootInterpolator(3.2f));
+            lighting = ValueAnimator.ofFloat(glow, 0).setDuration(ms);
             lighting.addUpdateListener(a -> { glow = (float) a.getAnimatedValue(); invalidate(); });
             lighting.start();
         }
@@ -86,14 +100,22 @@ final class LockParts {
                 fill.setStyle(Paint.Style.STROKE);
                 fill.setStrokeWidth(3 * dp * (1 - ring) + .5f);
                 fill.setColor(Math.round(170 * (1 - ring)) << 24 | 0xFFFFFF);
-                canvas.drawCircle(c, c, c * (1 + .42f * ring), fill);
+                shape(canvas, c, c * (1 + .42f * ring));
                 fill.setStyle(Paint.Style.FILL);
             }
-            fill.setColor(lit ? 0xF2FFFFFF : 0x2BFFFFFF);
-            canvas.drawCircle(c, c, c, fill);
+            if (skin.shape == Skin.OUTLINE && !lit) {
+                fill.setStyle(Paint.Style.STROKE);
+                fill.setStrokeWidth(1.5f * dp);
+                fill.setColor(0x80FFFFFF);
+                shape(canvas, c, c - dp);
+                fill.setStyle(Paint.Style.FILL);
+            } else if (skin.shape != Skin.BARE || lit) {
+                fill.setColor(lit ? 0xF2FFFFFF : 0x2BFFFFFF);
+                shape(canvas, c, c);
+            }
             if (glow > 0) {
                 fill.setColor(accent & 0xFFFFFF | Math.round(230 * glow) << 24);
-                canvas.drawCircle(c, c, c, fill);
+                shape(canvas, c, c);
             }
             if (icon != null) {
                 Parts.icon(canvas, icon, c, c, w * .38f, lit ? 0xFF20242E : isEnabled() ? 0xFFFFFFFF : 0x55FFFFFF);
@@ -102,6 +124,11 @@ final class LockParts {
             ink.setTextAlign(Paint.Align.CENTER);
             ink.setTextSize(w * .42f);
             canvas.drawText(text, c, c - (ink.ascent() + ink.descent()) / 2, ink);
+        }
+
+        private void shape(Canvas canvas, float c, float r) {
+            if (skin.shape == Skin.SOFT) canvas.drawRoundRect(c - r, c - r, c + r, c + r, r * .62f, r * .62f, fill);
+            else canvas.drawCircle(c, c, r, fill);
         }
     }
 

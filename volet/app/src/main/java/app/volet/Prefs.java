@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 final class Prefs {
-    static final int[] COLORS = {0xFF1B6BFF, 0xFF12A150, 0xFFF06A1A, 0xFF7A5AF8};
+    static final int[] COLORS = {0xFF1B6BFF, 0xFF12A150, 0xFFF06A1A, 0xFF7A5AF8, 0xFFE0447C, 0xFFD93636, 0xFF0E9AA7, 0xFF5B6475};
     static final int MAX_BLUR = 50;
 
     private Prefs() {}
@@ -20,12 +20,8 @@ final class Prefs {
     /** Whether Volet's lock screen covers the phone's. */
     static boolean lock(Context c) { return of(c).getBoolean("lock", true); }
     static int lockStyle(Context c) {
-        int style = Math.floorMod(of(c).getInt("lockStyle", 0), LockLook.PHOTO + 1);
+        int style = Math.floorMod(of(c).getInt("lockStyle", 0), LockLook.COUNT);
         return style == LockLook.PHOTO && !LockLook.hasPhoto(c) ? 0 : style;
     }
-    /** 0 on one line, 1 on two. */
-    static int lockClock(Context c) { return of(c).getInt("lockClock", 1); }
-    /** Whether the lock screen shows what the notifications say, not just which apps they come from. */
-    static boolean lockDetails(Context c) { return of(c).getBoolean("lockDetails", false); }
     static int color(Context c) { return Math.floorMod(of(c).getInt("color", 0), COLORS.length); }
 }

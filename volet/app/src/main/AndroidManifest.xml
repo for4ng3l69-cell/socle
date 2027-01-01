@@ -33,6 +33,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".LockActivity" android:exported="false" android:label="@string/h_lock" />
+
         <service
             android:name=".PanelService"
             android:exported="true"

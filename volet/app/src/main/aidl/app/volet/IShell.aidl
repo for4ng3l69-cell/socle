@@ -11,4 +11,6 @@ interface IShell {
     boolean unlock(String digits) = 3;
     /** After a refusal: the phone's own keys only listen again once closed and opened. */
     void reopen() = 4;
+    /** Draws a pattern on the phone's own lock screen: x then y of each dot, on the screen. False if it couldn't. */
+    boolean draw(in float[] dots) = 5;
 }

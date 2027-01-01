@@ -99,6 +99,9 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     static boolean running() { return instance != null; }
     /** Works without Shizuku: a service may always turn itself off. */
     static void turnOff() { if (instance != null) instance.disableSelf(); }
+    /** For the settings page, which draws the lock screen in small; null while Volet is off. */
+    static Controls reader() { return instance == null ? null : instance.controls; }
+    static boolean lockedByPattern() { return instance != null && instance.lock.byPattern(); }
     static void previewLock() { if (instance != null) instance.lock.preview(); }
     static void show() { if (instance != null) instance.openNow(CONTROLS); }
     /** Volet gained or lost the right to see the notifications: the left half changes hands. */
@@ -114,6 +117,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefs = (p, key) -> {
+        // The lock screen reads its own again each time.
+        if (key != null && key.startsWith("lock")) return;
         dropPanel();
         placeStrip();
         prepare();

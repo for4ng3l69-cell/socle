@@ -7,6 +7,7 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -76,6 +77,38 @@ public class ShellService extends IShell.Stub {
             Thread.sleep(700);
             exec(new String[]{"wm", "dismiss-keyguard"});
         } catch (ReflectiveOperationException | InterruptedException | RuntimeException ignored) { }
+    }
+
+    /** The finger's way over the phone's own pattern. Volet lets touches through while this lasts. */
+    @Override public boolean draw(float[] dots) {
+        try {
+            if (dots.length < 2 || !locked()) return false;
+            Object input = system("input", "android.hardware.input.IInputManager");
+            Method inject = Class.forName("android.hardware.input.IInputManager").getMethod("injectInputEvent", InputEvent.class, int.class);
+            long start = SystemClock.uptimeMillis();
+            float x = dots[0], y = dots[1];
+            touch(input, inject, start, MotionEvent.ACTION_DOWN, x, y);
+            for (int i = 2; i < dots.length; i += 2) {
+                for (int step = 1; step <= 4; step++) {
+                    Thread.sleep(9);
+                    touch(input, inject, start, MotionEvent.ACTION_MOVE, x + (dots[i] - x) * step / 4, y + (dots[i + 1] - y) * step / 4);
+                }
+                x = dots[i];
+                y = dots[i + 1];
+            }
+            Thread.sleep(20);
+            touch(input, inject, start, MotionEvent.ACTION_UP, x, y);
+            return true;
+        } catch (ReflectiveOperationException | InterruptedException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static void touch(Object input, Method inject, long start, int action, float x, float y) throws ReflectiveOperationException {
+        MotionEvent e = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
+        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        inject.invoke(input, e, 2);
+        e.recycle();
     }
 
     private static void press(Object input, Method inject, int key) throws ReflectiveOperationException {

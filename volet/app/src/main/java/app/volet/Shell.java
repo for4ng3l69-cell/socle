@@ -92,15 +92,22 @@ final class Shell {
         });
     }
 
+    private interface Handed { boolean to(IShell shell) throws Exception; }
+
     /** Hands a code to the phone's own lock. {@code done} only says whether it was typed, not whether it was right. */
-    static void unlock(Context c, String digits, Done done) {
+    static void unlock(Context c, String digits, Done done) { hand(c, s -> s.unlock(digits), done); }
+
+    /** The same for a pattern, given as the places of its dots on the screen. */
+    static void draw(Context c, float[] dots, Done done) { hand(c, s -> s.draw(dots), done); }
+
+    private static void hand(Context c, Handed what, Done done) {
         Context app = c.getApplicationContext();
         QUEUE.execute(() -> {
             boolean ok = false;
             try {
                 IShell shell = remote;
                 if (shell == null || !shell.asBinder().pingBinder()) shell = connect(app);
-                ok = shell != null && shell.unlock(digits);
+                ok = shell != null && what.to(shell);
             } catch (Exception e) {
                 remote = null;
             }
@@ -126,7 +133,7 @@ final class Shell {
         if (!ready()) return null;
         connected = new CountDownLatch(1);
         Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(new ComponentName(app, ShellService.class))
-                .daemon(false).processNameSuffix("shell").tag("shell").version(3);
+                .daemon(false).processNameSuffix("shell").tag("shell").version(4);
         MAIN.post(() -> {
             try { Shizuku.bindUserService(args, LINK); } catch (RuntimeException ignored) { }
         });
