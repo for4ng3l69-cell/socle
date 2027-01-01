@@ -50,7 +50,8 @@ public class Home extends Activity implements Term.Host {
     private FrameLayout root, shell, screen;
     /** Zone libre du bureau, sans le panneau ni le dock : c'est là que s'ouvrent les applis et le terminal. */
     private FrameLayout stage;
-    private View overlay, menu, grub, topFill, bottomFill;
+    private View overlay, menu, grub, guide, topFill, bottomFill;
+    Linux linux;
     private int kind, level = 100;
     private long asked;
     private final List<TextView> batteries = new ArrayList<>();
@@ -78,6 +79,7 @@ public class Home extends Activity implements Term.Host {
         screen.addView(shell);
         root.addView(screen);
         setContentView(root);
+        linux = new Linux(this);
         bars();
         root.setOnApplyWindowInsetsListener((v, i) -> { insets(i); return i; });
         distro = Distro.of(prefs().getString("distro", null));
@@ -145,6 +147,7 @@ public class Home extends Activity implements Term.Host {
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         closeMenu();
+        closeGuide();
         if (distro != null && grub != null) { drop(grub); grub = null; }
         close();
         if (distro != null) space(0);
@@ -155,6 +158,7 @@ public class Home extends Activity implements Term.Host {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (menu != null) closeMenu();
+        else if (guide != null) closeGuide();
         else if (grub != null) {
             if (distro != null) { drop(grub); grub = null; }
             else if (!isDefault()) super.onBackPressed();
@@ -167,6 +171,7 @@ public class Home extends Activity implements Term.Host {
 
     @Override public void grub() {
         closeMenu();
+        closeGuide();
         close();
         if (grub != null) drop(grub);
         Ui.keyboard(root, false);
@@ -351,16 +356,48 @@ public class Home extends Activity implements Term.Host {
         @Override public void store(String q) { if (relay != null) relay.store(q); }
         @Override public void grub() { if (relay != null) relay.grub(); }
         @Override public void exit() { if (relay != null) relay.exit(); }
+        @Override public void linux() { if (relay != null) relay.linux(); }
     }
 
     @Override protected void onDestroy() {
         if (relay == this) relay = null;
+        linux.end();
         super.onDestroy();
     }
 
     @Override public void exit() {
         session = null;
         if (distro.layout == Distro.Layout.TILING) desktop(); else close();
+    }
+
+    // La vraie distribution, dans Termux
+
+    FrameLayout root() { return root; }
+
+    @Override public void linux() { closeMenu(); linux.tap(); }
+
+    void linuxGuide() {
+        closeGuide();
+        if (distro == null || grub != null) return;
+        Ui.keyboard(root, false);
+        FrameLayout back = new FrameLayout(this);
+        back.setBackgroundColor(0x99000000);
+        back.setOnClickListener(v -> closeGuide());
+        int m = Ui.dp(this, 14);
+        back.setPadding(m, m, m, m);
+        int wide = Ui.dp(this, 480);
+        back.addView(linux.guide(), Ui.at(root.getWidth() > wide ? wide : Ui.MATCH, Ui.WRAP, Gravity.CENTER));
+        guide = back;
+        screen.addView(back, Ui.MATCH, Ui.MATCH);
+    }
+
+    void closeGuide() {
+        drop(guide);
+        guide = null;
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+        if (request == Linux.REQUEST) linux.answered();
     }
 
     // Menus contextuels
@@ -376,6 +413,7 @@ public class Home extends Activity implements Term.Host {
         l.add(new Object[]{getString(R.string.change), (Runnable) this::grub});
         l.add(new Object[]{getString(R.string.all_apps), (Runnable) () -> { if (kind != APPS) toggleApps(); }});
         l.add(new Object[]{getString(R.string.terminal), (Runnable) () -> { if (kind != TERMINAL) openTerminal(); }});
+        l.add(new Object[]{getString(R.string.l_title, Linux.real(distro).label), (Runnable) this::linux});
         if (!isDefault()) l.add(new Object[]{getString(R.string.grub_default), (Runnable) this::askDefault});
         l.add(new Object[]{getString(R.string.grub_android), (Runnable) this::androidSettings});
         popup(l, x, y);
@@ -460,7 +498,7 @@ public class Home extends Activity implements Term.Host {
 
     private void sorry() { Toast.makeText(this, R.string.cant_open, Toast.LENGTH_SHORT).show(); }
 
-    private void start(Runnable r) {
+    void start(Runnable r) {
         try {
             r.run();
         } catch (ActivityNotFoundException | SecurityException | IllegalStateException e) {
@@ -509,5 +547,7 @@ public class Home extends Activity implements Term.Host {
         super.onResume();
         // Le choix « écran d'accueil » disparaît une fois fait
         if (grub instanceof android.widget.ScrollView) grub();
+        // Termux vient peut-être d'être installé
+        if (guide != null) linuxGuide();
     }
 }

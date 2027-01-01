@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 
 /** Petits pictogrammes au trait, dessinés sur une grille de 24. Les emblèmes sont des dessins maison. */
 final class Glyph extends Drawable {
-    static final int GRID = 0, TERMINAL = 1, SEARCH = 2, POWER = 3, GEAR = 4, CLOSE = 5, BATTERY = 6;
+    static final int GRID = 0, TERMINAL = 1, SEARCH = 2, POWER = 3, GEAR = 4, CLOSE = 5, BATTERY = 6, LINUX = 7;
     final int kind;
     final Distro emblem;
     final int size;
@@ -77,6 +77,21 @@ final class Glyph extends Drawable {
                 line();
                 c.drawLine(7, 7, 17, 17, p);
                 c.drawLine(17, 7, 7, 17, p);
+                break;
+            case LINUX:
+                // Un manchot : corps, ventre, bec et pattes
+                line();
+                q.moveTo(12, 2.5f); q.cubicTo(8.5f, 2.5f, 8, 5, 8, 8); q.cubicTo(8, 11, 4.5f, 13, 4.5f, 17.5f);
+                q.quadTo(4.5f, 20.5f, 7, 20.5f); q.lineTo(17, 20.5f); q.quadTo(19.5f, 20.5f, 19.5f, 17.5f);
+                q.cubicTo(19.5f, 13, 16, 11, 16, 8); q.cubicTo(16, 5, 15.5f, 2.5f, 12, 2.5f);
+                q.moveTo(9, 20); q.cubicTo(7.5f, 15, 10, 13.5f, 12, 13.5f); q.cubicTo(14, 13.5f, 16.5f, 15, 15, 20);
+                c.drawPath(q, p);
+                fill();
+                c.drawCircle(10.6f, 6.6f, .9f, p);
+                c.drawCircle(13.4f, 6.6f, .9f, p);
+                q.rewind();
+                q.moveTo(10.4f, 8.8f); q.lineTo(13.6f, 8.8f); q.lineTo(12, 11); q.close();
+                c.drawPath(q, p);
                 break;
             default:
                 line();

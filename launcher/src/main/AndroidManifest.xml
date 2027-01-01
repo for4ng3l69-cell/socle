@@ -4,8 +4,15 @@
     <!-- Volontairement pas d'accès à Internet : un launcher voit toutes les applis. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- Déclarée par Termux : lancer une commande chez lui, si l'utilisateur l'accepte -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+
+    <!-- Protège les réponses de Termux avant Android 13 -->
+    <permission android:name="${applicationId}.PRIVATE" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.PRIVATE" />
 
     <queries>
+        <package android:name="com.termux" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

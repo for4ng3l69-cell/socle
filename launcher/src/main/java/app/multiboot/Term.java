@@ -29,6 +29,7 @@ final class Term {
         void store(String query);
         void grub();
         void exit();
+        void linux();
     }
 
     static final int WHITE = 0xFFE6E6E6, DIM = 0xFF9AA3B0, RED = 0xFFFF6B68, LIMIT = 40000;
@@ -111,10 +112,11 @@ final class Term {
             }
         }
         switch (w[0]) {
-            case "help": print(c.getString(R.string.t_help, pad(d.install + " APP"), pad(d.remove + " APP"), d.label) + "\n", WHITE); return true;
+            case "help": print(c.getString(R.string.t_help, pad(d.install + " APP"), pad(d.remove + " APP"), Linux.real(d).label) + "\n", WHITE); return true;
             case "clear": out.clear(); return true;
             case "exit": host.exit(); return true;
             case "reboot": case "distro": host.grub(); return true;
+            case "linux": host.linux(); return true;
             case "fastfetch": case "neofetch": fetch(); return true;
             case "open":
                 if (arg.isEmpty()) print(c.getString(R.string.t_usage, "open APP") + "\n", WHITE);

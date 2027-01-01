@@ -46,12 +46,13 @@ final class Shells {
 
         LinearLayout body = side ? Ui.row(h) : Ui.column(h);
         View grid = Ui.button(h, side ? new Glyph(h.distro, Color.WHITE, Ui.dp(h, 30)) : new Glyph(Glyph.GRID, Color.WHITE, Ui.dp(h, 30)), h.getString(R.string.all_apps), v -> h.toggleApps());
-        int cell = Ui.dp(h, side ? 60 : 58);
+        int cell = Ui.dp(h, side ? 60 : 52);
         LinearLayout icons = side ? Ui.column(h) : Ui.row(h);
         Ui.live(icons, () -> {
             icons.removeAllViews();
-            for (Apps.App a : Apps.favorites()) icons.addView(Ui.icon(h, a, side ? 7 : 6), cell, cell);
+            for (Apps.App a : Apps.favorites()) icons.addView(Ui.icon(h, a, side ? 7 : 5), cell, cell);
             icons.addView(terminal(h, 30), cell, cell);
+            if (side) icons.addView(linux(h, 30), cell, cell);
         });
         LinearLayout dock = side ? Ui.column(h) : Ui.row(h);
         FrameLayout stage = h.stage();
@@ -69,6 +70,8 @@ final class Shells {
             dock.setBackground(Ui.box(0xE6303036, Ui.dp(h, 22)));
             dock.setPadding(Ui.dp(h, 6), Ui.dp(h, 5), Ui.dp(h, 6), Ui.dp(h, 5));
             dock.addView(strip(h, icons), Ui.lp(Ui.WRAP, Ui.WRAP, 1));
+            // Hors de la partie qui défile, pour rester visible
+            dock.addView(linux(h, 30), cell, cell);
             dock.addView(grid, cell, cell);
             body.setGravity(Gravity.CENTER_HORIZONTAL);
             body.addView(stage, Ui.lp(Ui.MATCH, 0, 1));
@@ -150,6 +153,7 @@ final class Shells {
         Ui.live(icons, () -> {
             icons.removeAllViews();
             for (Apps.App a : Apps.favorites()) icons.addView(Ui.icon(h, a, 9), cell, cell);
+            icons.addView(linux(h, 30), cell, cell);
         });
         FrameLayout holder = new FrameLayout(h);
         holder.setBackgroundColor(h.distro.termBg);
@@ -218,14 +222,17 @@ final class Shells {
                 for (Apps.App a : Apps.favorites()) icons.addView(Ui.icon(h, a, 8), tall, tall);
                 icons.addView(terminal(h, 26), tall, tall);
             });
+            panel.addView(linux(h, 26), Ui.dp(h, 50), Ui.MATCH);
             panel.addView(strip(h, icons), Ui.lp(0, Ui.WRAP, 1));
         } else {
             panel.addView(terminal(h, 24), Ui.dp(h, 50), Ui.MATCH);
+            panel.addView(linux(h, 24), Ui.dp(h, 50), Ui.MATCH);
             panel.addView(new View(h), Ui.lp(0, 1, 1));
         }
         View battery = h.battery(), clock = h.time("HHmm", 14);
         panel.addView(top ? clock : battery, Ui.WRAP, Ui.MATCH);
-        panel.addView(top ? battery : clock, Ui.WRAP, Ui.MATCH);
+        // Plasma a déjà sa grande horloge sur le bureau
+        if (!floating) panel.addView(top ? battery : clock, Ui.WRAP, Ui.MATCH);
 
         FrameLayout stage = h.stage();
         if (floating) {
@@ -361,6 +368,10 @@ final class Shells {
 
     private static View terminal(Home h, int size) {
         return Ui.button(h, new Glyph(Glyph.TERMINAL, Color.WHITE, Ui.dp(h, size)), h.getString(R.string.terminal), v -> h.openTerminal());
+    }
+
+    private static View linux(Home h, int size) {
+        return Ui.button(h, new Glyph(Glyph.LINUX, Color.WHITE, Ui.dp(h, size)), h.getString(R.string.l_title, Linux.real(h.distro).label), v -> h.linux());
     }
 
     private static HorizontalScrollView strip(Home h, LinearLayout icons) {

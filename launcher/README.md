@@ -17,9 +17,23 @@ An Android home screen that looks and works like a Linux desktop, with several t
 - **Switch system**: long-press the desktop, or type `reboot` in the terminal.
 - **Favorites**: long-press an app. They are shared by all the desktops.
 - **Terminal**: opens apps by name, and runs everything else in Android's own shell. Each system has its prompt and its package commands: `pacman -S firefox` searches your app store.
+- **The real system**: the penguin button starts the actual distribution in [Termux](https://f-droid.org/packages/com.termux/) with [proot-distro](https://github.com/termux/proot-distro), without root. See below.
 - **No Internet permission**: the app sees what is installed, and can't send it anywhere.
 
-Multiboot changes the home screen, not the phone: Android is still underneath, and no Linux distribution is installed. Android widgets are not supported.
+Multiboot changes the home screen, not the phone: Android is still underneath. Android widgets are not supported.
+
+## Starting the real system
+
+Tap the penguin and follow the three steps, needed only once: install Termux from F-Droid, allow Multiboot to run commands in it, and paste one line in Termux to accept commands from other apps. The first start downloads the system (40 to 200 MB) after asking; later ones open it directly.
+
+| Button | What runs |
+| --- | --- |
+| Ubuntu, Debian, Fedora | The official Docker images |
+| Kali Linux | `kalilinux/kali-rolling`, almost empty: `apt install kali-linux-headless` adds the tools |
+| Arch Linux | `menci/archlinuxarm`, a community image, because the official one is for PCs only |
+| Linux Mint | Ubuntu, its base: Mint is not published for ARM |
+
+It is a terminal, not a graphical desktop, and tools that need root access to the hardware (Wi-Fi monitoring, for example) don't work.
 
 Android 8 or later. Build with `gradle :launcher:assembleRelease`; the signing files are the same as Socle's.
 
