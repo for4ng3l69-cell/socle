@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
 /**
  * Volet's lock screen, laid over the phone's. The phone stays locked by its own lock underneath: the
  * code typed here is handed to it, and it alone decides. Without Shizuku, or with a lock other than a
- * PIN, swiping up uncovers the phone's own screen.
+ * PIN, swiping up uncovers the phone's own screen. If the phone has no lock screen at all, this one still
+ * comes up, as a mere cover: swiping up removes it, and nothing protects the phone.
  */
 final class Lock implements LockView.Host {
     private static final Pattern KIND = Pattern.compile("CredentialType:\\s*(\\w+)", Pattern.CASE_INSENSITIVE);
@@ -49,6 +50,8 @@ final class Lock implements LockView.Host {
     private boolean preview, leaving;
     /** Something else has the screen, or the owner asked for the phone's own lock; until the next time it turns off. */
     private boolean yielded;
+    /** The phone's own lock was seen underneath, so its unlocking means something. */
+    private boolean held;
     private long offAt;
     private int refusals, attempt;
     private Notice wanted;
@@ -115,13 +118,16 @@ final class Lock implements LockView.Host {
     }
 
     void screenOn() {
-        if (!guard.isKeyguardLocked()) { if (!preview) remove(); return; }
+        held = guard.isKeyguardLocked();
+        // Turned back on before the phone locked itself.
+        if (!held && guard.isDeviceSecure()) { if (!preview) remove(); return; }
         show();
         follow();
     }
 
     void unlocked() {
-        if (view == null || preview) return;
+        // Without a lock screen, Android announces an unlocking each time the screen turns on.
+        if (view == null || preview || !held) return;
         leave();
     }
 
@@ -132,7 +138,7 @@ final class Lock implements LockView.Host {
         if (pkg.equals(service.getPackageName()) || pkg.equals("android") || pkg.contains("systemui") || pkg.contains("keyguard") || pkg.contains("aod")) return;
         String keyboard = Settings.Secure.getString(service.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         if (keyboard != null && keyboard.startsWith(pkg + "/")) return;
-        if (!guard.isKeyguardLocked()) {
+        if (!guard.isKeyguardLocked() && (view == null || held || guard.isDeviceSecure())) {
             below = pkg;
             if (view != null) leave();
             return;
@@ -150,7 +156,7 @@ final class Lock implements LockView.Host {
 
     /** These apps are normally under the lock, but one of them can also come over it, as the camera does. */
     private void checkCovered() {
-        if (!Shell.ready()) return;
+        if (loose() || !Shell.ready()) return;
         LockView v = view;
         Shell.run(service, (ok, out) -> { if (ok && view == v && out.contains("mKeyguardOccluded=true")) giveWay(); },
                 new String[]{"dumpsys", "window", "policy"});
@@ -180,7 +186,7 @@ final class Lock implements LockView.Host {
     // ---- The window
 
     private void show() {
-        if (view != null || yielded || !Prefs.lock(service) || !guard.isKeyguardLocked()) return;
+        if (view != null || yielded || !Prefs.lock(service) || !guard.isKeyguardLocked() && guard.isDeviceSecure()) return;
         if (busy()) { yielded = true; return; }
         open(false);
     }
@@ -256,8 +262,12 @@ final class Lock implements LockView.Host {
         return m.find() ? m.group(1).toUpperCase(java.util.Locale.ROOT) : null;
     }
 
+    /** The phone has no lock of its own underneath. */
+    @Override public boolean loose() { return !preview && !guard.isKeyguardLocked(); }
+
     @Override public boolean wantsKeys() {
         if (preview) return true;
+        if (loose()) { leave(); return false; }
         if (!Shell.ready()) { phoneLock(); return false; }
         // Asks the phone for its own keys, underneath; without a code it simply unlocks.
         Shell.run(service, (ok, out) -> { }, new String[]{"wm", "dismiss-keyguard"});
@@ -314,6 +324,7 @@ final class Lock implements LockView.Host {
                     : MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             // It may be the app that was open before, whose window proves nothing.
             below = "";
+            if (loose()) leave();
         } catch (RuntimeException e) { controls.toast(R.string.refused); }
     }
 

@@ -87,7 +87,7 @@
     </plurals>
     <string name="h_lock">Écran de verrouillage</string>
     <string name="lock_on">Écran de verrouillage de Volet</string>
-    <string name="lock_about">Il se place par-dessus celui du téléphone, qui continue de protéger vos données. Votre code PIN est transmis au téléphone par Shizuku ; Volet ne l\'enregistre pas. Avec un schéma, un mot de passe ou sans Shizuku, glisser vers le haut mène au verrou du téléphone.</string>
+    <string name="lock_about">Il se place par-dessus celui du téléphone, qui continue de protéger vos données. Votre code PIN est transmis au téléphone par Shizuku ; Volet ne l\'enregistre pas. Avec un schéma, un mot de passe ou sans Shizuku, glisser vers le haut mène au verrou du téléphone. Si le téléphone n\'a aucun verrouillage, l\'écran s\'affiche quand même, mais ne protège rien : gardez un code PIN dans les paramètres du téléphone.</string>
     <string name="lock_details">Afficher le contenu des notifications</string>
     <string name="lock_preview">Voir l\'aperçu</string>
     <string name="lock_background">Fond</string>

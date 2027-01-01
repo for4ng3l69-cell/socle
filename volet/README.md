@@ -24,6 +24,7 @@ Glissez vers le haut, tapez votre code : l'écran s'ouvre en cercle. Le fond (qu
 
 - **Le vrai verrou reste dessous et protège toujours le téléphone.** Android ne permet pas de le remplacer. Volet lui transmet le code tapé par Shizuku, ne l'enregistre pas, et c'est le vrai verrou qui accepte ou refuse.
 - Seul un code PIN se tape dans Volet. Avec un schéma, un mot de passe ou sans Shizuku, glisser vers le haut mène au verrou du téléphone.
+- Si le téléphone n'a aucun verrouillage (« Aucun »), l'écran de Volet s'affiche quand même, mais ne protège rien : un glissement vers le haut suffit.
 - Un appel, une alarme ou l'appareil photo passent devant. « Verrou du téléphone · Urgences » écarte Volet à tout moment.
 - Après un redémarrage, le verrou du téléphone apparaît seul jusqu'au premier déverrouillage.
 - Un lecteur d'empreinte sous l'écran peut ne pas répondre sous Volet : passez alors par « Verrou du téléphone ».

@@ -34,6 +34,8 @@ final class LockView extends ViewGroup {
     interface Host {
         /** The finger went all the way up. Answers whether to show the keys. */
         boolean wantsKeys();
+        /** Whether the phone is not locked underneath: its own gestures still work, and take the finger away. */
+        boolean loose();
         void code(String digits);
         void phoneLock();
         void open(Notice n);
@@ -598,6 +600,9 @@ final class LockView extends ViewGroup {
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (asleep || leave > 0) return true;
         if (speed != null) speed.addMovement(e);
+        // Android took a swipe from the bottom edge for its Home gesture: for the owner, it unlocks.
+        boolean home = e.getActionMasked() == MotionEvent.ACTION_CANCEL && startUp < .5f && host.loose()
+                && downY > getHeight() - Math.max(insets.bottom, 48 * dp);
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 if (!dragging && vertical(e)) startDrag(e);
@@ -606,7 +611,13 @@ final class LockView extends ViewGroup {
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                if (!dragging) break;
+                if (!dragging) {
+                    // A busy phone can skip the moves, and only tell where the finger landed and left.
+                    boolean skipped = e.getActionMasked() == MotionEvent.ACTION_UP && startUp < .5f && vertical(e) && downY - e.getY() > getHeight() * .1f;
+                    if (home) host.wantsKeys();
+                    else if (skipped && host.wantsKeys()) showKeys();
+                    break;
+                }
                 speed.computeCurrentVelocity(1000);
                 float v = -speed.getYVelocity() / dp;
                 speed.recycle();
@@ -615,6 +626,7 @@ final class LockView extends ViewGroup {
                 float moved = up - startUp;
                 boolean cancelled = e.getActionMasked() == MotionEvent.ACTION_CANCEL;
                 if (startUp >= .5f) slide(!cancelled && (moved < -.12f || v < -500) ? 0 : 1);
+                else if (home) host.wantsKeys();
                 else if (!cancelled && v > -200 && (moved > .13f || v > 500)) { if (host.wantsKeys()) showKeys(); }
                 else slide(0);
                 break;
