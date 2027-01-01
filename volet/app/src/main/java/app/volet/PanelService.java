@@ -57,6 +57,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
 
     private WindowManager wm;
     private Controls controls;
+    private Lock lock;
     private View strip;
     private LayoutParams stripParams;
     /** The two panels. */
@@ -98,6 +99,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     static boolean running() { return instance != null; }
     /** Works without Shizuku: a service may always turn itself off. */
     static void turnOff() { if (instance != null) instance.disableSelf(); }
+    static void previewLock() { if (instance != null) instance.lock.preview(); }
     static void show() { if (instance != null) instance.openNow(CONTROLS); }
     /** Volet gained or lost the right to see the notifications: the left half changes hands. */
     static void noticesConnected() {
@@ -106,6 +108,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
     }
     static void noticesChanged() {
         if (instance == null) return;
+        instance.lock.noticesChanged();
         if (instance.spare[NOTICES] != null) instance.spare[NOTICES].refresh();
         if (instance.panel != null && instance.kind == NOTICES) instance.panel.refresh();
     }
@@ -122,6 +125,9 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
             if (screenOff || Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction())) {
                 if (panel != null) dropPanel();
             }
+            if (screenOff) lock.screenOff();
+            else if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) lock.screenOn();
+            else if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) lock.unlocked();
             placeStrip();
             // The lock screen can still be on its way out when Android announces the unlocking.
             if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) Shell.MAIN.postDelayed(() -> { if (instance == PanelService.this) placeStrip(); }, 600);
@@ -134,7 +140,8 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         instance = this;
         wm = getSystemService(WindowManager.class);
         slop = ViewConfiguration.get(this).getScaledTouchSlop();
-        controls = new Controls(this, () -> { if (panel != null) panel.refresh(); });
+        controls = new Controls(this, () -> { if (panel != null) panel.refresh(); if (lock != null) lock.refresh(); });
+        lock = new Lock(this, wm, controls);
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_USER_PRESENT);
@@ -168,12 +175,13 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         unregisterReceiver(events);
         Prefs.of(this).unregisterOnSharedPreferenceChangeListener(prefs);
         if (Build.VERSION.SDK_INT >= 31) wm.removeCrossWindowBlurEnabledListener(blurWatch);
+        lock.close();
         controls.close();
         Shell.holdShade(this, false);
         Shizuku.removeBinderReceivedListener(shizuku);
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
+    @Override public void onAccessibilityEvent(AccessibilityEvent event) { if (instance == this) lock.window(event.getPackageName()); }
     @Override public void onInterrupt() { }
 
     @Override public void onConfigurationChanged(Configuration now) {
@@ -252,7 +260,7 @@ public class PanelService extends AccessibilityService implements Sheet.Host {
         }
     }
 
-    private static LayoutParams window(int flags) {
+    static LayoutParams window(int flags) {
         LayoutParams p = new LayoutParams(LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 flags | LayoutParams.FLAG_LAYOUT_IN_SCREEN | LayoutParams.FLAG_LAYOUT_NO_LIMITS
                         | LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);

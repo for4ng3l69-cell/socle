@@ -1,8 +1,8 @@
 # Volet
 
-Un panneau de contrôle et un panneau de notifications dans l'esprit de ColorOS, avec un fond flou, posés par-dessus ceux du téléphone. Android 11 ou plus récent, avec [Shizuku](https://shizuku.rikka.app).
+Un panneau de contrôle, un panneau de notifications et un écran de verrouillage dans l'esprit de ColorOS, posés par-dessus ceux du téléphone. Android 11 ou plus récent, avec [Shizuku](https://shizuku.rikka.app).
 
-<img src="docs/panneau.png" alt="Le panneau de Volet, ouvert sur un fond flou" width="280"> <img src="docs/notifications.png" alt="Le panneau de notifications de Volet" width="280">
+<img src="docs/panneau.png" alt="Le panneau de Volet, ouvert sur un fond flou" width="280"> <img src="docs/notifications.png" alt="Le panneau de notifications de Volet" width="280"> <img src="docs/verrou.png" alt="Le clavier de l'écran de verrouillage de Volet" width="280">
 
 ## Installer
 
@@ -16,7 +16,17 @@ Un appui long sur un bouton ouvre ses paramètres. Pour fermer : glissez vers le
 
 Elles sont empilées par application. Touchez pour ouvrir, glissez sur le côté pour effacer, touchez la flèche pour voir la suite et les boutons, appuyez longuement pour les réglages de l'application. Un bouton « Répondre » ouvre l'application, car le clavier ne peut pas s'afficher par-dessus le panneau.
 
-Les bulles qui apparaissent en haut de l'écran et l'écran verrouillé restent ceux du téléphone. Android 15 et les suivants masquent aux applications comme Volet les codes de connexion reçus.
+Les bulles qui apparaissent en haut de l'écran restent celles du téléphone. Android 15 et les suivants masquent aux applications comme Volet les codes de connexion reçus.
+
+## Écran de verrouillage
+
+Glissez vers le haut, tapez votre code : l'écran s'ouvre en cercle. Le fond (quatre dégradés ou une photo), l'horloge et le contenu des notifications se règlent dans Volet, avec un aperçu.
+
+- **Le vrai verrou reste dessous et protège toujours le téléphone.** Android ne permet pas de le remplacer. Volet lui transmet le code tapé par Shizuku, ne l'enregistre pas, et c'est le vrai verrou qui accepte ou refuse.
+- Seul un code PIN se tape dans Volet. Avec un schéma, un mot de passe ou sans Shizuku, glisser vers le haut mène au verrou du téléphone.
+- Un appel, une alarme ou l'appareil photo passent devant. « Verrou du téléphone · Urgences » écarte Volet à tout moment.
+- Après un redémarrage, le verrou du téléphone apparaît seul jusqu'au premier déverrouillage.
+- Un lecteur d'empreinte sous l'écran peut ne pas répondre sous Volet : passez alors par « Verrou du téléphone ».
 
 ## Comment ça marche
 
@@ -24,12 +34,13 @@ Les bulles qui apparaissent en haut de l'écran et l'écran verrouillé restent 
 - **Le panneau d'origine reste fermé** : tant que Volet remplace les deux panneaux, Shizuku demande à Android de ne pas déplier le sien. La demande est levée quand l'écran s'éteint, quand Volet est désactivé, et d'elle-même si Volet ou Shizuku s'arrête.
 - **Les réglages** (Wi-Fi, données, Bluetooth, mode avion, position…) passent par les commandes que Shizuku a le droit de lancer.
 - **Le flou** est celui du système s'il existe. Sinon, Volet prend une image de l'écran à l'ouverture, la floute en mémoire et l'oublie à la fermeture.
+- Pour s'effacer devant un appel ou une alarme, Volet est prévenu du nom de l'application qui s'ouvre, pas de ce qu'elle affiche.
 - Volet n'a pas l'accès à Internet, ne lit pas le contenu de l'écran et n'enregistre pas les notifications.
 
 ## Limites
 
 - Shizuku s'arrête à chaque redémarrage du téléphone, sauf avec root. Le panneau s'ouvre toujours, mais les boutons qui en dépendent mènent aux Paramètres jusqu'à ce que Shizuku soit relancé.
-- Sur l'écran verrouillé, le panneau du téléphone reste en place.
+- Sur l'écran verrouillé, les panneaux de Volet ne s'ouvrent pas.
 - Le partage de connexion ouvre les Paramètres : Android n'a pas de commande fiable pour l'activer.
 
 ## Compiler

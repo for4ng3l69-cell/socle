@@ -24,6 +24,8 @@ final class Notice {
     private static final int LINES = 5;
 
     String key = "", stack = "", group = "", pkg = "", app = "", title = "", text = "";
+    /** Never shown on the lock screen; the player's own, which the lock screen shows better; a call or an alarm. */
+    boolean secret, media, urgent;
     boolean summary, clearable, autoCancel, indeterminate;
     int uid, progress, max;
     /** 0 when the app doesn't want its time shown. */
@@ -44,6 +46,9 @@ final class Notice {
         a.summary = (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
         a.clearable = s.isClearable();
         a.autoCancel = (n.flags & Notification.FLAG_AUTO_CANCEL) != 0;
+        a.secret = n.visibility == Notification.VISIBILITY_SECRET;
+        a.media = Notification.CATEGORY_TRANSPORT.equals(n.category) || x.containsKey(Notification.EXTRA_MEDIA_SESSION);
+        a.urgent = n.fullScreenIntent != null && (Notification.CATEGORY_CALL.equals(n.category) || Notification.CATEGORY_ALARM.equals(n.category));
         a.when = x.getBoolean(Notification.EXTRA_SHOW_WHEN, true) ? n.when : 0;
         a.intent = n.contentIntent;
         if (n.actions != null) a.actions = n.actions;

@@ -13,7 +13,11 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
-    <queries><package android:name="moe.shizuku.privileged.api" /></queries>
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <!-- To tell the home screen, which stays under the lock, from a call or an alarm, which come over it. -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+    </queries>
 
     <application
         android:allowBackup="false"

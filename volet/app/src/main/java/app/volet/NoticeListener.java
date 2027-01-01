@@ -2,6 +2,7 @@ package app.volet;
 
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.app.Notification;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
@@ -78,7 +79,13 @@ public class NoticeListener extends NotificationListenerService {
             List<String> order = Arrays.asList(getCurrentRanking().getOrderedKeys());
             Arrays.sort(active, (a, b) -> Integer.compare(order.indexOf(a.getKey()), order.indexOf(b.getKey())));
             List<Notice> all = new ArrayList<>();
-            for (StatusBarNotification s : active) all.add(Notice.of(this, s));
+            Ranking rank = new Ranking();
+            for (StatusBarNotification s : active) {
+                Notice n = Notice.of(this, s);
+                // What the owner chose in the phone's settings for this app.
+                if (getCurrentRanking().getRanking(s.getKey(), rank) && rank.getLockscreenVisibilityOverride() == Notification.VISIBILITY_SECRET) n.secret = true;
+                all.add(n);
+            }
             return Notice.piles(all);
         } catch (RuntimeException e) {
             // The connection went away meanwhile; the next one reloads.

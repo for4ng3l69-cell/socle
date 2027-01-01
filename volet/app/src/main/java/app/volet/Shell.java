@@ -86,6 +86,29 @@ final class Shell {
         });
     }
 
+    static void reopenKeys() {
+        QUEUE.execute(() -> {
+            try { if (remote != null) remote.reopen(); } catch (Exception e) { remote = null; }
+        });
+    }
+
+    /** Hands a code to the phone's own lock. {@code done} only says whether it was typed, not whether it was right. */
+    static void unlock(Context c, String digits, Done done) {
+        Context app = c.getApplicationContext();
+        QUEUE.execute(() -> {
+            boolean ok = false;
+            try {
+                IShell shell = remote;
+                if (shell == null || !shell.asBinder().pingBinder()) shell = connect(app);
+                ok = shell != null && shell.unlock(digits);
+            } catch (Exception e) {
+                remote = null;
+            }
+            boolean typed = ok;
+            MAIN.post(() -> done.done(typed, ""));
+        });
+    }
+
     private static String call(Context app, String[] command) {
         try {
             IShell shell = remote;
@@ -103,7 +126,7 @@ final class Shell {
         if (!ready()) return null;
         connected = new CountDownLatch(1);
         Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(new ComponentName(app, ShellService.class))
-                .daemon(false).processNameSuffix("shell").tag("shell").version(2);
+                .daemon(false).processNameSuffix("shell").tag("shell").version(3);
         MAIN.post(() -> {
             try { Shizuku.bindUserService(args, LINK); } catch (RuntimeException ignored) { }
         });

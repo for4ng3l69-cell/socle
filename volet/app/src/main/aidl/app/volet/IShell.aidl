@@ -7,4 +7,8 @@ interface IShell {
     String exec(in String[] command) = 1;
     /** Keeps the phone's own panel shut, until told otherwise or until this process ends. */
     boolean holdShade(boolean hold) = 2;
+    /** Types a code on the phone's own lock screen, and only there. False if it couldn't. */
+    boolean unlock(String digits) = 3;
+    /** After a refusal: the phone's own keys only listen again once closed and opened. */
+    void reopen() = 4;
 }

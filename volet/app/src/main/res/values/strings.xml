@@ -2,7 +2,7 @@
 <resources>
     <string name="app">Volet</string>
     <string name="listener">Volet : notifications et musique</string>
-    <string name="service_about">Affiche le panneau de contrôle de Volet par-dessus celui du téléphone. Volet ne lit pas le contenu de l\'écran. Si le flou du système n\'est pas disponible, il prend une image de l\'écran à l\'ouverture, la floute, et ne la garde jamais.</string>
+    <string name="service_about">Affiche le panneau de contrôle de Volet par-dessus celui du téléphone. Affiche aussi son écran de verrouillage, et s\'efface quand une autre appli s\'ouvre par-dessus (appel, réveil) : pour cela, Volet voit quelle appli ouvre une fenêtre, mais ne lit pas le contenu de l\'écran. Si le flou du système n\'est pas disponible, il prend une image de l\'écran à l\'ouverture, la floute, et ne la garde jamais.</string>
 
     <string name="wifi">Wi-Fi</string>
     <string name="data">Données mobiles</string>
@@ -46,6 +46,7 @@
     <string name="b_install">Installer Shizuku</string>
     <string name="b_open">Ouvrir Shizuku</string>
     <string name="b_enable">Activer Volet</string>
+    <string name="s_first">Activez d\'abord Volet, en haut de cette page.</string>
     <string name="b_disable">Désactiver Volet</string>
     <string name="b_try">Ouvrir le panneau</string>
     <string name="rights">Shizuku donnera à Volet l\'accès à l\'accessibilité (pour passer par-dessus le panneau), aux notifications, à la musique et à la luminosité. Vos notifications ne quittent pas le téléphone : Volet n\'a pas accès à Internet.</string>
@@ -68,6 +69,37 @@
         <item quantity="one">%d autre notification</item>
         <item quantity="other">%d autres notifications</item>
     </plurals>
+    <string name="camera">Appareil photo</string>
+    <string name="erase">Effacer</string>
+    <string name="validate">Valider</string>
+    <string name="phone_lock">Verrou du téléphone · Urgences</string>
+    <string name="preview_close">Fermer l\'aperçu</string>
+    <string name="swipe_up">Glissez vers le haut</string>
+    <string name="enter_code">Saisissez votre code</string>
+    <string name="enter_any">Aperçu : tapez 4 chiffres au hasard</string>
+    <string name="checking">Vérification…</string>
+    <string name="wrong_code">Code refusé, réessayez</string>
+    <string name="battery">Batterie %d %%</string>
+    <string name="charging">En charge · %d %%</string>
+    <plurals name="hidden">
+        <item quantity="one">%d notification</item>
+        <item quantity="other">%d notifications</item>
+    </plurals>
+    <string name="h_lock">Écran de verrouillage</string>
+    <string name="lock_on">Écran de verrouillage de Volet</string>
+    <string name="lock_about">Il se place par-dessus celui du téléphone, qui continue de protéger vos données. Votre code PIN est transmis au téléphone par Shizuku ; Volet ne l\'enregistre pas. Avec un schéma, un mot de passe ou sans Shizuku, glisser vers le haut mène au verrou du téléphone.</string>
+    <string name="lock_details">Afficher le contenu des notifications</string>
+    <string name="lock_preview">Voir l\'aperçu</string>
+    <string name="lock_background">Fond</string>
+    <string name="lock_clock">Horloge</string>
+    <string name="aurora">Aurore</string>
+    <string name="ember">Braise</string>
+    <string name="ocean">Océan</string>
+    <string name="forest">Forêt</string>
+    <string name="photo">Ma photo…</string>
+    <string name="photo_failed">Cette image n\'a pas pu être lue.</string>
+    <string name="clock_line">Sur une ligne</string>
+    <string name="clock_stack">Sur deux lignes</string>
     <string name="h_blur">Flou</string>
     <string name="blur_compat">Flou de secours</string>
     <string name="blur_about">À essayer si le fond n\'est pas flou ou s\'affiche mal.</string>

@@ -19,13 +19,16 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.IOException;
 
 import rikka.shizuku.Shizuku;
 
 /** Setup and settings. */
 public class MainActivity extends Activity {
     private static final String SHIZUKU = "moe.shizuku.privileged.api";
-    private static final int ASK = 1;
+    private static final int ASK = 1, PHOTO = 2;
 
     private final Shizuku.OnBinderReceivedListener received = this::update;
     private final Shizuku.OnBinderDeadListener dead = this::update;
@@ -121,6 +124,27 @@ public class MainActivity extends Activity {
         toggle(page, R.string.blur_compat, Prefs.compatBlur(this), on -> Prefs.of(this).edit().putBoolean("compat", on).apply());
         text(page, getString(R.string.blur_about), 13, false, 0).setAlpha(.75f);
 
+        text(page, getString(R.string.h_lock), 18, true, 28);
+        toggle(page, R.string.lock_on, Prefs.lock(this), on -> Prefs.of(this).edit().putBoolean("lock", on).apply());
+        text(page, getString(R.string.lock_about), 13, false, 0).setAlpha(.75f);
+        Button preview = new Button(this);
+        preview.setAllCaps(false);
+        preview.setText(R.string.lock_preview);
+        preview.setOnClickListener(v -> {
+            if (PanelService.running()) PanelService.previewLock();
+            else Toast.makeText(this, R.string.s_first, Toast.LENGTH_LONG).show();
+        });
+        LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(-1, dp(52));
+        row.topMargin = dp(10);
+        page.addView(preview, row);
+        toggle(page, R.string.lock_details, Prefs.lockDetails(this), on -> Prefs.of(this).edit().putBoolean("lockDetails", on).apply());
+        text(page, getString(R.string.lock_background), 15, true, 10);
+        choices(page, Prefs.lockStyle(this), i -> {
+            if (i == LockLook.PHOTO) pickPhoto(); else Prefs.of(this).edit().putInt("lockStyle", i).apply();
+        }, R.string.aurora, R.string.ember, R.string.ocean, R.string.forest, R.string.photo);
+        text(page, getString(R.string.lock_clock), 15, true, 10);
+        choices(page, Prefs.lockClock(this), i -> Prefs.of(this).edit().putInt("lockClock", i).apply(), R.string.clock_line, R.string.clock_stack);
+
         text(page, getString(R.string.h_color), 18, true, 24);
         choices(page, Prefs.color(this), i -> {
             Prefs.of(this).edit().putInt("color", i).apply();
@@ -130,6 +154,29 @@ public class MainActivity extends Activity {
         Shizuku.addBinderReceivedListenerSticky(received);
         Shizuku.addBinderDeadListener(dead);
         Shizuku.addRequestPermissionResultListener(answered);
+    }
+
+    private void pickPhoto() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PHOTO);
+        } catch (RuntimeException e) { photoDone(false); }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PHOTO || result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri from = data.getData();
+        new Thread(() -> {
+            boolean ok;
+            try { LockLook.keepPhoto(getApplicationContext(), from); ok = true; } catch (IOException | RuntimeException e) { ok = false; }
+            boolean kept = ok;
+            Shell.MAIN.post(() -> photoDone(kept));
+        }).start();
+    }
+
+    private void photoDone(boolean ok) {
+        if (ok) Prefs.of(this).edit().putInt("lockStyle", LockLook.PHOTO).apply();
+        else Toast.makeText(this, R.string.photo_failed, Toast.LENGTH_LONG).show();
     }
 
     @Override protected void onDestroy() {

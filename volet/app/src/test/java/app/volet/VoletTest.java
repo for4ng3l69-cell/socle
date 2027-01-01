@@ -3,6 +3,7 @@ package app.volet;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -73,6 +74,18 @@ public class VoletTest {
         int middle = edge[5 * 20 + 9] & 255;
         assertTrue(middle > 60 && middle < 200);
         assertTrue((edge[5 * 20] & 255) < (edge[5 * 20 + 19] & 255));
+    }
+
+    @Test public void lockKindIsReadFromAndroid() {
+        assertEquals("PIN", Lock.kind("  User 0\n    Quality: 0\n    CredentialType: PIN\n  User 10\n    CredentialType: None"));
+        assertEquals("PATTERN", Lock.kind("CredentialType: Pattern"));
+        assertNull(Lock.kind("nothing"));
+    }
+
+    @Test public void springStartsAndEndsInPlace() {
+        assertEquals(0, LockView.spring(0), 0);
+        assertEquals(1, LockView.spring(1), 0);
+        assertTrue(LockView.spring(.7f) > 1);
     }
 
     @Test public void blurDoesNotDarken() {

@@ -17,5 +17,15 @@ final class Prefs {
     /** Blur radius in dp; 0 turns it off. */
     static int blur(Context c) { return of(c).getInt("blur", 30); }
     static boolean compatBlur(Context c) { return of(c).getBoolean("compat", false); }
+    /** Whether Volet's lock screen covers the phone's. */
+    static boolean lock(Context c) { return of(c).getBoolean("lock", true); }
+    static int lockStyle(Context c) {
+        int style = Math.floorMod(of(c).getInt("lockStyle", 0), LockLook.PHOTO + 1);
+        return style == LockLook.PHOTO && !LockLook.hasPhoto(c) ? 0 : style;
+    }
+    /** 0 on one line, 1 on two. */
+    static int lockClock(Context c) { return of(c).getInt("lockClock", 1); }
+    /** Whether the lock screen shows what the notifications say, not just which apps they come from. */
+    static boolean lockDetails(Context c) { return of(c).getBoolean("lockDetails", false); }
     static int color(Context c) { return Math.floorMod(of(c).getInt("color", 0), COLORS.length); }
 }
