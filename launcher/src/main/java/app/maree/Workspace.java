@@ -71,6 +71,7 @@ final class Workspace extends ViewGroup {
 
             @Override public boolean onSingleTapUp(MotionEvent e) {
                 if (host.editing()) host.edit();
+                else if (Prefs.i("indicator") == 3 && pill.contains(e.getX(), e.getY())) host.gesture(2);
                 else host.splash(e.getX(), e.getY(), .45f);
                 return true;
             }
@@ -226,7 +227,10 @@ final class Workspace extends ViewGroup {
             p.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(pageH, MeasureSpec.EXACTLY));
         }
         if (dock != null) {
-            dock.setPadding(Ui.px(14), 0, Ui.px(14), 0);
+            int side = Ui.px(14);
+            // Dock compact : juste la place de ses icônes, au milieu.
+            if (Prefs.i("dockStyle") == 4) side = Math.max(side, (w - dock.cols * (Icons.size() + Ui.px(18))) / 2);
+            dock.setPadding(side, 0, side, 0);
             dock.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dockH, MeasureSpec.EXACTLY));
         }
     }
@@ -265,6 +269,8 @@ final class Workspace extends ViewGroup {
                 p.setScaleY(s);
             }
             p.card(Ui.clamp(e));
+            // Le dépoli des cartes suit leur place sur le fond.
+            if (Frost.on()) for (int k = 0; k < p.getChildCount(); k++) if (p.getChildAt(k) instanceof ClockView) p.getChildAt(k).invalidate();
         }
         waved = fx == Effects.WAVE && (scroll.running() || mode == SIDE);
         if (dock != null) {
@@ -309,23 +315,30 @@ final class Workspace extends ViewGroup {
         float e = Ui.clamp(edit.value);
         int look = Prefs.i("dockStyle");
         if (look != 0 && e < 1) {
-            float side = look == 1 ? Ui.dp(12) : 0, y = dock.getTop() + dock.getTranslationY();
-            if (look == 1) glass.set(side, y, getWidth() - side, y + dockH);
+            float side = look == 1 ? Ui.dp(12) : look == 4 ? dock.getPaddingLeft() - Ui.dp(8) : 0, y = dock.getTop() + dock.getTranslationY();
+            if (look == 1 || look == 4) glass.set(side, y, getWidth() - side, y + dockH);
             else glass.set(0, y - Ui.dp(6), getWidth(), getHeight() + Ui.dp(60));
             Glass.draw(c, glass, Ui.dp(30), look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f, 1 - e);
         }
         int n = pages.size(), kind = Prefs.i("indicator");
-        if (kind == 2 || n < 2) return;
+        if (kind == 3) {
+            // La pastille de recherche s'efface devant les points le temps de changer de page.
+            float turn = n < 2 ? 0 : Ui.clamp(Math.abs(scroll.value - Math.round(scroll.value)) * 5);
+            pill(c, (1 - turn) * (1 - e));
+            shown = Math.max(turn, e);
+            kind = 0;
+        } else shown = 1;
+        if (kind == 2 || n < 2 || shown <= 0) return;
         float y = top + pageH * Ui.mix(1, .87f, e) + Ui.dp(15), gap = Ui.dp(12), x0 = getWidth() / 2f - (n - 1) * gap / 2;
         float at = Prefs.on("loop") ? scroll.value - (float) Math.floor(scroll.value / n) * n : Math.max(0, Math.min(n - 1, scroll.value));
         if (kind == 0) {
             // Le point actif s'étire d'une page à l'autre.
-            paint.setColor(Ui.alpha(ink, .4f));
+            paint.setColor(Ui.alpha(ink, .4f * shown));
             for (int i = 0; i < n; i++) c.drawCircle(x0 + i * gap, y, Ui.dp(2.6f), paint);
             float base = Math.min((float) Math.floor(at), n - 1), f = at - base, r = Ui.dp(3.2f);
             float a = x0 + (base + Ui.span(f, .4f, 1)) * gap, b = x0 + (base + Ui.span(f, 0, .6f)) * gap;
             if (base == n - 1 && f > 0) { a = x0 + (n - 1) * gap; b = a; }
-            paint.setColor(ink);
+            paint.setColor(Ui.alpha(ink, shown));
             c.drawRoundRect(a - r, y - r, b + r, y + r, r, r, paint);
         } else {
             float wide = Ui.dp(56), part = wide / n, x = getWidth() / 2f - wide / 2, r = Ui.dp(1.5f);
@@ -335,6 +348,26 @@ final class Workspace extends ViewGroup {
             float a = x + Math.min(at, n - 1) * part;
             c.drawRoundRect(a, y - r, a + part, y + r, r, r, paint);
         }
+    }
+
+    private float shown = 1;
+    private final android.graphics.RectF pill = new android.graphics.RectF();
+
+    private void pill(Canvas c, float a) {
+        String s = Ui.t("Recherche", "Search");
+        paint.setTextSize(Ui.dp(13));
+        paint.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        float w = paint.measureText(s) + Ui.dp(42), y = top + pageH + Ui.dp(12), x = (getWidth() - w) / 2, h = Ui.dp(14);
+        pill.set(x, y - h, x + w, y + h);
+        if (a <= 0) return;
+        Glass.draw(c, pill, h, 0x101216, .32f, a);
+        paint.setColor(Ui.alpha(0xFFFFFFFF, a));
+        c.drawText(s, x + Ui.dp(28), y + Ui.dp(4.6f), paint);
+        paint.setStyle(android.graphics.Paint.Style.STROKE);
+        paint.setStrokeWidth(Ui.dp(1.5f));
+        c.drawCircle(x + Ui.dp(17), y - Ui.dp(.8f), Ui.dp(3.8f), paint);
+        c.drawLine(x + Ui.dp(19.8f), y + Ui.dp(2), x + Ui.dp(22.4f), y + Ui.dp(4.6f), paint);
+        paint.setStyle(android.graphics.Paint.Style.FILL);
     }
 
     // --- Gestes ---

@@ -192,6 +192,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             // Un widget trop lourd ne doit pas empêcher l'accueil de s'afficher.
         }
         if (seen != Prefs.version) renew();
+        else Frost.look(this, home::refresh);
         tick();
     }
 
@@ -353,6 +354,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             side.invalidate();
             home.go(Prefs.i("homePage"), false);
             home.post(home::enter);
+            root.postDelayed(this::offer, 1500);
         }
     }
 
@@ -400,6 +402,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         drawer.dress(top, bottom);
         bars();
         home.requestLayout();
+        Frost.look(this, home::refresh);
     }
 
     /** Icônes de la barre d'état claires ou sombres selon ce qu'il y a dessous. */
@@ -421,8 +424,11 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         if (i.type == Item.WIDGET) return widget(i);
         if (i.type == Item.CLOCK) {
             ClockView c = new ClockView(this);
+            c.key = i.key;
             c.setOnClickListener(v -> {
                 if (editing) menu(v, i);
+                else if (i.key.equals("battery")) go(new Intent(Intent.ACTION_POWER_USAGE_SUMMARY));
+                else if (i.key.equals("date") || i.key.equals("day")) go(new Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/" + System.currentTimeMillis())));
                 else go(new Intent(AlarmClock.ACTION_SHOW_ALARMS));
             });
             c.setOnLongClickListener(v -> hold(v, i, null, false));
@@ -437,6 +443,8 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     @Override public void refresh(View v, Item i) {
         if (v instanceof ClockView) {
             ((ClockView) v).ink = home.ink;
+            ((ClockView) v).key = i.key;
+            ((ClockView) v).lean = i.y == 0 ? 1 : 0;
             v.invalidate();
         }
         if (!(v instanceof TileView)) return;
@@ -818,7 +826,91 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
     private void mood(Intent i) {
         int n = i.getIntExtra("mood", -1);
         i.removeExtra("mood");
-        if (n >= 0 && n < Moods.count()) root.postDelayed(() -> wall(Moods.wall(n)), 200);
+        if (n >= 0 && n < Moods.count()) root.postDelayed(() -> wear(n), 200);
+    }
+
+    private void wear(int n) {
+        if (isDestroyed()) return;
+        if (!ready) {
+            root.postDelayed(() -> wear(n), 200);
+            return;
+        }
+        if (seen != Prefs.version) renew();
+        arrange(Moods.cards(n));
+        home.go(0, false);
+        wall(Moods.wall(n));
+    }
+
+    /** Pose les cartes en haut de la première page ; ce qui s'y trouvait se décale, rien ne se perd. */
+    void arrange(String... cards) {
+        boolean had = false;
+        for (Item i : board.items) had |= i.type == Item.CLOCK && !i.key.isEmpty();
+        if (cards.length == 0 && !had) return;
+        List<Item> put = new ArrayList<>();
+        int x = 0, y = 0;
+        for (String k : cards) {
+            Item i = Item.card(k);
+            i.w = Math.min(i.w, board.cols);
+            if (x + i.w > board.cols) {
+                x = 0;
+                y += 2;
+            }
+            if (y + 2 > board.rows) break;
+            i.x = x;
+            i.y = y;
+            x += i.w;
+            put.add(i);
+        }
+        // Retour à une ambiance sans cartes : l'horloge ordinaire reprend sa place.
+        if (cards.length == 0) put.add(Item.of(Item.CLOCK, board.cols, 2));
+        board.items.removeIf(i -> i.type == Item.CLOCK);
+        List<Item> moved = new ArrayList<>();
+        for (Item i : board.items) for (Item k : put) if (i.hits(0, k.x, k.y, k.w, k.h)) {
+            moved.add(i);
+            break;
+        }
+        board.items.removeAll(moved);
+        board.items.addAll(put);
+        for (Item i : moved) board.add(i, 0);
+        change();
+    }
+
+    /** Une seule fois : propose l'ambiance de la vidéo. */
+    private void offer() {
+        if (Prefs.on("offered") || stopped || isDestroyed() || editing || drawer.shown() || folder.shown()) return;
+        Prefs.set("offered", 1);
+        seen = Prefs.version;
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setGravity(Gravity.CENTER_HORIZONTAL);
+        l.setPadding(Ui.px(20), 0, Ui.px(20), Ui.px(16));
+        ImageView i = new ImageView(this);
+        i.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        i.setBackground(Ui.round(0, 26));
+        i.setClipToOutline(true);
+        Walls.thumb(Moods.wall(0), i::setImageBitmap);
+        l.addView(i, new LinearLayout.LayoutParams(Ui.px(150), Ui.px(290)));
+        TextView t = new TextView(this);
+        t.setText(Ui.t("Coucher de soleil, cartes de verre, icônes en verre sombre. Tes applis restent, elles se décalent un peu.", "Sunset, glass cards, dark glass icons. Your apps stay, they just shift a little."));
+        t.setTextColor(Ui.faint(this));
+        t.setTextSize(14);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, Ui.px(14), 0, Ui.px(14));
+        l.addView(t);
+        Sheet[] s = new Sheet[1];
+        TextView go = new TextView(this);
+        go.setText(Ui.t("Mettre cette ambiance", "Use this look"));
+        go.setTextSize(16);
+        go.setGravity(Gravity.CENTER);
+        go.setTextColor(Ui.on(Ui.accent(this)));
+        go.setBackground(Ui.touch(this, Ui.accent(this), 26));
+        go.setOnClickListener(v -> {
+            s[0].close();
+            Moods.dress(0);
+            wear(0);
+        });
+        l.addView(go, new LinearLayout.LayoutParams(-1, Ui.px(52)));
+        s[0] = sheet(Ui.t("Nouveau : Crépuscule", "New: Dusk"), l, 0);
     }
 
     /** Change le fond d'écran : la spirale d'abord, la vraie pose ensuite, pour que l'animation reste fluide. */
@@ -853,7 +945,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             Prefs.version++;
             if (!stopped && !isDestroyed()) renew();
         };
-        if (SeaWallpaper.active(this)) {
+        if (SeaWallpaper.active(this) && n < Walls.DRAWN) {
             // La mer garde la main et change seulement de couleurs.
             SeaWallpaper.refresh();
             done.accept(true);
@@ -882,8 +974,9 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(Ui.px(120), Ui.px(208));
         q.setMargins(Ui.px(8), 0, Ui.px(8), 0);
         l.addView(sea, q);
-        for (int n = 0; n < Walls.SETS.length; n++) {
-            int which = n;
+        for (int k = 0; k < Walls.SETS.length; k++) {
+            // Les images d'abord.
+            int n = (k + Walls.DRAWN) % Walls.SETS.length, which = n;
             ImageView i = new ImageView(this);
             i.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Walls.thumb(n, i::setImageBitmap);
@@ -1033,6 +1126,12 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             }));
         }
         if (i.type == Item.CLOCK) p.add(icon(R.drawable.ic_shape), Ui.t("Autre style", "Next style"), false, () -> {
+            if (!i.key.isEmpty()) {
+                i.key = Item.CARDS[(java.util.Arrays.asList(Item.CARDS).indexOf(i.key) + 1) % Item.CARDS.length];
+                change();
+                home.refresh();
+                return;
+            }
             Prefs.set("clock", (Prefs.i("clock") + 1) % ClockView.names().length);
             seen = Prefs.version;
             tick();
@@ -1152,7 +1251,9 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
             rows.add(new Object[]{w, w.loadLabel(getPackageManager()), app});
         }
         rows.sort((x, y) -> Apps.plain(x[2] + " " + x[1]).compareTo(Apps.plain(y[2] + " " + y[1])));
-        rows.add(0, new Object[]{null, Ui.t("Horloge", "Clock"), "Marée"});
+        rows.add(0, new Object[]{null, Ui.t("Horloge", "Clock"), "Marée", Item.of(Item.CLOCK, board.cols, 2)});
+        String[] names = {Ui.t("Batterie", "Battery"), Ui.t("Cadran de verre", "Glass dial"), Ui.t("Date", "Date"), Ui.t("Heure carrée", "Square clock"), Ui.t("Journée", "Day curve")};
+        for (int n = 0; n < names.length; n++) rows.add(n + 1, new Object[]{null, names[n], "Marée", Item.card(Item.CARDS[n])});
         ListView l = new ListView(this);
         l.setDivider(null);
         l.setVerticalScrollBarEnabled(false);
@@ -1183,7 +1284,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
                     Drawable ok = d;
                     Apps.main.post(() -> i.setImageDrawable(ok));
                 });
-                int[] c = w == null ? new int[]{board.cols, 2} : span(w);
+                int[] c = w == null ? new int[]{((Item) x[3]).w, ((Item) x[3]).h} : span(w);
                 TextView t = new TextView(HomeActivity.this);
                 android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(String.valueOf(x[1]));
                 b.append("\n").append(String.valueOf(x[2])).append(" · ").append(c[0] + " × " + c[1]);
@@ -1201,7 +1302,7 @@ public final class HomeActivity extends Activity implements Apps.Watcher, Worksp
         l.setOnItemClickListener((p, v, n, id) -> {
             s[0].close();
             AppWidgetProviderInfo w = (AppWidgetProviderInfo) rows.get(n)[0];
-            if (w == null) put(Item.of(Item.CLOCK, board.cols, 2));
+            if (w == null) put((Item) rows.get(n)[3]);
             else bind(w);
         });
         s[0] = sheet(Ui.t("Ajouter un widget", "Add a widget"), l, root.getHeight() * 7 / 10);

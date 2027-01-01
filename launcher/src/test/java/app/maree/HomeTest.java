@@ -54,6 +54,7 @@ public final class HomeTest {
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
         Prefs.load(x);
         Prefs.set("accent", 0xFF0B8A83);
+        Prefs.set("offered", 1);
         List<App> l = new ArrayList<>();
         for (int i = 0; i < NAMES.length; i++) {
             App p = new App();
@@ -497,6 +498,75 @@ public final class HomeTest {
         assertEquals(n + 1, a.root.getChildCount());
         settle(1200);
         assertEquals(n, a.root.getChildCount());
+    }
+
+    /** L'ambiance de la vidéo : ses cartes se posent, aucune appli ne se perd, et on revient en arrière. */
+    @Test public void duskLaysOutItsCards() throws Exception {
+        Moods.dress(0);
+        open();
+        java.util.Set<String> before = new java.util.TreeSet<>();
+        for (Item i : a.board.items) if (i.type != Item.CLOCK) { before.add(i.key); before.addAll(i.in); }
+        a.arrange(Moods.cards(0));
+        settle(900);
+        java.util.Set<String> after = new java.util.TreeSet<>();
+        int cards = 0;
+        for (Item i : a.board.items) {
+            if (i.type == Item.CLOCK) cards++;
+            else { after.add(i.key); after.addAll(i.in); }
+            for (Item o : a.board.items) assertTrue(o == i || !o.hits(i.page, i.x, i.y, i.w, i.h));
+        }
+        assertEquals(before, after);
+        assertEquals(3, cards);
+        Board copy = Board.load(a.board.save());
+        cards = 0;
+        for (Item i : copy.items) if (i.type == Item.CLOCK && !i.key.isEmpty()) cards++;
+        assertEquals(3, cards);
+        int w = a.root.getWidth(), h = a.root.getHeight();
+        for (int m : new int[]{0, 1, 2, 11}) {
+            Moods.dress(m);
+            a.arrange(Moods.cards(m));
+            settle(900);
+            Bitmap b = Walls.bitmap(w, h, Moods.wall(m));
+            assertEquals(255, Color.alpha(b.getPixel(w / 2, h - 1)));
+            a.root.draw(new Canvas(b));
+            if (!System.getProperty("shots", "").isEmpty()) try (FileOutputStream o = new FileOutputStream(new File(System.getProperty("shots"), "video-" + m + ".png"))) {
+                b.compress(Bitmap.CompressFormat.PNG, 100, o);
+            }
+        }
+        // Une ambiance sans cartes rend l'horloge ordinaire.
+        a.arrange();
+        cards = 0;
+        for (Item i : a.board.items) if (i.type == Item.CLOCK) { cards++; assertEquals("", i.key); }
+        assertEquals(1, cards);
+    }
+
+    /** Le verre sombre : bord arrondi transparent, dessin clair même quand l'icône est noire. */
+    @Test public void darkGlassIconsStayReadable() {
+        Icons.Style s = new Icons.Style();
+        s.radius = 58;
+        s.look = 4;
+        for (int ink : new int[]{Color.BLACK, Color.WHITE, 0xFF8A2BE2}) {
+            Bitmap dot = Bitmap.createBitmap(108, 108, Bitmap.Config.ARGB_8888);
+            Paint p = new Paint();
+            p.setColor(ink);
+            new Canvas(dot).drawRect(36, 36, 72, 72, p);
+            Bitmap b = Icons.render(new android.graphics.drawable.BitmapDrawable(a == null ? RuntimeEnvironment.getApplication().getResources() : a.getResources(), dot), s, 108);
+            assertEquals(0, Color.alpha(b.getPixel(0, 0)));
+            assertTrue(Color.alpha(b.getPixel(54, 12)) < 200);
+            assertTrue(Color.green(b.getPixel(54, 54)) > 90);
+        }
+    }
+
+    /** Toucher la pastille ouvre la recherche. */
+    @Test public void searchPillOpensTheDrawer() throws Exception {
+        Prefs.set("indicator", 3);
+        open();
+        a.root.draw(new Canvas(Bitmap.createBitmap(a.root.getWidth(), a.root.getHeight(), Bitmap.Config.ARGB_8888)));
+        float x = a.root.getWidth() / 2f, y = a.home.top + a.home.current().getHeight() + Ui.dp(12);
+        touch(MotionEvent.ACTION_DOWN, x, y);
+        touch(MotionEvent.ACTION_UP, x, y);
+        settle(900);
+        assertTrue(a.drawer.shown());
     }
 
     @Test public void moodsAndSea() throws Exception {

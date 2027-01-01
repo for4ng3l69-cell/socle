@@ -238,7 +238,7 @@ public final class SettingsActivity extends Activity {
                 : Ui.t("Ton téléphone ne le permet pas : elles s'ouvrent en plein écran", "Your phone doesn't allow it: they open full screen"), "floating");
         card(Ui.t("Horloge et repères", "Clock and markers"));
         choice(Ui.t("Horloge", "Clock"), "clock", ClockView.names());
-        choice(Ui.t("Repère de page", "Page marker"), "indicator", Ui.t("Points", "Dots"), Ui.t("Trait", "Line"), Ui.t("Aucun", "None"));
+        choice(Ui.t("Repère de page", "Page marker"), "indicator", Ui.t("Points", "Dots"), Ui.t("Trait", "Line"), Ui.t("Aucun", "None"), Ui.t("Recherche", "Search"));
     }
 
     private void icons() {
@@ -247,7 +247,7 @@ public final class SettingsActivity extends Activity {
         if (Prefs.i("shape") == 0) slider(Ui.t("Arrondi", "Roundness"), "radius", 0, 100, " %");
         slider(Ui.t("Taille", "Size"), "iconSize", 70, 135, " %");
         card(Ui.t("Style", "Style"));
-        choice(null, "iconStyle", Ui.t("D'origine", "Original"), Ui.t("Thème", "Themed"), Ui.t("Verre", "Glass"), Ui.t("Noir et blanc", "Mono"));
+        choice(null, "iconStyle", Ui.t("D'origine", "Original"), Ui.t("Thème", "Themed"), Ui.t("Verre", "Glass"), Ui.t("Noir et blanc", "Mono"), Ui.t("Verre sombre", "Dark glass"));
         Map<String, String> packs = Icons.packs(this);
         String now = Prefs.pack().isEmpty() ? Ui.t("Aucun", "None") : packs.getOrDefault(Prefs.pack(), Ui.t("Désinstallé", "Uninstalled"));
         row(Ui.t("Pack d'icônes", "Icon pack"), packs.isEmpty() ? Ui.t("Installe un pack depuis le Play Store pour le choisir ici", "Install a pack from the Play Store to pick it here") : now, () -> {
@@ -314,7 +314,7 @@ public final class SettingsActivity extends Activity {
         card.addView(h);
         choice(Ui.t("Apparence", "Appearance"), "dark", Ui.t("Auto", "Auto"), Ui.t("Clair", "Light"), Ui.t("Sombre", "Dark"));
         card("Dock");
-        choice(null, "dockStyle", Ui.t("Invisible", "Invisible"), Ui.t("Capsule", "Pill"), Ui.t("Pleine largeur", "Full width"), Ui.t("Thème", "Theme"));
+        choice(null, "dockStyle", Ui.t("Invisible", "Invisible"), Ui.t("Capsule", "Pill"), Ui.t("Pleine largeur", "Full width"), Ui.t("Thème", "Theme"), Ui.t("Compact", "Compact"));
         if (Prefs.on("dockStyle")) slider(Ui.t("Opacité", "Opacity"), "dockAlpha", 5, 100, " %");
         card(Ui.t("Dossiers et tiroir", "Folders and drawer"));
         slider(Ui.t("Opacité des dossiers", "Folder opacity"), "folderAlpha", 5, 100, " %");
@@ -372,7 +372,7 @@ public final class SettingsActivity extends Activity {
             Prefs.version++;
         }));
         card(Ui.t("À propos", "About"));
-        row("Marée 3.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
+        row("Marée 4.0", Ui.t("Aucun accès à Internet, aucune publicité, aucun compte", "No Internet access, no ads, no account"), null);
         if (isDefault()) row(Ui.t("Changer d'accueil", "Change home app"), null, () -> go(new Intent(Settings.ACTION_HOME_SETTINGS)));
     }
 

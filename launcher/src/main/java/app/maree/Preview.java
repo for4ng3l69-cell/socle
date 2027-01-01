@@ -138,12 +138,12 @@ final class Preview extends FrameLayout {
         int n = Prefs.i("dock"), look = Prefs.i("dockStyle");
         float s = Math.min(w * .155f * Prefs.i("iconSize") / 100f, w * .86f / n), y = h * .92f - s / 2;
         if (look != 0) {
-            float e = look == 1 ? Ui.dp(5) : 0;
-            Glass.draw(c, new RectF(e, y - Ui.dp(6), w - e, look == 1 ? y + s + Ui.dp(6) : h + Ui.dp(20)), Ui.dp(14), look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f, 1);
+            float e = look == 1 ? Ui.dp(5) : look == 4 ? (w - n * s * 1.25f) / 2 - Ui.dp(4) : 0;
+            Glass.draw(c, new RectF(e, y - Ui.dp(6), w - e, look == 1 || look == 4 ? y + s + Ui.dp(6) : h + Ui.dp(20)), Ui.dp(14), look == 3 ? Ui.accent(getContext()) : 0xFFFFFF, Prefs.i("dockAlpha") / 100f, 1);
         }
         p.setColor(0xFFFFFFFF);
         for (int i = 0; i < n && !icons.isEmpty(); i++) {
-            float x = (w - Ui.dp(12)) / n * (i + .5f) + Ui.dp(6);
+            float x = look == 4 ? w / 2 + (i + .5f - n / 2f) * s * 1.25f : (w - Ui.dp(12)) / n * (i + .5f) + Ui.dp(6);
             c.drawBitmap(icons.get((i + 3) % icons.size()), null, new RectF(x - s / 2, y, x + s / 2, y + s), p);
         }
         if (Prefs.i("indicator") != 2) for (int i = 0; i < 3; i++) {

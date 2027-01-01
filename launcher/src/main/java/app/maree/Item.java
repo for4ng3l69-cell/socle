@@ -11,6 +11,9 @@ import java.util.List;
 final class Item {
     static final int APP = 0, FOLDER = 1, WIDGET = 2, CLOCK = 3;
 
+    /** Les cartes : une horloge dont key dit ce qu'elle montre. */
+    static final String[] CARDS = {"battery", "dial", "date", "square", "day"};
+
     int type, page, x, y, w = 1, h = 1, widget;
     String key = "", title = "";
     final List<String> in = new ArrayList<>();
@@ -26,6 +29,12 @@ final class Item {
         i.type = type;
         i.w = w;
         i.h = h;
+        return i;
+    }
+
+    static Item card(String what) {
+        Item i = of(CLOCK, what.equals("date") || what.equals("day") ? 4 : 2, 2);
+        i.key = what;
         return i;
     }
 

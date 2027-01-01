@@ -187,9 +187,9 @@ final class Icons {
             }
         } else {
             int deep = Ui.blend(s.accent, Color.BLACK, .62f), pale = Ui.blend(s.accent, Color.WHITE, .82f);
-            // 1 : couleur du thème ; 2 : verre ; 3 : noir et blanc
-            int ground = s.look == 2 ? 0x59FFFFFF : s.look == 3 ? (s.dark ? 0xFF17191A : 0xFFF7F8F8) : s.dark ? deep : pale;
-            int ink = s.look == 2 ? Color.WHITE : s.look == 3 ? (s.dark ? 0xFFF7F8F8 : 0xFF17191A) : s.dark ? pale : deep;
+            // 1 : couleur du thème ; 2 : verre ; 3 : noir et blanc ; 4 : verre sombre
+            int ground = s.look == 4 ? 0x70101216 : s.look == 2 ? 0x59FFFFFF : s.look == 3 ? (s.dark ? 0xFF17191A : 0xFFF7F8F8) : s.dark ? deep : pale;
+            int ink = s.look == 2 || s.look == 4 ? Color.WHITE : s.look == 3 ? (s.dark ? 0xFFF7F8F8 : 0xFF17191A) : s.dark ? pale : deep;
             c.drawColor(ground);
             Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
             if (mono != null) {
@@ -202,6 +202,15 @@ final class Icons {
                 int in = layered ? -over : Math.round(px * .16f);
                 put(new Canvas(raw), front, in, px - in);
                 float r = Color.red(ink) / 255f, g = Color.green(ink) / 255f, l = Color.blue(ink) / 255f;
+                if (s.look == 4) {
+                    // Le dessin garde ses nuances, en gris ; trop sombre pour ce fond, il passe en négatif.
+                    boolean flip = tone(raw) < .38f;
+                    float u = flip ? -.85f : .85f, add = flip ? 245 : 42;
+                    p.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
+                            .3f * u, .59f * u, .11f * u, 0, add, .3f * u, .59f * u, .11f * u, 0, add, .3f * u, .59f * u, .11f * u, 0, add, 0, 0, 0, 1, 0})));
+                    c.drawBitmap(raw, 0, 0, p);
+                    return cut(b, s, px);
+                }
                 boolean light = Color.luminance(ink) > .5f;
                 float k = light ? .6f : -.6f;
                 // Encre claire : les tons clairs ressortent ; encre sombre : l'inverse.
@@ -211,15 +220,42 @@ final class Icons {
                 c.drawBitmap(raw, 0, 0, p);
             }
         }
-        // La découpe se fait à la fin, avec des bords lisses.
+        return cut(b, s, px);
+    }
+
+    /** La découpe se fait à la fin, avec des bords lisses. */
+    private static Bitmap cut(Bitmap b, Style s, int px) {
         Bitmap out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
         Canvas o = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        o.drawPath(shape(s.shape, s.radius, px), p);
+        Path edge = shape(s.shape, s.radius, px);
+        o.drawPath(edge, p);
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
         o.drawBitmap(b, 0, 0, p);
         b.recycle();
+        if (s.look == 4) {
+            // Le bord accroche la lumière dans deux coins ; la moitié extérieure du trait est coupée.
+            Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+            rim.setStyle(Paint.Style.STROKE);
+            rim.setStrokeWidth(px * .035f);
+            rim.setShader(new android.graphics.LinearGradient(0, 0, px, px, new int[]{0x8CFFFFFF, 0x1EFFFFFF, 0x14FFFFFF, 0x66FFFFFF}, new float[]{0, .35f, .65f, 1}, android.graphics.Shader.TileMode.CLAMP));
+            rim.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
+            o.drawPath(edge, rim);
+        }
         return out;
+    }
+
+    /** Clarté moyenne de ce qui est peint, de 0 à 1. */
+    private static float tone(Bitmap b) {
+        Bitmap s = Bitmap.createScaledBitmap(b, 16, 16, true);
+        float sum = 0, n = 0;
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int q = s.getPixel(x, y);
+            float a = Color.alpha(q) / 255f;
+            sum += a * (.3f * Color.red(q) + .59f * Color.green(q) + .11f * Color.blue(q)) / 255;
+            n += a;
+        }
+        return n == 0 ? 1 : sum / n;
     }
 
     private static void put(Canvas c, Drawable d, int from, int to) {
