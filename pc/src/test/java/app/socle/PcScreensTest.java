@@ -148,6 +148,7 @@ public class PcScreensTest {
     }
 
     private void tour() throws Exception {
+        java.io.File rom = tmp.newFile("SM-A546B_1_20261112093012_fac.zip");
         shot("pick");
         ui(() -> app.choose("SM-S918B"));
         ui(() -> { app.region = "XEF"; app.show(Pc.HOME); });
@@ -176,7 +177,10 @@ public class PcScreensTest {
             run.speed = 24_000_000;
             Downloads.jobs.add(run);
             Downloads.jobs.add(job("Pixel 9", "LineageOS 24.0", Job.SCHEDULED, 0));
-            Downloads.jobs.add(job("Galaxy A54 5G", "Android 16 · November 2026", Job.DONE, 1));
+            Job old = job("Galaxy A54 5G", "Android 16 · November 2026", Job.DONE, 1);
+            old.items.get(0).name = "SM-A546B_1_20261112093012_fac.zip";
+            old.items.get(0).uri = rom.getPath();
+            Downloads.jobs.add(old);
             app.show(Pc.DOWNLOADS);
         });
         shot("download");
