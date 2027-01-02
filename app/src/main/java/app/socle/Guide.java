@@ -12,6 +12,9 @@ final class Guide {
 
     static final int SAVE = 0, COMPUTER = 1, UNLOCK = 2, KEYS = 3, FLASH = 4, PHONE = 5, WAIT = 6, FILE = 7;
 
+    /** Vrai si l'appli tourne sur l'ordinateur qui fera l'installation. */
+    static boolean onComputer;
+
     static final class Step {
         final int icon;
         final String title, text;
@@ -46,6 +49,7 @@ final class Guide {
         String rec = recovery.isEmpty() ? t("Look up the recovery keys for your exact model first.") : press(recovery);
         if (guide.equals(MIUI)) {
             backup(s, "");
+            transfer(s, file);
             add(s, WAIT, t("Charge the phone"), t("Keep the battery above 60% so it doesn't turn off halfway through."), "");
             add(s, PHONE, t("Turn on the hidden option"), t("Open Settings › About phone, tap the system version, then tap the big logo 10 times until a message appears."), "");
             add(s, FILE, t("Choose the file"), t("Tap the ⋮ menu at the top, then “Choose update package”. Pick this file:") + "\n" + file, t("The model and region must be the same as your phone's. Otherwise, don't continue."));
@@ -54,6 +58,7 @@ final class Guide {
         }
         if (guide.equals(NOTHING)) {
             backup(s, "");
+            transfer(s, file);
             add(s, PHONE, t("Open the offline updater"), t("Open the Phone app and dial *#*#682#*#*. The update tool opens by itself."), "");
             add(s, FILE, t("Choose the file"), t("Tap Browse and pick this file:") + "\n" + file, t("Only install a version newer than yours: going back is blocked, or erases the phone."));
             add(s, FLASH, t("Start the update"), t("Tap “Directly Apply OTA”. The phone checks the file itself before installing it."), "");
@@ -62,7 +67,8 @@ final class Guide {
         }
         if (guide.equals(ODIN)) {
             backup(s, t("Also note your Google and Samsung passwords: the phone may ask for them after the installation."));
-            add(s, COMPUTER, t("Prepare a Windows computer"), t("Install the Samsung USB driver and Odin. Copy the ROM to the computer and unzip it: you get files starting with BL, AP, CP, CSC and HOME_CSC."), "");
+            if (onComputer) add(s, COMPUTER, t("Prepare the computer"), t("Install the Samsung USB driver and Odin. Once the ROM is downloaded, unzip it with the button at the top of this page: you get files starting with BL, AP, CP, CSC and HOME_CSC."), t("Samsung doesn't publish Odin: be careful where you download it."));
+            else add(s, COMPUTER, t("Prepare a Windows computer"), t("Install the Samsung USB driver and Odin. Copy the ROM to the computer and unzip it: you get files starting with BL, AP, CP, CSC and HOME_CSC."), "");
             add(s, KEYS, t("Put the phone in Download mode"), on + " " + t("On the blue screen, press Volume Up to continue."), "");
             add(s, FILE, t("Fill in Odin"), t("Put each file in the slot with the same name: BL, AP, CP. In the CSC slot, HOME_CSC keeps your data and CSC erases everything."), t("Leave “Re-Partition” unticked."));
             add(s, FLASH, t("Press Start"), t("Wait for the green PASS! message. It takes 5 to 15 minutes."), t("Don't unplug the cable while Odin is working."));
@@ -72,7 +78,8 @@ final class Guide {
         if (guide.equals(MIFLASH)) {
             backup(s, t("This method erases everything on the phone."));
             unlock(s, brand);
-            add(s, COMPUTER, t("Prepare a Windows computer"), t("Install Mi Flash. Copy the ROM to the computer and extract it into a folder with a short name, without spaces."), "");
+            if (onComputer) add(s, COMPUTER, t("Prepare the computer"), t("Install Mi Flash. Once the ROM is downloaded, unzip it with the button at the top of this page. The folder's path must not contain spaces: if it does, move the folder to C:\\rom."), "");
+            else add(s, COMPUTER, t("Prepare a Windows computer"), t("Install Mi Flash. Copy the ROM to the computer and extract it into a folder with a short name, without spaces."), "");
             add(s, KEYS, t("Put the phone in Fastboot mode"), on, "");
             add(s, FILE, t("Fill in Mi Flash"), t("Tap Select, choose the extracted folder, then Refresh. Your phone appears in the list."), t("At the bottom, choose “clean all”, not “clean all and lock”: locking with a ROM from another region bricks the phone."));
             add(s, FLASH, t("Press Flash"), t("Wait for the green “success” line. It takes 5 to 10 minutes."), t("Don't unplug the cable while it's working."));
@@ -103,7 +110,8 @@ final class Guide {
             unlock(s, brand);
             if (how.startsWith("o")) {
                 if (how.endsWith("r")) add(s, FILE, t("Read the TWRP page first"), t("On this model, TWRP advises rooting with Magisk before installing it. The button below opens its page."), t("Installing TWRP alone can stop this phone from starting."));
-                add(s, COMPUTER, t("Prepare a Windows computer"), t("Install the Samsung USB driver and Odin, then copy this file to the computer:") + "\n" + file, "");
+                if (onComputer) add(s, COMPUTER, t("Prepare the computer"), t("Install the Samsung USB driver and Odin. You will use this file:") + "\n" + file, t("Samsung doesn't publish Odin: be careful where you download it."));
+                else add(s, COMPUTER, t("Prepare a Windows computer"), t("Install the Samsung USB driver and Odin, then copy this file to the computer:") + "\n" + file, "");
                 add(s, KEYS, t("Put the phone in Download mode"), on + " " + t("On the blue screen, press Volume Up to continue."), "");
                 add(s, FLASH, t("Install with Odin"), t("Put the file in the AP slot. In Options, untick “Auto Reboot”, then press Start and wait for PASS!"), "");
                 add(s, KEYS, t("Start TWRP right away"), rec, t("If Android starts first, it replaces TWRP and you have to install it again."));
@@ -150,6 +158,10 @@ final class Guide {
 
     private static void backup(List<Step> s, String warn) {
         add(s, SAVE, t("Back up your data"), t("Photos, contacts, messages, two-factor codes: copy what matters to a computer or an online account."), warn);
+    }
+
+    private static void transfer(List<Step> s, String file) {
+        if (onComputer) add(s, COMPUTER, t("Copy the ROM to the phone"), t("Plug the phone in with a USB cable and choose “File transfer” on it. Then copy this file to its Download folder:") + "\n" + file, "");
     }
 
     private static void tools(List<Step> s) {

@@ -32,4 +32,15 @@ final class Text {
         int m = Integer.parseInt(iso.substring(5, 7)) * 3;
         return Integer.parseInt(iso.substring(8)) + " " + t("JanFebMarAprMayJunJulAugSepOctNovDec".substring(m - 3, m)) + " " + iso.substring(0, 4);
     }
+
+    /** Compare « 1.10 » et « 1.9 » nombre par nombre. */
+    static boolean newer(String a, String b) {
+        String[] x = a.split("[^0-9]+"), y = b.split("[^0-9]+");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int m = i < x.length && !x[i].isEmpty() ? Integer.parseInt(x[i]) : 0;
+            int n = i < y.length && !y[i].isEmpty() ? Integer.parseInt(y[i]) : 0;
+            if (m != n) return m > n;
+        }
+        return false;
+    }
 }

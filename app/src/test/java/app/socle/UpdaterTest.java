@@ -39,11 +39,11 @@ public class UpdaterTest {
     }
 
     @Test public void comparesVersions() {
-        assertTrue(Updater.newer("1.10", "1.9"));
-        assertTrue(Updater.newer("2", "1.9.9"));
-        assertTrue(Updater.newer("1.2.1", "1.2"));
-        assertFalse(Updater.newer("1.2", "1.2.0"));
-        assertFalse(Updater.newer("1.1", "1.2"));
+        assertTrue(Text.newer("1.10", "1.9"));
+        assertTrue(Text.newer("2", "1.9.9"));
+        assertTrue(Text.newer("1.2.1", "1.2"));
+        assertFalse(Text.newer("1.2", "1.2.0"));
+        assertFalse(Text.newer("1.1", "1.2"));
     }
 
     @Test public void readsRelease() throws Exception {

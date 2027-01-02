@@ -1,0 +1,38 @@
+// Socle pour Windows : même moteur que l'appli Android, interface Swing.
+plugins { id 'java' }
+
+version = '1.5'
+
+sourceSets.main {
+    java {
+        srcDir '../app/src/main/java'
+        // De l'appli Android, seulement ce qui ne dépend pas d'Android.
+        include '**/Fus.java', '**/Http.java', '**/Release.java', '**/Lineage.java', '**/Job.java',
+                '**/Engine.java', '**/Verify.java', '**/Text.java', '**/Xiaomi.java', '**/Pixel.java',
+                '**/T.java', '**/Custom.java', '**/Nothing.java', '**/Guide.java', '**/Catalog.java', '**/Search.java'
+        include { it.file.path.replace('\\', '/').contains('/pc/src/') }
+    }
+    resources {
+        srcDir '../app/src/main/assets'
+    }
+}
+
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources { filesMatching('version.txt') { expand(version: project.version) } }
+
+dependencies {
+    implementation 'org.json:json:20240303'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+jar {
+    archiveFileName = 'socle.jar'
+    manifest { attributes 'Main-Class': 'app.socle.Pc' }
+    from { configurations.runtimeClasspath.collect { zipTree(it) } } { exclude 'META-INF/**' }
+}
+
+test {
+    systemProperty 'shots', System.getProperty('shots', '')
+    systemProperty 'java.awt.headless', System.getenv('DISPLAY') ? 'false' : 'true'
+}

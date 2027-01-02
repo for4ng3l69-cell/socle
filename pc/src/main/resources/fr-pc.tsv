@@ -1,0 +1,55 @@
+See whether a ROM on this computer is complete and undamaged.	Vérifie si une ROM présente sur cet ordinateur est complète et en bon état.
+Drop a file here	Dépose un fichier ici
+or choose it below	ou choisis-le ci-dessous
+Choose a file	Choisir un fichier
+Couldn't read the file	Impossible de lire le fichier
+The file is good	Le fichier est bon
+Don't use this file	N'utilise pas ce fichier
+Nothing to compare with	Rien à quoi le comparer
+Can't write to this folder. Choose another one in Settings:	Impossible d'écrire dans ce dossier. Choisis-en un autre dans les Paramètres :
+No downloads yet	Aucun téléchargement
+ROMs you download appear here, with their progress and their installation guide.	Les ROM que tu télécharges apparaissent ici, avec leur avancement et leur guide d'installation.
+Open the folder	Ouvrir le dossier
+Cancel	Annuler
+Waiting for its turn	Attend son tour
+The file was moved or deleted	Le fichier a été déplacé ou supprimé
+The file will be deleted from this computer.	Le fichier sera supprimé de cet ordinateur.
+Phone plugged in	Téléphone branché
+A %s phone	Un téléphone %s
+Use it	L'utiliser
+Choose the model	Choisir le modèle
+Another Android, made by independent projects. The phone must be unlocked.	Un autre Android, fait par des projets indépendants. Le téléphone doit être déverrouillé.
+TWRP, a recovery to install, save or repair a system. The phone must be unlocked.	TWRP, un recovery pour installer, sauvegarder ou réparer un système. Le téléphone doit être déverrouillé.
+Galaxy A54, Redmi Note 13, Pixel 8	Galaxy A54, Redmi Note 13, Pixel 8
+Country or 3-letter code	Pays ou code à 3 lettres
+Nothing found. The exact model number is in Settings › About phone.	Rien trouvé. La référence exacte est dans Paramètres › À propos du téléphone.
+Nothing found.	Rien trouvé.
+Close Socle?	Fermer Socle ?
+The download will pause. You can resume it where it stopped next time.	Le téléchargement se mettra en pause. Tu pourras le reprendre au même endroit la prochaine fois.
+Close	Fermer
+Animations	Animations
+Off	Non
+On	Oui
+Choose a folder	Choisis un dossier
+About	À propos
+Check for updates	Chercher une mise à jour
+Version %s	Version %s
+Independent project, not affiliated with the manufacturers. Socle collects no data.	Projet indépendant, sans lien avec les fabricants. Socle ne collecte aucune donnée.
+Google asks you to accept its terms on its own page before giving access to its ROMs.	Google demande d'accepter ses conditions sur sa propre page avant de donner accès à ses ROM.
+Get the link	Récupère le lien
+Open Google's page, accept the terms, then find the version you want for “%s”. Right-click its “Link” and choose “Copy link address”.	Ouvre la page de Google, accepte les conditions, puis trouve la version voulue pour « %s ». Fais un clic droit sur son « Link » et choisis « Copier l'adresse du lien ».
+Open Google's page	Ouvrir la page de Google
+Paste it here	Colle-le ici
+Continue	Continuer
+This isn't a Google ROM link for the %s (“%s”).	Ce n'est pas un lien de ROM Google pour le %s (« %s »).
+On an unlocked phone	Sur un téléphone déverrouillé
+From this computer	Depuis cet ordinateur
+Get Socle %s	Obtenir Socle %s
+Open the unzipped ROM	Ouvrir la ROM décompressée
+Unzip the ROM	Décompresser la ROM
+Failed	Échec
+Couldn't unzip the ROM	Impossible de décompresser la ROM
+Samsung USB driver	Pilote USB Samsung
+adb and fastboot tools	Outils adb et fastboot
+TWRP page for this phone	Page TWRP de ce téléphone
+Project's guide for this phone	Guide du projet pour ce téléphone

@@ -2,6 +2,7 @@ package app.socle;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Une version proposée, officielle ou alternative. */
 final class Release {
@@ -59,5 +60,13 @@ final class Release {
         long s = 0;
         for (Job.Item i : items) s += i.size;
         return s;
+    }
+
+    /** Titre affiché : version d'Android et date, ou ce qu'on en sait. */
+    String headline() {
+        String w = when();
+        if (!rom.isEmpty()) return version;
+        if (!os.isEmpty()) return os + (w.isEmpty() ? "" : " · " + w);
+        return w.isEmpty() ? pda() : w.substring(0, 1).toUpperCase(Locale.ROOT) + w.substring(1);
     }
 }

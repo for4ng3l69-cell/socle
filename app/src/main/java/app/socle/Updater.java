@@ -98,7 +98,7 @@ final class Updater {
             JSONObject o = new JSONObject(json);
             Update u = new Update();
             u.version = o.getString("tag_name").replaceFirst("^[vV]", "");
-            if (!newer(u.version, installed)) return null;
+            if (!Text.newer(u.version, installed)) return null;
             JSONArray a = o.getJSONArray("assets");
             for (int i = 0; i < a.length(); i++) {
                 JSONObject f = a.getJSONObject(i);
@@ -113,17 +113,6 @@ final class Updater {
         } catch (JSONException e) {
             throw new IOException(T.t("Unreadable response"), e);
         }
-    }
-
-    /** Compare « 1.10 » et « 1.9 » nombre par nombre. */
-    static boolean newer(String a, String b) {
-        String[] x = a.split("[^0-9]+"), y = b.split("[^0-9]+");
-        for (int i = 0; i < Math.max(x.length, y.length); i++) {
-            int m = i < x.length && !x[i].isEmpty() ? Integer.parseInt(x[i]) : 0;
-            int n = i < y.length && !y[i].isEmpty() ? Integer.parseInt(y[i]) : 0;
-            if (m != n) return m > n;
-        }
-        return false;
     }
 
     /** Télécharge l'APK, le contrôle, puis le confie à l'installateur d'Android qui demande confirmation. */

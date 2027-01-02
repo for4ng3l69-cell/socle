@@ -462,7 +462,7 @@ public final class MainActivity extends Activity {
                     t.setVisibility(View.GONE);
                     return;
                 }
-                String s = installed(top) ? t("You already have the latest ROM") : t("Latest ROM: %s", headline(top));
+                String s = installed(top) ? t("You already have the latest ROM") : t("Latest ROM: %s", top.headline());
                 latest.put(key, s);
                 Motion.say(t, s);
             });
@@ -567,7 +567,7 @@ public final class MainActivity extends Activity {
         };
         final Runnable filter = () -> {
             codes.clear();
-            codes.addAll(match(source, q.getText().toString(), models, !models && xiaomi, m -> Phones.maker(phones.brand(m))));
+            codes.addAll(Phones.match(source, q.getText().toString(), models, !models && xiaomi, m -> Phones.maker(phones.brand(m))));
             // Les téléphones enregistrés passent devant les autres.
             for (int i = kept.size() - 1; i >= 0; i--) if (codes.remove(kept.get(i))) codes.add(0, kept.get(i));
             a.notifyDataSetChanged();
@@ -595,34 +595,6 @@ public final class MainActivity extends Activity {
         page.addView(l, new LinearLayout.LayoutParams(-1, 0, 1));
         q.requestFocus();
         return page;
-    }
-
-    /** maker : marque d'une référence, pour que « Samsung » trouve aussi les Galaxy. */
-    static List<String> match(Map<String, String> source, String query, boolean models, boolean closed, java.util.function.Function<String, String> maker) {
-        String[] words = plain(query).trim().split("\\s+");
-        String whole = String.join(" ", words);
-        List<String> out = new ArrayList<>(), named = new ArrayList<>(), byMaker = new ArrayList<>();
-        for (Map.Entry<String, String> e : source.entrySet()) {
-            String hay = plain(e.getValue() + " " + e.getKey()), brand = models ? plain(maker.apply(e.getKey())) : "";
-            boolean found = true, made = models;
-            for (String w : words) {
-                found &= hay.contains(w);
-                made &= hay.contains(w) || brand.startsWith(w);
-            }
-            if (hay.contains(whole)) out.add(e.getKey()); else if (found) named.add(e.getKey()); else if (made) byMaker.add(e.getKey());
-        }
-        // D'abord ce qui est tapé tel quel, puis tous les mots, puis la marque seule.
-        out.addAll(named);
-        out.addAll(byMaker);
-        String code = query.trim().toUpperCase(Locale.ROOT).split("/", 2)[0];
-        if (models && code.matches("[A-Z][0-9]{3}[A-Z0-9]{1,3}")) code = "SM-" + code;
-        boolean valid = code.matches(models ? "[A-Z]{2,3}-[A-Z0-9]{4,8}" : "[A-Z0-9]{3}");
-        if (valid && !closed && !source.containsKey(code)) out.add(0, code);
-        return out;
-    }
-
-    private static String plain(String s) {
-        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     // ---- Résultats ----
@@ -968,8 +940,8 @@ public final class MainActivity extends Activity {
         LinearLayout hero = card();
         hero.setPadding(dp(20), dp(20), dp(20), dp(20));
         hero.addView(text(kicker, 14, p.accent));
-        hero.addView(title(headline(top), 22), box(-1, -2, 4, 2));
-        String d = detail(top);
+        hero.addView(title(top.headline(), 22), box(-1, -2, 4, 2));
+        String d = phones.detail(model, top);
         if (!d.isEmpty()) hero.addView(text(d, 14, p.muted));
         hero.addView(button(t("View and download"), primary, () -> sheet(top, reg)), box(-1, -2, 18, 0));
         body.addView(hero, box(-1, -2, 0, 12));
@@ -984,8 +956,8 @@ public final class MainActivity extends Activity {
             LinearLayout row = column();
             row.setPadding(dp(18), dp(14), dp(18), dp(14));
             row.setBackground(ripple(Color.TRANSPARENT, 0));
-            row.addView(text(headline(r) + (installed(r) ? " · " + t("installed") : ""), 16, p.ink));
-            String d = detail(r);
+            row.addView(text(r.headline() + (installed(r) ? " · " + t("installed") : ""), 16, p.ink));
+            String d = phones.detail(model, r);
             if (!d.isEmpty()) row.addView(text(d, 13, p.muted));
             click(row, () -> sheet(r, reg));
             group.addView(row);
@@ -1003,25 +975,6 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTES);
         }
-    }
-
-    private String headline(Release r) {
-        String w = r.when();
-        if (!r.rom.isEmpty()) return r.version;
-        if (!r.os.isEmpty()) return r.os + (w.isEmpty() ? "" : " · " + w);
-        return w.isEmpty() ? r.pda() : w.substring(0, 1).toUpperCase(Locale.ROOT) + w.substring(1);
-    }
-
-    private String detail(Release r) {
-        if (r.rom.equals(Custom.TWRP)) return (r.items.get(0).name.endsWith(".tar") ? t("File for Odin") : t("Image file")) + (r.date.isEmpty() ? "" : " · " + Text.day(r.date));
-        if (!r.rom.isEmpty()) return Text.day(r.date) + (r.size() > 0 ? " · " + Text.size(r.size()) : "") + (r.patch.isEmpty() ? "" : " · " + t("patched %s", Text.day(r.patch)));
-        if (brand().equals(Phones.NOTHING)) return r.version + (r.beta ? " · " + t("beta") : "");
-        if (brand().equals(Phones.PIXEL)) return r.version + (r.patch.isEmpty() ? "" : " · " + r.patch);
-        if (brand().equals(Phones.XIAOMI)) {
-            return r.version + (r.beta ? " · " + t("beta") : "") + " · " + (r.computer ? t("with a computer") : t("from the phone"));
-        }
-        int b = Release.binary(r.pda());
-        return r.pda() + (b < 0 ? "" : " · " + t("binary %s", b));
     }
 
     private boolean installed(Release r) {
@@ -1082,7 +1035,7 @@ public final class MainActivity extends Activity {
         float c = dp(28);
         bg.setCornerRadii(new float[]{c, c, c, c, 0, 0, 0, 0});
         s.setBackground(bg);
-        s.addView(title(headline(r), 26));
+        s.addView(title(r.headline(), 26));
         s.addView(text(phones.name(model) + " · " + model, 15, p.muted), box(-1, -2, 2, 18));
         final LinearLayout facts = column();
         s.addView(facts, box(-1, -2, 0, 20));
@@ -1104,13 +1057,13 @@ public final class MainActivity extends Activity {
         fact(facts, t("Version"), r.pda());
         if (r.rom.isEmpty()) {
             if (Phones.hasRegions(brand())) fact(facts, t("Region"), phones.region(reg));
-            fact(facts, t("Installation"), guideFor(r).equals(Guide.MIUI) || guideFor(r).equals(Guide.NOTHING) ? t("From the phone") : t("With a computer"));
+            fact(facts, t("Installation"), phones.guideFor(model, r).equals(Guide.MIUI) || phones.guideFor(model, r).equals(Guide.NOTHING) ? t("From the phone") : t("With a computer"));
         } else {
             fact(facts, t("Installation"), t("With a computer, on an unlocked phone"));
         }
         if (r.size() > 0) {
             if (r.items.size() > 1) fact(facts, t("Files"), t("The ROM and %s installation files", r.items.size() - 1));
-            ready(d, reg, facts, actions, r, r.items, headline(r));
+            ready(d, reg, facts, actions, r, r.items, r.headline());
             return;
         }
         busy(actions, t("Checking the size"));
@@ -1147,7 +1100,7 @@ public final class MainActivity extends Activity {
                     actions.addView(notice(err));
                     return;
                 }
-                ready(d, reg, facts, actions, r, Collections.singletonList(i), headline(r));
+                ready(d, reg, facts, actions, r, Collections.singletonList(i), r.headline());
             });
         });
     }
@@ -1180,8 +1133,8 @@ public final class MainActivity extends Activity {
             j.version = r.version;
             j.label = label;
             j.official = r.rom.isEmpty();
-            j.guide = guideFor(r);
-            j.link = linkFor(r);
+            j.guide = phones.guideFor(model, r);
+            j.link = phones.linkFor(model, r);
             j.anyNetwork = any;
             j.at = at;
             j.night = at > 0;
@@ -1205,8 +1158,8 @@ public final class MainActivity extends Activity {
             Job j = new Job();
             j.device = phones.name(model);
             j.model = model;
-            j.guide = guideFor(r);
-            j.link = linkFor(r);
+            j.guide = phones.guideFor(model, r);
+            j.link = phones.linkFor(model, r);
             j.items.addAll(items);
             openGuide(j);
         }), new LinearLayout.LayoutParams(0, -2, 1));
@@ -1215,23 +1168,6 @@ public final class MainActivity extends Activity {
                 : mobile ? t("You're not on Wi-Fi. The download will start as soon as you are.") : t("Wi-Fi is recommended."), 13, p.muted);
         t.setGravity(Gravity.CENTER);
         actions.addView(t, box(-1, -2, 8, 0));
-    }
-
-    private String guideFor(Release r) {
-        if (r.rom.isEmpty()) return Guide.forOfficial(brand(), r.computer);
-        return r.rom.equals(Custom.TWRP) ? Guide.TWRP + phones.twrpHow(model) : r.rom.equals(Custom.GRAPHENE) ? Guide.GRAPHENE : Guide.CUSTOM;
-    }
-
-    /** Page d'aide officielle du projet, pour ce modèle quand elle existe. */
-    private String linkFor(Release r) {
-        String code = phones.customCode(model);
-        switch (r.rom) {
-            case Custom.LINEAGE: return "https://wiki.lineageos.org/devices/" + code + "/install/";
-            case Custom.E: return "https://doc.e.foundation/devices/" + code;
-            case Custom.GRAPHENE: return "https://grapheneos.org/install/web";
-            case Custom.TWRP: return phones.twrpPage(model);
-            default: return r.link.startsWith("https://") ? r.link : "";
-        }
     }
 
     private void launch(Job j) {

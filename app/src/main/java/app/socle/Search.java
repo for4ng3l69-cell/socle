@@ -49,13 +49,13 @@ final class Search {
 
     /** Marques dont la liste officielle peut être lue sans intervention de l'utilisateur. */
     static boolean watchable(String brand) {
-        return brand.equals(Phones.SAMSUNG) || brand.equals(Phones.XIAOMI) || brand.equals(Phones.NOTHING);
+        return brand.equals(Catalog.SAMSUNG) || brand.equals(Catalog.XIAOMI) || brand.equals(Catalog.NOTHING);
     }
 
     /** Dernière ROM officielle stable, ou null s'il n'y en a pas. */
     static Release latest(String brand, String model, String code, String region) throws IOException {
-        List<Release> l = brand.equals(Phones.XIAOMI) ? finder.xiaomi(code).get(region)
-                : brand.equals(Phones.NOTHING) ? finder.nothing(code) : samsung(model, region).list;
+        List<Release> l = brand.equals(Catalog.XIAOMI) ? finder.xiaomi(code).get(region)
+                : brand.equals(Catalog.NOTHING) ? finder.nothing(code) : samsung(model, region).list;
         if (l == null) return null;
         for (Release r : l) if (!r.beta) return r;
         return l.isEmpty() ? null : l.get(0);

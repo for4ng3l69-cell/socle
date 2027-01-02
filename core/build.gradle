@@ -5,7 +5,7 @@ sourceSets.main.java {
     srcDir '../app/src/main/java'
     include '**/Fus.java', '**/Http.java', '**/Release.java', '**/Lineage.java', '**/Job.java',
             '**/Engine.java', '**/Verify.java', '**/Text.java', '**/Xiaomi.java', '**/Pixel.java',
-            '**/T.java', '**/Custom.java', '**/Nothing.java', '**/Guide.java'
+            '**/T.java', '**/Custom.java', '**/Nothing.java', '**/Guide.java', '**/Catalog.java', '**/Search.java'
 }
 
 dependencies {

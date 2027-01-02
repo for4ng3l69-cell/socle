@@ -443,3 +443,10 @@ Chile	Chili
 Colombia	Colombie
 Peru	Pérou
 Global	Monde
+Prepare the computer	Prépare l'ordinateur
+Install the Samsung USB driver and Odin. Once the ROM is downloaded, unzip it with the button at the top of this page: you get files starting with BL, AP, CP, CSC and HOME_CSC.	Installe le pilote USB Samsung et Odin. Une fois la ROM téléchargée, décompresse-la avec le bouton en haut de la page : tu obtiens des fichiers qui commencent par BL, AP, CP, CSC et HOME_CSC.
+Samsung doesn't publish Odin: be careful where you download it.	Samsung ne publie pas Odin : fais attention au site où tu le télécharges.
+Install Mi Flash. Once the ROM is downloaded, unzip it with the button at the top of this page. The folder's path must not contain spaces: if it does, move the folder to C:\rom.	Installe Mi Flash. Une fois la ROM téléchargée, décompresse-la avec le bouton en haut de la page. Le chemin du dossier ne doit pas contenir d'espace : sinon, déplace le dossier dans C:\rom.
+Install the Samsung USB driver and Odin. You will use this file:	Installe le pilote USB Samsung et Odin. Tu utiliseras ce fichier :
+Copy the ROM to the phone	Copie la ROM sur le téléphone
+Plug the phone in with a USB cable and choose “File transfer” on it. Then copy this file to its Download folder:	Branche le téléphone en USB et choisis « Transfert de fichiers » dessus. Copie ensuite ce fichier dans son dossier Download :
